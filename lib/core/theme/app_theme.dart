@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
-import 'islamic_background.dart';
 
 class AppTheme {
   AppTheme._();
@@ -36,7 +35,7 @@ class AppTheme {
         systemOverlayStyle: SystemUiOverlayStyle.dark,
         titleTextStyle: AppTypography.titleLarge,
       ),
-      cardTheme: CardThemeData(
+      cardTheme: CardTheme(
         color: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -112,30 +111,23 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: Colors.transparent,
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: _GlassTransitions(),
-        TargetPlatform.iOS: _GlassTransitions(),
-      }),
+      scaffoldBackgroundColor: AppColors.surfaceDark,
       fontFamily: AppTypography.latinFontFamily,
       textTheme: _textTheme(Brightness.dark),
       appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.surfaceDark,
         foregroundColor: AppColors.textOnDark,
         elevation: 0,
         centerTitle: true,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         titleTextStyle:
-            AppTypography.titleLarge.copyWith(
-            color: AppColors.mutedGoldLight,
-            fontFamily: AppTypography.arabicUiFontFamily,
-            fontSize: 22),
+            AppTypography.titleLarge.copyWith(color: AppColors.textOnDark),
       ),
-      cardTheme: CardThemeData(
-        color: AppColors.glass,
+      cardTheme: CardTheme(
+        color: AppColors.cardDark,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(16),
           side: const BorderSide(color: AppColors.borderDark, width: 1),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -151,14 +143,6 @@ class AppTheme {
           elevation: 0,
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: AppColors.glass,
-        indicatorColor: AppColors.goldGlow,
-        elevation: 0,
-      ),
-      dialogTheme: const DialogTheme(backgroundColor: Color(0xF2122A24)),
-      bottomSheetTheme:
-          const BottomSheetThemeData(backgroundColor: Color(0xF2122A24)),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.cardDark,
         selectedItemColor: AppColors.mutedGold,
@@ -184,13 +168,4 @@ class AppTheme {
       bodySmall: AppTypography.caption.copyWith(color: secondary),
     );
   }
-}
-
-class _GlassTransitions extends PageTransitionsBuilder {
-  const _GlassTransitions();
-
-  @override
-  Widget buildTransitions<T>(route, context, animation, secondary, child) =>
-      FadeTransition(
-          opacity: animation, child: IslamicBackground(child: child));
 }

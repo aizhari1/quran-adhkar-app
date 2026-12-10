@@ -7,7 +7,7 @@ plugins {
 android {
     namespace = "com.example.quran_adhkar_app"
     compileSdk = 35
-    ndkVersion = flutter.ndkVersion
+    ndkVersion = "25.1.8937393"
 
     compileOptions {
         coreLibraryDesugaringEnabled true

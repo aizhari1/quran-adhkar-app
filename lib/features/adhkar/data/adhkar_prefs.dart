@@ -8,6 +8,12 @@ class AdhkarPrefs {
 
   Future<Map<int, int>> loadCounts() async {
     final p = await SharedPreferences.getInstance();
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    if (p.getString('adhkar_day') != today) {
+      await p.remove(_countsKey);
+      await p.remove(_completedKey);
+      await p.setString('adhkar_day', today);
+    }
     final raw = p.getString(_countsKey);
     if (raw == null) return {};
     try {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/notifications/notification_service.dart';
@@ -145,7 +146,6 @@ class SettingsScreen extends ConsumerWidget {
     final n = ref.read(appSettingsProvider.notifier);
 
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(title: const Text('الإعدادات')),
       body: ListView(
         children: [
@@ -155,11 +155,6 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: _langLabel(s.languageCode),
             onTap: () => _pickLanguage(context, n, s.languageCode),
           ),
-          _SettingsTile(
-            title: 'المظهر',
-            subtitle: _themeLabel(s.themeMode),
-            onTap: () => _pickTheme(context, n, s.themeMode),
-          ),
           ListTile(
             title: const Text('حجم خط المصحف'),
             subtitle: Slider(
@@ -168,7 +163,7 @@ class SettingsScreen extends ConsumerWidget {
               max: 40,
               divisions: 12,
               label: s.quranFontSize.round().toString(),
-              activeColor: AppColors.deepEmerald,
+              activeColor: AppColors.mutedGoldLight,
               onChanged: n.setFontSize,
             ),
           ),
@@ -189,26 +184,27 @@ class SettingsScreen extends ConsumerWidget {
           SwitchListTile(
             title: const Text('تفعيل الإشعارات'),
             value: s.notificationsEnabled,
-            activeColor: AppColors.deepEmerald,
+            activeColor: AppColors.mutedGoldLight,
             onChanged: n.setNotifications,
           ),
           SwitchListTile(
             title: const Text('تذكير أذكار الصباح'),
             value: s.morningAdhkarEnabled,
-            activeColor: AppColors.deepEmerald,
+            activeColor: AppColors.mutedGoldLight,
             onChanged: s.notificationsEnabled ? n.setMorningAdhkar : null,
           ),
           SwitchListTile(
             title: const Text('تذكير أذكار المساء'),
             value: s.eveningAdhkarEnabled,
-            activeColor: AppColors.deepEmerald,
+            activeColor: AppColors.mutedGoldLight,
             onChanged: s.notificationsEnabled ? n.setEveningAdhkar : null,
           ),
+          const _VoiceTiles(),
           SwitchListTile(
             title: const Text('تقدم تلقائي في الـ Widget'),
             subtitle: const Text('بعد الضغط على «قرأت الآية»'),
             value: s.widgetAutoProgress,
-            activeColor: AppColors.deepEmerald,
+            activeColor: AppColors.mutedGoldLight,
             onChanged: n.setWidgetAutoProgress,
           ),
           const Divider(),
@@ -264,17 +260,6 @@ class SettingsScreen extends ConsumerWidget {
     return map[code] ?? code;
   }
 
-  String _themeLabel(ThemeMode m) {
-    switch (m) {
-      case ThemeMode.light:
-        return 'فاتح';
-      case ThemeMode.dark:
-        return 'داكن';
-      case ThemeMode.system:
-        return 'حسب النظام';
-    }
-  }
-
   String _methodLabel(String m) {
     const map = {
       'egyptian': 'الهيئة المصرية',
@@ -299,50 +284,6 @@ class SettingsScreen extends ConsumerWidget {
       'ms': 'Melayu',
     };
     _showPicker(context, 'اللغة', options, current, n.setLanguage);
-  }
-
-  void _pickTheme(
-      BuildContext context, AppSettingsNotifier n, ThemeMode current) {
-    showModalBottomSheet(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('فاتح'),
-              trailing: current == ThemeMode.light
-                  ? const Icon(Icons.check, color: AppColors.deepEmerald)
-                  : null,
-              onTap: () {
-                n.setThemeMode(ThemeMode.light);
-                Navigator.pop(ctx);
-              },
-            ),
-            ListTile(
-              title: const Text('داكن'),
-              trailing: current == ThemeMode.dark
-                  ? const Icon(Icons.check, color: AppColors.deepEmerald)
-                  : null,
-              onTap: () {
-                n.setThemeMode(ThemeMode.dark);
-                Navigator.pop(ctx);
-              },
-            ),
-            ListTile(
-              title: const Text('حسب النظام'),
-              trailing: current == ThemeMode.system
-                  ? const Icon(Icons.check, color: AppColors.deepEmerald)
-                  : null,
-              onTap: () {
-                n.setThemeMode(ThemeMode.system);
-                Navigator.pop(ctx);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   void _pickMethod(
@@ -394,7 +335,7 @@ class SettingsScreen extends ConsumerWidget {
               (e) => ListTile(
                 title: Text(e.value),
                 trailing: e.key == current
-                    ? const Icon(Icons.check, color: AppColors.deepEmerald)
+                    ? const Icon(Icons.check, color: AppColors.mutedGoldLight)
                     : null,
                 onTap: () {
                   onSelect(e.key);
@@ -447,5 +388,50 @@ class _SettingsTile extends StatelessWidget {
       trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
       onTap: onTap,
     );
+  }
+}
+
+class _VoiceTiles extends ConsumerStatefulWidget {
+  const _VoiceTiles();
+
+  @override
+  ConsumerState<_VoiceTiles> createState() => _VoiceTilesState();
+}
+
+class _VoiceTilesState extends ConsumerState<_VoiceTiles> {
+  bool _on = true;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => _on = p.getBool('voice_enabled') ?? true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final service = ref.read(notificationServiceProvider);
+    final allowed = ref.watch(appSettingsProvider).notificationsEnabled;
+    return Column(children: [
+      SwitchListTile(
+        title: const Text('أذكار صوتية متنوعة'),
+        subtitle: const Text('كل ٣ ساعات من ٩ صباحاً إلى ٩ مساءً'),
+        value: _on,
+        onChanged: allowed
+            ? (v) async {
+                setState(() => _on = v);
+                final p = await SharedPreferences.getInstance();
+                await p.setBool('voice_enabled', v);
+                await service.scheduleVoice();
+              }
+            : null,
+      ),
+      ListTile(
+        title: const Text('جرّب الذكر الصوتي'),
+        trailing: const Icon(Icons.volume_up),
+        onTap: service.testVoice,
+      ),
+    ]);
   }
 }

@@ -87,10 +87,9 @@ class TasbeehScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(tasbeehProvider);
     final notifier = ref.read(tasbeehProvider.notifier);
-    final progress = state.target > 0 ? (state.count % state.target) / state.target : 0.0;
+    final progress = state.target > 0 ? (state.count == 0 ? 0 : (state.count - 1) % state.target + 1) / state.target : 0.0;
 
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         title: const Text('التسبيح'),
         actions: [
@@ -155,7 +154,7 @@ class TasbeehScreen extends ConsumerWidget {
               style: const TextStyle(
                 fontFamily: 'ScheherazadeNew',
                 fontSize: 32,
-                color: AppColors.deepEmerald,
+                color: AppColors.mutedGoldLight,
                 height: 1.6,
               ),
               textAlign: TextAlign.center,
@@ -173,11 +172,11 @@ class TasbeehScreen extends ConsumerWidget {
                 height: 220,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white,
+                  color: AppColors.glass,
                   border: Border.all(color: AppColors.mutedGold.withOpacity(0.5), width: 3),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.deepEmerald.withOpacity(0.12),
+                      color: AppColors.mutedGoldLight.withOpacity(0.12),
                       blurRadius: 24,
                       offset: const Offset(0, 8),
                     ),
@@ -204,7 +203,7 @@ class TasbeehScreen extends ConsumerWidget {
                           style: const TextStyle(
                             fontSize: 56,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.deepEmerald,
+                            color: AppColors.mutedGoldLight,
                           ),
                         ),
                         Text(
@@ -244,11 +243,11 @@ class _DhikrChip extends StatelessWidget {
         label: Text(label, style: const TextStyle(fontFamily: 'NotoNaskhArabic', fontSize: 14)),
         selected: selected,
         onSelected: (_) => onTap(),
-        selectedColor: AppColors.deepEmerald.withOpacity(0.15),
-        checkmarkColor: AppColors.deepEmerald,
-        backgroundColor: Colors.white,
+        selectedColor: AppColors.mutedGoldLight.withOpacity(0.15),
+        checkmarkColor: AppColors.mutedGoldLight,
+        backgroundColor: AppColors.glass,
         side: BorderSide(
-          color: selected ? AppColors.deepEmerald : AppColors.borderLight,
+          color: selected ? AppColors.mutedGoldLight : AppColors.borderLight,
         ),
       ),
     );

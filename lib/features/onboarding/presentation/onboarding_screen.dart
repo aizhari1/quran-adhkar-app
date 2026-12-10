@@ -9,7 +9,6 @@ class OnboardingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -21,7 +20,7 @@ class OnboardingScreen extends ConsumerWidget {
                 style: TextStyle(
                   fontFamily: 'ScheherazadeNew',
                   fontSize: 32,
-                  color: AppColors.deepEmerald,
+                  color: AppColors.mutedGoldLight,
                 ),
               ),
               const SizedBox(height: 16),

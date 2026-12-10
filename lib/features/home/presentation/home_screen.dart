@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'ayah_card.dart';
+import 'package:intl/intl.dart' hide TextDirection;
+import '../../adhkar/presentation/adhkar_screen.dart';
+import '../../prayer_times/presentation/prayer_times_screen.dart';
+import '../../quran/data/last_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
@@ -9,7 +14,6 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         title: const Text('السلام عليكم'),
         actions: [
@@ -23,6 +27,8 @@ class HomeScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           const _WelcomeCard(),
+          const SizedBox(height: 16),
+          const AyahCard(),
           const SizedBox(height: 16),
           const _QuickActions(),
           const SizedBox(height: 16),
@@ -45,11 +51,13 @@ class _WelcomeCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.deepEmerald,
-        borderRadius: BorderRadius.circular(16),
+        gradient: const LinearGradient(
+            colors: [Color(0xFF1F6B55), Color(0xFF0C2C26)]),
+        border: Border.all(color: AppColors.mutedGold),
+        borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: AppColors.deepEmerald.withOpacity(0.25),
+            color: AppColors.mutedGoldLight.withOpacity(0.25),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -70,7 +78,7 @@ class _WelcomeCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Continue your daily journey with the Quran and Adhkar',
+            'واصل وردك اليومي من القرآن والأذكار',
             style: TextStyle(
               color: AppColors.warmIvory.withOpacity(0.9),
               fontSize: 14,
@@ -93,8 +101,8 @@ class _QuickActions extends StatelessWidget {
         Expanded(
           child: _ActionTile(
             icon: Icons.menu_book,
-            label: 'Mushaf',
-            color: AppColors.deepEmerald,
+            label: 'المصحف',
+            color: AppColors.mutedGoldLight,
             onTap: () => context.go('/quran/mushaf'),
           ),
         ),
@@ -102,7 +110,7 @@ class _QuickActions extends StatelessWidget {
         Expanded(
           child: _ActionTile(
             icon: Icons.auto_awesome,
-            label: 'Adhkar',
+            label: 'الأذكار',
             color: AppColors.mutedGold,
             onTap: () => context.go('/adhkar'),
           ),
@@ -111,7 +119,7 @@ class _QuickActions extends StatelessWidget {
         Expanded(
           child: _ActionTile(
             icon: Icons.fingerprint,
-            label: 'Tasbeeh',
+            label: 'التسبيح',
             color: AppColors.mutedGreen,
             onTap: () => context.go('/tasbeeh'),
           ),
@@ -136,7 +144,7 @@ class _ActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.glass,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -163,13 +171,24 @@ class _ActionTile extends StatelessWidget {
   }
 }
 
-class _NextPrayerCard extends StatelessWidget {
+class _NextPrayerCard extends ConsumerWidget {
   const _NextPrayerCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final times = ref.watch(prayerTimesProvider).times!;
+    final now = DateTime.now();
+    final all = {
+      'الفجر': times.fajr,
+      'الظهر': times.dhuhr,
+      'العصر': times.asr,
+      'المغرب': times.maghrib,
+      'العشاء': times.isha,
+    };
+    final next = all.entries.firstWhere((e) => e.value.isAfter(now),
+        orElse: () => all.entries.first);
     return Material(
-      color: Colors.white,
+      color: AppColors.glass,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () => context.go('/prayer'),
@@ -191,27 +210,27 @@ class _NextPrayerCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Next Prayer',
+                      'الصلاة القادمة',
                       style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                     ),
                     Text(
-                      'Dhuhr',
+                      next.key,
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
               ),
-              const Text(
-                '12:45',
+              Text(
+                DateFormat.jm().format(next.value),
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.deepEmerald,
+                  color: AppColors.mutedGoldLight,
                 ),
               ),
             ],
@@ -222,16 +241,17 @@ class _NextPrayerCard extends StatelessWidget {
   }
 }
 
-class _ContinueReadingCard extends StatelessWidget {
+class _ContinueReadingCard extends ConsumerWidget {
   const _ContinueReadingCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final page = ref.watch(lastPageProvider);
     return Material(
-      color: Colors.white,
+      color: AppColors.glass,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        onTap: () => context.go('/quran/mushaf?page=42'),
+        onTap: () => context.go('/quran/mushaf?page=$page'),
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.all(16),
@@ -243,23 +263,12 @@ class _ContinueReadingCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Continue Reading',
+                'تابع القراءة',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
               ),
               const SizedBox(height: 8),
-              Text(
-                'سُورَةُ ٱلْبَقَرَةِ • آية 255',
-                style: TextStyle(
-                  fontFamily: 'ScheherazadeNew',
-                  fontSize: 18,
-                  color: AppColors.deepEmerald,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Page 42 • Juz 3',
-                style: TextStyle(fontSize: 13, color: AppColors.textMuted),
-              ),
+              Text('صفحة $page من 604',
+                  style: const TextStyle(color: AppColors.textMuted)),
             ],
           ),
         ),
@@ -268,13 +277,20 @@ class _ContinueReadingCard extends StatelessWidget {
   }
 }
 
-class _AdhkarReminderCard extends StatelessWidget {
+class _AdhkarReminderCard extends ConsumerWidget {
   const _AdhkarReminderCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(prayerTimesProvider).times!;
+    final now = DateTime.now();
+    final morning = now.isAfter(t.fajr) && now.isBefore(t.asr);
+    final done = ref.watch(adhkarProvider).completed;
+    final sections = ref.watch(adhkarSectionsProvider).valueOrNull;
+    final items = sections?[morning ? 0 : 1].items ?? const <AdhkarItem>[];
+    final count = items.where((i) => done.contains(i.id)).length;
     return Material(
-      color: Colors.white,
+      color: AppColors.glass,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () => context.go('/adhkar'),
@@ -297,16 +313,16 @@ class _AdhkarReminderCard extends StatelessWidget {
                 child: const Icon(Icons.wb_sunny_outlined, color: AppColors.mutedGold),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Morning Adhkar',
+                      morning ? 'أذكار الصباح' : 'أذكار المساء',
                       style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
                     ),
                     Text(
-                      'After Fajr • Not completed yet',
+                      'أتممت $count من ${items.length}',
                       style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                     ),
                   ],

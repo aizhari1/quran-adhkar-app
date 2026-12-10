@@ -21,3 +21,9 @@
 ## Tafsir & Translations
 - Use openly licensed or publisher-permitted packs (e.g. Sahih International, various open tafsirs).
 - Keep original Arabic Quran text immutable across all interface languages.
+
+
+## Quran text in use
+assets/quran/quran.json: fawazahmed0/quran-api (branch 1), edition ara-quranuthmanihaf; page/juz from info.json.
+
+Adhkar: Seen-Arabic/Morning-And-Evening-Adhkar-DB (morning/evening), rn0x/Adhkar-json (other sections).

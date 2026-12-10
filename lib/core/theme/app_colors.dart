@@ -25,10 +25,12 @@ class AppColors {
 
   // Text
   static const Color textPrimary = Color(0xFF101B18);
-  static const Color textSecondary = Color(0xFF4A5C55);
+  static const Color textSecondary = Color(0xFFB9C9C1);
   static const Color textOnEmerald = Color(0xFFF7F4EC);
-  static const Color textMuted = Color(0xFF77796F);
+  static const Color textMuted = Color(0xFF93A89F);
   static const Color textOnDark = Color(0xFFE8E4D9);
+
+  static const Color glass = Color(0x17FFFFFF);
 
   // Semantic
   static const Color success = Color(0xFF3D7A5A);

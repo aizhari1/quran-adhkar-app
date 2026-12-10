@@ -1,4 +1,6 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../../features/quran/presentation/search_and_marks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,6 +50,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                   final page = int.tryParse(state.uri.queryParameters['page'] ?? '1') ?? 1;
                   return MushafReaderScreen(initialPage: page);
                 },
+              ),
+              GoRoute(
+                path: 'bookmarks',
+                builder: (context, state) => const BookmarksScreen(),
               ),
               GoRoute(
                 path: 'khatma',
@@ -114,34 +120,69 @@ class _AppBottomNav extends ConsumerWidget {
     else if (location.startsWith('/tasbeeh')) index = 3;
     else if (location.startsWith('/prayer')) index = 4;
 
-    return NavigationBar(
-      selectedIndex: index,
-      onDestinationSelected: (i) {
-        switch (i) {
-          case 0:
-            context.go('/home');
-            break;
-          case 1:
-            context.go('/quran');
-            break;
-          case 2:
-            context.go('/adhkar');
-            break;
-          case 3:
-            context.go('/tasbeeh');
-            break;
-          case 4:
-            context.go('/prayer');
-            break;
-        }
-      },
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-        NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Quran'),
-        NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'Adhkar'),
-        NavigationDestination(icon: Icon(Icons.fingerprint_outlined), selectedIcon: Icon(Icons.fingerprint), label: 'Tasbeeh'),
-        NavigationDestination(icon: Icon(Icons.access_time_outlined), selectedIcon: Icon(Icons.access_time), label: 'Prayer'),
-      ],
+    const items = [
+      ('/home', Icons.home_rounded, 'الرئيسية'),
+      ('/quran', Icons.menu_book_rounded, 'القرآن'),
+      ('/adhkar', Icons.auto_awesome, 'الأذكار'),
+      ('/tasbeeh', Icons.fingerprint, 'التسبيح'),
+      ('/prayer', Icons.mosque, 'الصلاة'),
+    ];
+    return SafeArea(
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            height: 68,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: const Color(0x1FFFFFFF),
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(color: const Color(0x66C5A46D)),
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => context.go(items[i].$1),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(26),
+                          gradient: i == index
+                              ? const LinearGradient(colors: [
+                                  Color(0xFFE3CC98),
+                                  Color(0xFFB8934F),
+                                ])
+                              : null,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(items[i].$2,
+                                size: 22,
+                                color: i == index
+                                    ? const Color(0xFF0A1F1A)
+                                    : const Color(0xFFB9C9C1)),
+                            Text(items[i].$3,
+                                style: TextStyle(
+                                    fontSize: 11,
+                                    color: i == index
+                                        ? const Color(0xFF0A1F1A)
+                                        : const Color(0xFFB9C9C1))),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/notifications/adhkar_times.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:adhan/adhan.dart';
 import 'package:geolocator/geolocator.dart';
@@ -56,6 +58,24 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
       : super(PrayerTimesState(date: DateTime.now())) {
     _applySettings();
     _calculate();
+    _restore();
+    _life = AppLifecycleListener(onResume: () => setDate(DateTime.now()));
+  }
+
+  late final AppLifecycleListener _life;
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  Future<void> _restore() async {
+    final p = await SharedPreferences.getInstance();
+    final lat = p.getDouble('lat'), lng = p.getDouble('lng');
+    if (lat != null && lng != null && mounted) {
+      setLocation(lat, lng, 'موقعي المحفوظ');
+    }
   }
 
   final AppSettingsState _settings;
@@ -145,6 +165,10 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
         clearError: true,
       );
       _calculate();
+      final p = await SharedPreferences.getInstance();
+      await p.setDouble('lat', pos.latitude);
+      await p.setDouble('lng', pos.longitude);
+      await syncAdhkarTimes();
     } catch (e) {
       state = state.copyWith(
         isLoadingLocation: false,
@@ -164,7 +188,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
 
 final prayerTimesProvider =
     StateNotifierProvider<PrayerTimesNotifier, PrayerTimesState>((ref) {
-  final settings = ref.watch(appSettingsProvider);
+  final settings = ref.read(appSettingsProvider);
   final notifier = PrayerTimesNotifier(settings);
   ref.listen<AppSettingsState>(appSettingsProvider, (_, next) {
     notifier.syncFromSettings(next);
@@ -205,10 +229,19 @@ class PrayerTimesScreen extends ConsumerWidget {
       }
     }
 
+    nextPrayer ??= _PrayerInfo(
+      'Fajr',
+      'الفجر',
+      PrayerTimes(
+        state.coordinates,
+        DateComponents.from(now.add(const Duration(days: 1))),
+        state.method.getParameters()..madhab = state.madhab,
+      ).fajr,
+    );
+
     final timeFormat = DateFormat.jm();
 
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         title: const Text('مواقيت الصلاة'),
         actions: [
@@ -233,7 +266,7 @@ class PrayerTimesScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Card(
-            color: AppColors.deepEmerald,
+            color: AppColors.glass,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -299,7 +332,7 @@ class PrayerTimesScreen extends ConsumerWidget {
                   _countdown(nextPrayer.time, now),
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.deepEmerald,
+                    color: AppColors.mutedGoldLight,
                   ),
                 ),
               ),
@@ -311,14 +344,14 @@ class PrayerTimesScreen extends ConsumerWidget {
             return Card(
               margin: const EdgeInsets.only(bottom: 8),
               color: isNext
-                  ? AppColors.deepEmerald.withOpacity(0.08)
-                  : Colors.white,
+                  ? AppColors.mutedGoldLight.withOpacity(0.08)
+                  : AppColors.glass,
               child: ListTile(
                 title: Text(
                   p.nameAr,
                   style: TextStyle(
                     fontWeight: isNext ? FontWeight.w700 : FontWeight.w500,
-                    color: AppColors.deepEmerald,
+                    color: AppColors.mutedGoldLight,
                   ),
                 ),
                 subtitle: Text(p.name),
@@ -328,12 +361,23 @@ class PrayerTimesScreen extends ConsumerWidget {
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                     color:
-                        isNext ? AppColors.mutedGold : AppColors.textPrimary,
+                        isNext ? AppColors.mutedGold : AppColors.textOnDark,
                   ),
                 ),
               ),
             );
           }),
+          Card(
+            child: ListTile(
+              leading: Transform.rotate(
+                angle: Qibla(state.coordinates).direction * 3.141592653589793 / 180,
+                child: const Icon(Icons.navigation, color: AppColors.mutedGold),
+              ),
+              title: const Text('اتجاه القبلة'),
+              subtitle: Text(
+                  '${Qibla(state.coordinates).direction.toStringAsFixed(1)}° من الشمال مع عقارب الساعة'),
+            ),
+          ),
           const SizedBox(height: 8),
           const Text(
             'طريقة الحساب والإعدادات من شاشة الإعدادات',

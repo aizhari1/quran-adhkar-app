@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/theme/islamic_background.dart';
+import 'core/notifications/adhkar_times.dart';
 import 'core/routing/app_router.dart';
 import 'core/notifications/notification_service.dart';
 import 'features/settings/presentation/settings_screen.dart';
@@ -26,6 +28,10 @@ void main() async {
     await NotificationService().init();
   } catch (_) {}
 
+  try {
+    await syncAdhkarTimes();
+  } catch (_) {}
+
   runApp(
     const ProviderScope(
       child: QuranAdhkarApp(),
@@ -44,9 +50,8 @@ class QuranAdhkarApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Quran & Adhkar',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: settings.themeMode,
+      theme: AppTheme.dark,
+      builder: (context, child) => IslamicBackground(child: child!),
       locale: Locale(settings.languageCode),
       routerConfig: router,
       localizationsDelegates: const [

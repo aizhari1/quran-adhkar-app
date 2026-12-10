@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'search_and_marks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
@@ -13,11 +14,10 @@ class QuranLibraryScreen extends ConsumerWidget {
     final repo = ref.watch(quranRepositoryProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         title: const Text('القرآن الكريم'),
         actions: [
-          IconButton(icon: const Icon(Icons.search), onPressed: () {}),
+          IconButton(icon: const Icon(Icons.search), onPressed: () => showSearch(context: context, delegate: SurahSearch())),
         ],
       ),
       body: FutureBuilder<List<SurahMeta>>(
@@ -37,7 +37,7 @@ class QuranLibraryScreen extends ConsumerWidget {
                     _NavChip(label: 'المصحف', icon: Icons.menu_book, onTap: () => context.go('/quran/mushaf')),
                     _NavChip(label: 'الختمة', icon: Icons.flag_outlined, onTap: () => context.go('/quran/khatma')),
                     _NavChip(label: 'القراء', icon: Icons.headphones, onTap: () => context.go('/quran/reciters')),
-                    _NavChip(label: 'الإشارات', icon: Icons.bookmark_outline, onTap: () {}),
+                    _NavChip(label: 'الإشارات', icon: Icons.bookmark_outline, onTap: () => context.go('/quran/bookmarks')),
                   ],
                 ),
               ),
@@ -77,10 +77,10 @@ class _NavChip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ActionChip(
-        avatar: Icon(icon, size: 18, color: AppColors.deepEmerald),
+        avatar: Icon(icon, size: 18, color: AppColors.mutedGoldLight),
         label: Text(label),
         onPressed: onTap,
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.glass,
         side: const BorderSide(color: AppColors.borderLight),
       ),
     );
@@ -102,11 +102,11 @@ class _SurahTile extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: AppColors.deepEmerald.withOpacity(0.1),
+            color: AppColors.mutedGoldLight.withOpacity(0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           alignment: Alignment.center,
-          child: Text('${surah.number}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deepEmerald)),
+          child: Text('${surah.number}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.mutedGoldLight)),
         ),
         title: Text(
           surah.nameArabic,

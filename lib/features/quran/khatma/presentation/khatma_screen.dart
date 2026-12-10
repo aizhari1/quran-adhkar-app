@@ -124,7 +124,6 @@ class KhatmaScreen extends ConsumerWidget {
     final notifier = ref.read(khatmaProvider.notifier);
 
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(title: const Text('الختمة')),
       body: state.plans.isEmpty
           ? _EmptyState(onCreate: () => _showCreateDialog(context, notifier))
@@ -141,8 +140,8 @@ class KhatmaScreen extends ConsumerWidget {
             ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showCreateDialog(context, notifier),
-        backgroundColor: AppColors.deepEmerald,
-        foregroundColor: AppColors.warmIvory,
+        backgroundColor: AppColors.mutedGold,
+        foregroundColor: AppColors.deepEmerald,
         icon: const Icon(Icons.add),
         label: const Text('ختمة جديدة'),
       ),
@@ -196,7 +195,7 @@ class KhatmaScreen extends ConsumerWidget {
                           onSelected: (_) =>
                               setModalState(() => selectedDays = d),
                           selectedColor:
-                              AppColors.deepEmerald.withOpacity(0.15),
+                              AppColors.mutedGoldLight.withOpacity(0.15),
                         ))
                     .toList(),
               ),
@@ -327,7 +326,7 @@ class _KhatmaCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.deepEmerald,
+                    color: AppColors.mutedGoldLight,
                   ),
                 ),
               ],

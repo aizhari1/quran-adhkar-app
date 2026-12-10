@@ -3,7 +3,6 @@ import '../../../core/notifications/adhkar_times.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:adhan/adhan.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../settings/presentation/settings_screen.dart';
@@ -127,52 +126,24 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
     _calculate();
   }
 
+  /// GPS plugin temporarily removed (Gradle AGP conflict on CI).
+  /// Uses last saved coordinates or keeps Cairo default.
   Future<void> useCurrentLocation() async {
     state = state.copyWith(isLoadingLocation: true, clearError: true);
-    try {
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        state = state.copyWith(
-          isLoadingLocation: false,
-          locationError: 'خدمة الموقع غير مفعّلة',
-        );
-        return;
-      }
-
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        state = state.copyWith(
-          isLoadingLocation: false,
-          locationError: 'لم يتم منح إذن الموقع',
-        );
-        return;
-      }
-
-      final pos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
-      );
-      state = state.copyWith(
-        coordinates: Coordinates(pos.latitude, pos.longitude),
-        cityName:
-            '${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)}',
-        isLoadingLocation: false,
-        clearError: true,
-      );
-      _calculate();
-      final p = await SharedPreferences.getInstance();
-      await p.setDouble('lat', pos.latitude);
-      await p.setDouble('lng', pos.longitude);
+    final p = await SharedPreferences.getInstance();
+    final lat = p.getDouble('lat');
+    final lng = p.getDouble('lng');
+    if (lat != null && lng != null) {
+      setLocation(lat, lng, 'موقعي المحفوظ');
+      state = state.copyWith(isLoadingLocation: false);
       await syncAdhkarTimes();
-    } catch (e) {
-      state = state.copyWith(
-        isLoadingLocation: false,
-        locationError: 'تعذر الحصول على الموقع',
-      );
+      return;
     }
+    state = state.copyWith(
+      isLoadingLocation: false,
+      locationError:
+          'تحديد الموقع عبر GPS سيُفعَّل بعد استقرار حزمة geolocator. حالياً: القاهرة.',
+    );
   }
 
   void syncFromSettings(AppSettingsState settings) {
@@ -368,7 +339,9 @@ class PrayerTimesScreen extends ConsumerWidget {
           Card(
             child: ListTile(
               leading: Transform.rotate(
-                angle: Qibla(state.coordinates).direction * 3.141592653589793 / 180,
+                angle: Qibla(state.coordinates).direction *
+                    3.141592653589793 /
+                    180,
                 child: const Icon(Icons.navigation, color: AppColors.mutedGold),
               ),
               title: const Text('اتجاه القبلة'),

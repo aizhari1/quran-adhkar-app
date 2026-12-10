@@ -36,7 +36,7 @@ class AppTheme {
         systemOverlayStyle: SystemUiOverlayStyle.dark,
         titleTextStyle: AppTypography.titleLarge,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -131,7 +131,7 @@ class AppTheme {
             fontFamily: AppTypography.arabicUiFontFamily,
             fontSize: 22),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.glass,
         elevation: 0,
         shape: RoundedRectangleBorder(

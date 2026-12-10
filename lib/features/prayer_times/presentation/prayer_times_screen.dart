@@ -153,9 +153,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
       }
 
       final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-        ),
+        desiredAccuracy: LocationAccuracy.medium,
       );
       state = state.copyWith(
         coordinates: Coordinates(pos.latitude, pos.longitude),

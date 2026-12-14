@@ -108,19 +108,20 @@ class _Header extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
+                      // The verdict lives one tap away, in the source's own
+                      // words: the face names the source and nothing more.
                       child: Text(
-                        'الأسماء من ${collection.enumerationReference} · '
-                        'حكم المصدر عليها: ${collection.enumerationVerdict}',
+                        'المصدر: ${collection.enumerationReference}',
                         style: TextStyle(
                             fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 12,
+                            fontSize: 12.5,
                             height: 1.5,
-                            color: AppColors.mutedGold),
+                            color: AppColors.textSecondary),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Icon(Icons.info_outline,
-                        size: 17, color: AppColors.mutedGold),
+                        size: 17, color: AppColors.textSecondary),
                   ],
                 ),
               ),

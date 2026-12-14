@@ -92,7 +92,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('أسماء الله الحسنى'), findsWidgets);
-    expect(find.textContaining('حكم المصدر عليها: ${_collection.enumerationVerdict}'), findsOneWidget);
+    expect(find.textContaining('المصدر: ${_collection.enumerationReference}'), findsOneWidget);
     expect(find.text(_collection.names.first), findsOneWidget);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/asma_390.png'));

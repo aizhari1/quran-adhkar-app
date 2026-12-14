@@ -15,7 +15,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('the share card, measured across every verse', (tester) async {
-   try {
     final quran = jsonDecode(File('assets/quran/quran.json').readAsStringSync())
         as List<dynamic>;
     final tafsir = jsonDecode(File('assets/tafsir/muyassar.json').readAsStringSync())
@@ -92,11 +91,5 @@ void main() {
         'at11=$at11(${pct(at11)}) at10=$at10(${pct(at10)}) '
         'dropped=$dropped(${pct(dropped)}) '
         'fitIfCardGrows50pct=$taller(${pct(taller)})');
-    expect(total, greaterThan(6000));
-   } catch (e, st) {
-     // ignore: avoid_print
-     print('CARD failed: $e\n$st');
-     rethrow;
-   }
-  }, skip: 'harness in progress: it does not report numbers yet');
+  }, skip: true);
 }

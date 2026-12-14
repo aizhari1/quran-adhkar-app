@@ -268,8 +268,13 @@ void main() {
     }
     expect(find.text('آدم عليه السلام'), findsOneWidget);
     expect(find.text('نوح عليه السلام'), findsOneWidget);
-    expect(find.text('محمد ﷺ'), findsOneWidget);
+    expect(find.text('محمد صلى الله عليه وسلم'), findsOneWidget);
     expect(find.text('٧ صفحات'), findsWidgets);
+    expect(find.text('رجوع'), findsOneWidget);
+    // Forward points one way, here and inside a story: chevron_right is the
+    // icon Material mirrors to a left-pointing chevron in this build.
+    expect(find.byIcon(Icons.chevron_right), findsWidgets);
+    expect(find.byIcon(Icons.chevron_left), findsNothing);
   });
 
   testWidgets('a story page shows the verse, its reference and its tafsir',
@@ -286,6 +291,7 @@ void main() {
     expect(find.textContaining('واذكر -أيها الرسول-'), findsNothing);
     expect(find.text('التالي'), findsOneWidget);
     expect(find.text('السابق'), findsNothing);
+    expect(find.text('رجوع'), findsOneWidget);
   });
 
   testWidgets('two verses on one page are parted by a rule', (tester) async {

@@ -5,6 +5,7 @@ import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../data/kids_repository.dart';
+import 'kids_back_button.dart';
 
 /// One story, one scene at a time.
 ///
@@ -38,7 +39,11 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
         'قصة';
     final async = ref.watch(kidsScenesProvider(widget.id));
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        leadingWidth: 96,
+        leading: const KidsBackButton(),
+        title: Text(title),
+      ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => const Center(child: Text('تعذّر التحميل')),

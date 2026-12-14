@@ -6,6 +6,7 @@ import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../data/kids_repository.dart';
+import 'kids_back_button.dart';
 
 /// قصص الأنبياء: the seven stories, each as the Quran tells it.
 ///
@@ -18,7 +19,11 @@ class KidsStoriesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(kidsStoriesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('قصص الأنبياء')),
+      appBar: AppBar(
+        leadingWidth: 96,
+        leading: const KidsBackButton(),
+        title: const Text('قصص الأنبياء'),
+      ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -90,7 +95,7 @@ class _StoryRow extends StatelessWidget {
                       color: AppColors.textSecondary),
                 ),
                 const SizedBox(width: 6),
-                Icon(Icons.chevron_left,
+                Icon(Icons.chevron_right,
                     size: 20, color: AppColors.textSecondary),
               ],
             ),

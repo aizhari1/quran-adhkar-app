@@ -55,21 +55,13 @@ class _VerseBlock extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            verse.text,
-            textAlign: TextAlign.justify,
-            style: TextStyle(
-                fontFamily: AppTypography.quranFontFamily,
-                fontSize: 21,
-                height: 2.0,
-                color: AppColors.textPrimary),
-          ),
-          const SizedBox(height: 8),
+          // The number sits on the verse's first line, so a verse that wraps to
+          // four lines still has its number beside it and not floating under.
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                margin: const EdgeInsets.only(top: 6),
+                margin: const EdgeInsets.only(top: 12),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
@@ -88,16 +80,26 @@ class _VerseBlock extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  verse.tafsir,
+                  verse.text,
                   textAlign: TextAlign.justify,
                   style: TextStyle(
-                      fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 13,
-                      height: 1.9,
-                      color: AppColors.textSecondary),
+                      fontFamily: AppTypography.quranFontFamily,
+                      fontSize: 21,
+                      height: 2.0,
+                      color: AppColors.textPrimary),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            verse.tafsir,
+            textAlign: TextAlign.justify,
+            style: TextStyle(
+                fontFamily: AppTypography.arabicUiFontFamily,
+                fontSize: 13,
+                height: 1.9,
+                color: AppColors.textSecondary),
           ),
         ],
       );

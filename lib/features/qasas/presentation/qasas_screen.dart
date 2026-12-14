@@ -70,6 +70,13 @@ class QasasScreen extends ConsumerWidget {
               _SurahCard(surah: surah),
               const SizedBox(height: 10),
             ],
+            const SizedBox(height: 6),
+            _EntryCard(
+              title: 'كتاب ${collection.hadithBookName}',
+              subtitle: 'صحيح البخاري · '
+                  '${arabicDigits(collection.narrations.length)} حديثًا',
+              onTap: () => context.push('/qasas/anbiya'),
+            ),
           ],
         ),
       ),
@@ -113,6 +120,64 @@ class _SurahCard extends StatelessWidget {
                       Text(
                         '${arabicDigits(surah.verses.length)} آية · '
                         'مع التفسير الميسر',
+                        style: TextStyle(
+                            fontFamily: AppTypography.arabicUiFontFamily,
+                            fontSize: 12,
+                            color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right,
+                    size: 20, color: AppColors.textSecondary),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class _EntryCard extends StatelessWidget {
+  const _EntryCard({
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+            decoration: BoxDecoration(
+              color: AppColors.glassFill,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.mutedGold.withOpacity(0.5)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                            fontFamily: AppTypography.arabicUiFontFamily,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
                         style: TextStyle(
                             fontFamily: AppTypography.arabicUiFontFamily,
                             fontSize: 12,

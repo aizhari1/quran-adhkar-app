@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/features/qasas/data/qasas_repository.dart';
 import 'package:quran_adhkar_app/features/qasas/presentation/qasas_screen.dart';
+import 'package:quran_adhkar_app/features/qasas/presentation/qasas_anbiya_screen.dart';
 import 'package:quran_adhkar_app/features/qasas/presentation/qasas_surah_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -80,7 +81,14 @@ void main() {
     }
   });
 
-  testWidgets('the list and a surah at 390', (tester) async {
+  test('the third layer carries Bukhari\'s book of the prophets', () {
+    expect(_collection.hadithBookName, 'أحاديث الأنبياء');
+    expect(_collection.narrations.length, 154);
+    expect(_collection.narrations.first.preview.startsWith('…'), isTrue);
+    expect(_collection.narrations.first.preview.startsWith('حدثنا'), isFalse);
+  });
+
+  testWidgets('the list, a surah, and the hadith layer at 390', (tester) async {
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
@@ -97,5 +105,32 @@ void main() {
     await settle(tester);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/qasas_surah_390.png'));
+
+    nav.pop();
+    await settle(tester);
+    nav.push(MaterialPageRoute<void>(
+        builder: (_) => const QasasAnbiyaScreen()));
+    await settle(tester);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/qasas_anbiya_390.png'));
+
+    nav.push(MaterialPageRoute<void>(
+        builder: (_) => QasasAnbiyaNarrationScreen(
+            number: _collection.narrations[1].number)));
+    await settle(tester);
+    expect(find.text('السابق'), findsOneWidget);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/qasas_anbiya_narration_390.png'));
+  });
+
+  // A long verse at 360: the ayah number must stay on its first line.
+  testWidgets('a long verse at 360 keeps its number beside it', (tester) async {
+    tester.view.physicalSize = const Size(360 * 2, 780 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_wrap(const QasasSurahScreen(number: 12)));
+    await settle(tester);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/qasas_surah_360.png'));
   });
 }

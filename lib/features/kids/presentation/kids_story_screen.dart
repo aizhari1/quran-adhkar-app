@@ -91,9 +91,10 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
                         ),
                       ],
                       const SizedBox(height: 18),
-                      for (final verse in scene.verses) ...[
+                      for (var i = 0; i < scene.verses.length; i++) ...[
+                        if (i > 0) const _VerseRule(),
                         Text(
-                          verse.text,
+                          scene.verses[i].text,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontFamily: AppTypography.quranFontFamily,
@@ -103,7 +104,7 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          '${scene.surahName} ${arabicDigits(verse.ayah)}',
+                          '${scene.surahName} ${arabicDigits(scene.verses[i].ayah)}',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontFamily: AppTypography.arabicUiFontFamily,
@@ -111,17 +112,21 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
                               color: AppColors.mutedGold),
                         ),
                         const SizedBox(height: 10),
-                        if (verse.tafsir.isNotEmpty) _Tafsir(text: verse.tafsir),
+                        if (scene.verses[i].tafsir.isNotEmpty)
+                          _Tafsir(text: scene.verses[i].tafsir),
                         const SizedBox(height: 18),
                       ],
-                      Text(
-                        'الآية بنصّ المصحف، والتفسير الميسر خلف زرّه.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 11,
-                            color: AppColors.textSecondary),
-                      ),
+                      // Said once, at the start of the story: by the seventh page
+                      // it is furniture, and the reader has already learned it.
+                      if (at == 0)
+                        Text(
+                          'الآية بنصّ المصحف، والتفسير الميسر خلف زرّه.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontFamily: AppTypography.arabicUiFontFamily,
+                              fontSize: 11,
+                              color: AppColors.textSecondary),
+                        ),
                     ],
                   ),
                 ),
@@ -160,6 +165,26 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
       ),
     );
   }
+}
+
+/// Where one ayah ends and the next begins.
+///
+/// Two verses of a page run together without it: the reference line and the
+/// tafsir control are small print about the verse above, and at a glance the
+/// page reads as one passage. The rule is the same hairline the page uses under
+/// its counter, so it adds a boundary and no ornament.
+class _VerseRule extends StatelessWidget {
+  const _VerseRule();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(26, 6, 26, 20),
+        child: Container(
+          key: const ValueKey('verse-rule'),
+          height: 1,
+          color: AppColors.glassBorder,
+        ),
+      );
 }
 
 /// The tafsir, behind a tap.

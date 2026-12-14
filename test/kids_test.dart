@@ -227,6 +227,34 @@ void main() {
     expect(find.text('السابق'), findsNothing);
   });
 
+  testWidgets('two verses on one page are parted by a rule', (tester) async {
+    await tester.pumpWidget(
+        _wrap(const KidsStoryScreen(id: 'adam', initialPage: 6)));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    // ٢:٣٨ and ٢:٣٩ share the last page.
+    expect(find.text('البقرة ٣٨'), findsOneWidget);
+    expect(find.text('البقرة ٣٩'), findsOneWidget);
+    expect(find.byKey(const ValueKey('verse-rule')), findsOneWidget,
+        reason: 'adjacent verses must be told apart without the small print');
+  });
+
+  testWidgets('a single verse needs no rule, and the note is said once',
+      (tester) async {
+    await tester.pumpWidget(_wrap(const KidsStoryScreen(id: 'adam')));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.byKey(const ValueKey('verse-rule')), findsNothing);
+    expect(find.textContaining('الآية بنصّ المصحف'), findsOneWidget);
+    await tester.tap(find.text('التالي'));
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.textContaining('الآية بنصّ المصحف'), findsNothing,
+        reason: 'the note belongs to the start of the story, not to every page');
+  });
+
   testWidgets('the step marks stay inside the card at 360 and large text',
       (tester) async {
     tester.view.physicalSize = const Size(720, 1280);

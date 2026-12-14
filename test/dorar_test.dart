@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/features/dorar/data/dorar_repository.dart';
+import 'package:quran_adhkar_app/features/kutub/data/kutub_repository.dart';
 import 'package:quran_adhkar_app/features/dorar/presentation/dorar_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -178,6 +179,44 @@ void main() {
     expect(find.textContaining('الكتب الستة تعمل بلا اتصال'), findsOneWidget);
   });
 
+  testWidgets('a long narration and a long takhrij are never clipped',
+      (tester) async {
+    // Real text from the bundled corpus, so the length is a real length.
+    final corpus = parseKutubBook(File(kutubAssetFor('bukhari')).readAsStringSync());
+    final long = DorarResult(query: 'النية', returned: 1, hits: [
+      DorarHit(
+        id: 'long',
+        text: corpus.narrations.first.text,
+        narrator: 'عمر بن الخطاب',
+        muhaddith: 'البخاري',
+        source: 'صحيح البخاري',
+        pageOrNumber: '1',
+        grade: '[صحيح]',
+        degree: 1,
+        takhrij: 'أخرجه أبو داود (2201)، وابن ماجه (4227)، والطحاوي في '
+            '((شرح معاني الآثار)) (4650) واللفظ لهم، ورواه الشافعي في '
+            '((الرسالة))، وأحمد في ((المسند))، والدارمي، وابن حبان في '
+            '((صحيحه))، والحاكم في ((المستدرك))، والبيهقي في ((السنن)).',
+        url: 'https://dorar.net/h/45wXAdej',
+      ),
+    ]);
+    await tester.pumpWidget(_wrap(const DorarScreen(), _FakeClient(long)));
+    await tester.pump(const Duration(milliseconds: 50));
+    await _type(tester, 'النية');
+
+    final body = tester.widget<Text>(find
+        .textContaining(corpus.narrations.first.text.substring(0, 25))
+        .first);
+    expect(body.maxLines, isNull,
+        reason: 'the hadith text must not be capped');
+    expect(body.overflow, isNull);
+
+    final takhrij = tester.widget<Text>(
+        find.textContaining('واللفظ لهم').first);
+    expect(takhrij.maxLines, isNull, reason: 'the takhrij must not be capped');
+    expect(takhrij.overflow, isNull);
+  });
+
   group('stills', () {
     Future<void> shoot(WidgetTester tester, DorarClient client, String name,
         {String? query}) async {
@@ -196,6 +235,28 @@ void main() {
     testWidgets('results', (tester) async {
       await shoot(tester, _FakeClient(DorarResult.fromJson(_example)),
           'dorar_results_390', query: 'النية');
+    });
+
+    testWidgets('a long narration', (tester) async {
+      final corpus =
+          parseKutubBook(File(kutubAssetFor('bukhari')).readAsStringSync());
+      final long = DorarResult(query: 'النية', returned: 1, hits: [
+        DorarHit(
+          id: 'long',
+          text: corpus.narrations.first.text,
+          narrator: 'عمر بن الخطاب',
+          muhaddith: 'البخاري',
+          source: 'صحيح البخاري',
+          pageOrNumber: '1',
+          grade: '[صحيح]',
+          degree: 1,
+          takhrij: 'أخرجه أبو داود (2201)، وابن ماجه (4227)، والطحاوي في '
+              '((شرح معاني الآثار)) (4650) واللفظ لهم، ورواه الشافعي في '
+              '((الرسالة))، وأحمد في ((المسند))، والدارمي.',
+          url: 'https://dorar.net/h/45wXAdej',
+        ),
+      ]);
+      await shoot(tester, _FakeClient(long), 'dorar_long_390', query: 'النية');
     });
 
     testWidgets('before the token', (tester) async {

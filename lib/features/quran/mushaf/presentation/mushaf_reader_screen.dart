@@ -8,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../khatma/presentation/khatma_screen.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:flutter/rendering.dart';
+
+import '../../presentation/tafsir_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/last_page.dart';
@@ -379,6 +382,30 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
     );
   }
 
+  /// The page stays Quran only: the tafsir arrives as a sheet over it and goes
+  /// away again, leaving the reader on the same page.
+  void _openTafsir(List<dynamic> ayahs, int surah, int ayah) {
+    String text = '';
+    for (final row in ayahs) {
+      if ((row as List)[0] == surah && row[1] == ayah) {
+        text = row[2] as String;
+        break;
+      }
+    }
+    if (text.isEmpty) return;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => TafsirSheet(
+        surah: surah,
+        ayah: ayah,
+        ayahText: text,
+        surahName: surahByNumber(surah).nameArabic,
+      ),
+    );
+  }
+
   void _turnTo(int index, int total) {
     if (index < 0 || index >= total) return;
     _controller.animateToPage(index,
@@ -435,6 +462,7 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
                 child: MushafPageView(
                   ayahs: ayahs,
                   basmala: basmala,
+                  onAyahTap: (surah, ayah) => _openTafsir(ayahs, surah, ayah),
                   // Quran text on paper needs ink, not a tint of the ground.
                   textColor: AppColors.textPrimary,
                   accent: AppColors.mutedGold,

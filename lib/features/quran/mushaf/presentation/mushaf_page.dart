@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../data/quran_text.dart';
 
@@ -17,7 +18,13 @@ class MushafPageView extends StatefulWidget {
     this.textColor,
     this.accent,
     this.surahTitleOf,
+    this.onAyahTap,
   });
+
+  /// Tapping a word of the page reports the ayah it belongs to. The page stays
+  /// Quran only: there is no button and no chrome, the page itself is the way
+  /// in to the tafsir.
+  final void Function(int surah, int ayah)? onAyahTap;
 
   /// Rows of the dataset for this page: [surah, ayah, text, juz, ...].
   final List<dynamic> ayahs;
@@ -90,11 +97,19 @@ class _MushafPageViewState extends State<MushafPageView> {
 
   // ------------------------------------------------------------- segments
 
+  /// Where each ayah sits in the painted text, so a tap can be turned back
+  /// into an ayah. Offsets are in the span tree's own coordinates: a rosette is
+  /// one WidgetSpan, so an ayah's number counts as a single character here even
+  /// though it is written as U+06DD plus digits in the source.
+  List<_AyahRange> _ranges = const [];
+
   /// The page as printed: heading, basmala, then the ayahs of that surah.
   List<_Segment> _segments() {
     final segments = <_Segment>[];
     StringBuffer? run;
     var runSurah = 0;
+    var tree = 0;
+    final ranges = <_AyahRange>[];
 
     void flushRun() {
       final pending = run;
@@ -120,12 +135,17 @@ class _MushafPageViewState extends State<MushafPageView> {
         }
         runSurah = surah;
         run = StringBuffer('$text\u202F\u06DD${_arabic(ayah)} ');
+        ranges.add(_AyahRange(tree, tree + text.length + 3, surah, ayah));
+        tree += text.length + 3;
         continue;
       }
       run ??= StringBuffer();
       run!.write('$text\u202F\u06DD${_arabic(ayah)} ');
+      ranges.add(_AyahRange(tree, tree + text.length + 3, surah, ayah));
+      tree += text.length + 3;
     }
     flushRun();
+    _ranges = ranges;
     return segments;
   }
 
@@ -217,6 +237,30 @@ class _MushafPageViewState extends State<MushafPageView> {
     return low;
   }
 
+  final GlobalKey _textKey = GlobalKey();
+
+  /// Turns a tap into an ayah: the render object knows where each character is,
+  /// and the ranges recorded while building the page say which ayah a character
+  /// belongs to.
+  void _tapAt(Offset local) {
+    final object = _textKey.currentContext?.findRenderObject();
+    if (object is! RenderParagraph) return;
+    final position = object.getPositionForOffset(local);
+    for (final range in _ranges) {
+      if (position.offset >= range.start && position.offset < range.end) {
+        widget.onAyahTap!(range.surah, range.ayah);
+        return;
+      }
+    }
+    // A tap past the end of a line's text still belongs to the ayah whose line
+    // it is, so fall back to the nearest range that starts before the tap.
+    _AyahRange? nearest;
+    for (final range in _ranges) {
+      if (range.start <= position.offset) nearest = range;
+    }
+    if (nearest != null) widget.onAyahTap!(nearest.surah, nearest.ayah);
+  }
+
   // ------------------------------------------------------------ rendering
 
 
@@ -293,11 +337,18 @@ class _MushafPageViewState extends State<MushafPageView> {
         // The ayah numbers are drawn as our own rosettes rather than left to
         // the font: Uthmanic HAFS draws U+06DD as an empty ring and puts the
         // digits beside it, so the number would sit outside its ornament.
-        return RichText(
+        final paragraph = RichText(
+          key: _textKey,
           textAlign: TextAlign.justify,
           textDirection: TextDirection.rtl,
           textScaler: TextScaler.noScaling,
           text: TextSpan(style: style, children: _runs(segment.text, style, gold)),
+        );
+        if (widget.onAyahTap == null) return paragraph;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (details) => _tapAt(details.localPosition),
+          child: paragraph,
         );
     }
   }
@@ -309,6 +360,15 @@ class _Measure {
   const _Measure(this.lines, this.clean);
   final int lines;
   final bool clean;
+}
+
+/// One ayah's span of the painted text, in span-tree coordinates.
+class _AyahRange {
+  const _AyahRange(this.start, this.end, this.surah, this.ayah);
+  final int start;
+  final int end;
+  final int surah;
+  final int ayah;
 }
 
 enum _Kind { heading, basmala, text }

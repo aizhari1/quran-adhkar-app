@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/seasonal/season.dart';
+import 'seasonal_theming_tile.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/notifications/notification_service.dart';
@@ -244,11 +245,8 @@ class SettingsScreen extends ConsumerWidget {
             mode: s.themeMode,
             onPick: n.setThemeMode,
           ),
-          SwitchListTile(
-            title: const Text('المظهر الموسمي'),
-            subtitle: Text(_seasonCaption(s.seasonalTheming)),
+          SeasonalThemingTile(
             value: s.seasonalTheming,
-            activeColor: AppColors.mutedGoldLight,
             onChanged: n.setSeasonalTheming,
           ),
           const SizedBox(height: 6),
@@ -1203,13 +1201,4 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
       ],
     );
   }
-}
-
-/// What the seasonal row says under its title: the occasion it is showing, or
-/// plainly that nothing is on and the usual look is in force.
-String _seasonCaption(bool enabled) {
-  if (!enabled) return 'مقفول — التطبيق بمظهره المعتاد';
-  final season = seasonFor(DateTime.now());
-  if (season == null) return 'مفيش مناسبة دلوقتي — المظهر المعتاد شغال';
-  return 'شغّال دلوقتي: ${season.caption}';
 }

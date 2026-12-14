@@ -108,6 +108,37 @@ void main() {
         reason: 'a swipe back should return to the previous page');
   });
 
+  testWidgets('tapping an ayah opens its tafsir over the page', (tester) async {
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_wrap(const MushafReaderScreen(initialPage: 2)));
+    await settle(tester);
+    final blocks = find.byType(RichText);
+    print('richtext count: ${blocks.evaluate().length}');
+    for (var i = 0; i < blocks.evaluate().length; i++) {
+      print('  [$i] ${tester.getRect(blocks.at(i))}');
+    }
+    // The ayah block is the tallest RichText on the page; the small ones are
+    // the rosettes.
+    Rect? best;
+    for (var i = 0; i < blocks.evaluate().length; i++) {
+      final r = tester.getRect(blocks.at(i));
+      if (best == null || r.height > best.height) best = r;
+    }
+    final rect = best!;
+    await tester.tapAt(Offset(rect.right - 40, rect.top + 18));
+    await settle(tester);
+    final headers = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .where((d) => d.contains('·'))
+        .toList();
+    print('sheet headers: $headers');
+    expect(headers.any((h) => h.contains('البقرة')), isTrue,
+        reason: 'the sheet should name the surah');
+  });
+
   testWidgets('top bar at 360', (tester) async {
     tester.view.physicalSize = const Size(360 * 2, 780 * 2);
     tester.view.devicePixelRatio = 2.0;

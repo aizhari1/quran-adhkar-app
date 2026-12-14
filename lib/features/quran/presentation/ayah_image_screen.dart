@@ -271,7 +271,58 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
   }
 
   /// The picture itself: fixed 4:5 so it looks the same in every chat app.
-  Widget _cardView() => AspectRatio(
+  Widget _cardView() => AyahShareCard(
+        text: _text,
+        reference: _reference,
+        tafsir: _tafsir,
+      );
+}
+
+class AyahShareCard extends StatelessWidget {
+  const AyahShareCard({
+    super.key,
+    required this.text,
+    required this.reference,
+    this.tafsir,
+  });
+
+  final String text;
+  final String reference;
+  final String? tafsir;
+
+  /// Tried in order; the first that fits is used.
+  static const List<double> tafsirSizes = [13, 12.5, 12, 11.5, 11, 10.5, 10];
+
+  /// The smallest size still readable when the picture is seen as a thumbnail
+  /// in a chat list, which is where most people meet it. Below this the tafsir
+  /// stops being legible, so it is dropped rather than shrunk further.
+  static const double tafsirFloor = 10;
+
+  static const double _tafsirLineHeight = 1.9;
+
+  /// The size to set [tafsir] at so that it fits [maxHeight] at [width], or null
+  /// when even the floor does not fit and it should be left off.
+  static double? tafsirSizeFor(String tafsir, double width, double maxHeight) {
+    for (final size in tafsirSizes) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: tafsir,
+          style: TextStyle(
+            fontFamily: 'IBMPlexSansArabic',
+            fontSize: size,
+            height: _tafsirLineHeight,
+          ),
+        ),
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.center,
+      )..layout(maxWidth: width);
+      if (painter.height <= maxHeight) return size;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(
         aspectRatio: 4 / 5,
         child: Container(
           decoration: const BoxDecoration(
@@ -281,88 +332,97 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
               colors: [Color(0xFF1B2A20), Color(0xFF0C120E)],
             ),
           ),
-          child: Stack(
-            children: [
-              Positioned(
-                left: -40,
-                top: -40,
-                child: _star(150, AppColors.mutedGold.withOpacity(0.10)),
-              ),
-              Positioned(
-                right: -30,
-                bottom: -50,
-                child: _star(120, AppColors.mutedGold.withOpacity(0.07)),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(28, 40, 28, 26),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Spacer(),
-                    Text(
-                      _text,
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: 'ScheherazadeNew',
-                        fontSize: 27,
-                        height: 2.0,
-                        color: Color(0xFFEFEBE0),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Container(
-                      width: 46,
-                      height: 1,
-                      color: AppColors.mutedGold.withOpacity(0.7),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(_reference,
-                        style: AppTypography.ui(AppTypography.labelSize,
-                            color: const Color(0xFFD9B569))),
-                    if (_tafsir != null && _tafsir!.trim().isNotEmpty) ...[
-                      const SizedBox(height: 14),
+          child: LayoutBuilder(builder: (context, constraints) {
+            const horizontal = 28.0;
+            final width = constraints.maxWidth - horizontal * 2;
+            // A quarter of the card is the most the commentary may take before
+            // the ayah stops being the thing the picture is about.
+            final budget = constraints.maxHeight * 0.25;
+            final shown = (tafsir ?? '').trim();
+            final size = shown.isEmpty ? null : tafsirSizeFor(shown, width, budget);
+            return Stack(
+              children: [
+                Positioned(
+                  left: -40,
+                  top: -40,
+                  child: CustomPaint(
+                      size: const Size(150, 150),
+                      painter: _StarPainter(
+                          AppColors.mutedGold.withOpacity(0.10))),
+                ),
+                Positioned(
+                  right: -30,
+                  bottom: -50,
+                  child: CustomPaint(
+                      size: const Size(120, 120),
+                      painter: _StarPainter(
+                          AppColors.mutedGold.withOpacity(0.07))),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                      horizontal, 40, horizontal, 26),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Spacer(),
                       Text(
-                        _tafsir!,
+                        text,
                         textDirection: TextDirection.rtl,
                         textAlign: TextAlign.center,
-                        maxLines: 6,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
-                          fontSize: 13,
-                          height: 1.9,
-                          color: Color(0xFFC9C6BA),
+                          fontFamily: 'ScheherazadeNew',
+                          fontSize: 27,
+                          height: 2.0,
+                          color: Color(0xFFEFEBE0),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text('التفسير الميسر',
-                          style: AppTypography.ui(AppTypography.captionSize,
-                              color: const Color(0xFF8B927F))),
-                    ],
-                    const Spacer(),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        AppIconView(AppIcon.star,
-                            size: 11, color: AppColors.mutedGold),
-                        const SizedBox(width: 6),
-                        Text('أذكار',
+                      const SizedBox(height: 14),
+                      Container(
+                        width: 46,
+                        height: 1,
+                        color: AppColors.mutedGold.withOpacity(0.7),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(reference,
+                          style: AppTypography.ui(AppTypography.labelSize,
+                              color: const Color(0xFFD9B569))),
+                      if (size != null) ...[
+                        const SizedBox(height: 14),
+                        Text(
+                          shown,
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'IBMPlexSansArabic',
+                            fontSize: size,
+                            height: _tafsirLineHeight,
+                            color: const Color(0xFFC9C6BA),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text('التفسير الميسر',
                             style: AppTypography.ui(AppTypography.captionSize,
                                 color: const Color(0xFF8B927F))),
                       ],
-                    ),
-                  ],
+                      const Spacer(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AppIconView(AppIcon.star,
+                              size: 11, color: AppColors.mutedGold),
+                          const SizedBox(width: 6),
+                          Text('أذكار',
+                              style: AppTypography.ui(AppTypography.captionSize,
+                                  color: const Color(0xFF8B927F))),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+          }),
         ),
-      );
-
-  Widget _star(double size, Color color) => CustomPaint(
-        size: Size(size, size),
-        painter: _StarPainter(color),
       );
 }
 

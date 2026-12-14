@@ -62,14 +62,22 @@ class KutubNarration {
   final String number;
   final String text;
 
-  /// The opening, for a card in the book's list. Cut on a word boundary so a
-  /// card never ends mid-word.
-  String get opening {
-    const max = 150;
-    if (text.length <= max) return text;
-    final cut = text.substring(0, max);
-    final space = cut.lastIndexOf(' ');
-    return '${space > 60 ? cut.substring(0, space) : cut}…';
+  /// The end of the narration, for a card in the book's list.
+  ///
+  /// The matn sits at the end of a narration and the isnad at the start, so a
+  /// preview that starts at the beginning shows a chain of names on every card
+  /// and tells a reader nothing about which one to open. The tail is the
+  /// content, so the tail is what a card carries, cut on a word boundary and
+  /// marked with a leading ellipsis. Short narrations are shown whole.
+  String get preview {
+    const window = 150;
+    if (text.length <= window) return text;
+    final tail = text.substring(text.length - window);
+    final firstSpace = tail.indexOf(' ');
+    final cut = firstSpace >= 0 && firstSpace < tail.length - 1
+        ? tail.substring(firstSpace + 1)
+        : tail;
+    return '…$cut';
   }
 }
 

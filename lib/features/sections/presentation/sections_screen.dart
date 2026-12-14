@@ -91,7 +91,7 @@ class SectionsScreen extends ConsumerWidget {
     (
       'قصص الأنبياء',
       'السور التي سمّاها الله بأسماء أنبيائه، مع التفسير',
-      AppIcon.star,
+      AppIcon.indexList,
       '/qasas',
       [Color(0xFF4A5A44), Color(0xFF1E2A21)]
     ),

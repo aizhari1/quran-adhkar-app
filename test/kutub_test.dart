@@ -168,6 +168,18 @@ void main() {
     }
   });
 
+  test('a card previews the matn, not the chain', () {
+    final book = parseKutubBook(File(kutubAssetFor('bukhari')).readAsStringSync());
+    for (final narration in book.narrations.take(40)) {
+      final preview = narration.preview;
+      expect(preview.startsWith('…'), isTrue);
+      expect(plainArabic(preview).startsWith('حدثنا'), isFalse,
+          reason: 'preview opens with the isnad');
+      // The preview is the source's own tail, not a rewrite of it.
+      expect(narration.text.endsWith(preview.substring(1)), isTrue);
+    }
+  });
+
   test('the text is the source text, harakat and all', () {
     final book = parseKutubBook(File(kutubAssetFor('bukhari')).readAsStringSync());
     expect(book.narrations.first.number, '1');

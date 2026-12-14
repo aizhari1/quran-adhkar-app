@@ -196,6 +196,9 @@ void main() {
     expect(find.text('البقرة ٣٠'), findsOneWidget);
     expect(find.text('البقرة ٣٠'), findsOneWidget);
     expect(find.text('١ من ٥'), findsOneWidget);
+    // The commentary waits to be asked for.
+    expect(find.text('التفسير'), findsOneWidget);
+    expect(find.textContaining('واذكر -أيها الرسول-'), findsNothing);
     expect(find.text('التالي'), findsOneWidget);
     expect(find.text('السابق'), findsNothing);
   });
@@ -218,6 +221,23 @@ void main() {
         reason: 'the card must not overflow at 360 with large text');
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/kids_wudu_360_large.png'));
+  });
+
+  testWidgets('the tafsir opens on tap and closes again', (tester) async {
+    await tester.pumpWidget(_wrap(const KidsStoryScreen(id: 'adam')));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.ensureVisible(find.text('التفسير'));
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(find.text('التفسير'));
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.text('إخفاء التفسير'), findsOneWidget);
+    expect(find.textContaining('واذكر -أيها الرسول-'), findsOneWidget);
+    await tester.tap(find.text('إخفاء التفسير'));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.textContaining('واذكر -أيها الرسول-'), findsNothing);
   });
 
   group('stills', () {

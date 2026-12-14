@@ -94,29 +94,12 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
                               fontSize: 11,
                               color: AppColors.mutedGold),
                         ),
-                        const SizedBox(height: 22),
-                        if (verse.tafsir.isNotEmpty)
-                          Container(
-                            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                            decoration: BoxDecoration(
-                              color: AppColors.glassFill,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppColors.glassBorder),
-                            ),
-                            child: Text(
-                              verse.tafsir,
-                              textAlign: TextAlign.right,
-                              style: TextStyle(
-                                  fontFamily: AppTypography.arabicUiFontFamily,
-                                  fontSize: 13,
-                                  height: 1.9,
-                                  color: AppColors.textSecondary),
-                            ),
-                          ),
+                        const SizedBox(height: 10),
+                        if (verse.tafsir.isNotEmpty) _Tafsir(text: verse.tafsir),
                         const SizedBox(height: 18),
                       ],
                       Text(
-                        'الآية بنصّ المصحف، والتفسير الميسر تحتها.',
+                        'الآية بنصّ المصحف، والتفسير الميسر خلف زرّه.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontFamily: AppTypography.arabicUiFontFamily,
@@ -161,4 +144,56 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
       ),
     );
   }
+}
+
+/// The tafsir, behind a tap.
+///
+/// The verse leads the page and the commentary waits to be asked for: the
+/// الميسر is written for adults, and a child meeting the ayah first is the point
+/// of the page.
+class _Tafsir extends StatefulWidget {
+  const _Tafsir({required this.text});
+
+  final String text;
+
+  @override
+  State<_Tafsir> createState() => _TafsirState();
+}
+
+class _TafsirState extends State<_Tafsir> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.center,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _open = !_open),
+              icon: Icon(_open ? Icons.expand_less : Icons.expand_more, size: 18),
+              label: Text(_open ? 'إخفاء التفسير' : 'التفسير'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.mutedGold),
+            ),
+          ),
+          if (_open)
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              decoration: BoxDecoration(
+                color: AppColors.glassFill,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.glassBorder),
+              ),
+              child: Text(
+                widget.text,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 13,
+                    height: 1.9,
+                    color: AppColors.textSecondary),
+              ),
+            ),
+        ],
+      );
 }

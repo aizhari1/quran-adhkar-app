@@ -158,20 +158,40 @@ final kidsSurahsProvider = FutureProvider<List<KidsSurah>>((ref) async {
 const String kKidsStoriesAsset = 'assets/kids/stories.json';
 
 class KidsStory {
-  const KidsStory({required this.id, required this.title, required this.scenes});
+  const KidsStory({
+    required this.id,
+    required this.title,
+    required this.scenes,
+    this.range = '',
+    this.lines = const [],
+  });
 
   final String id;
   final String title;
 
   /// Each scene is one page: the verses it names, in mushaf order.
   final List<List<String>> scenes;
+
+  /// The verses the story claims to tell, start to end. The scenes must cover
+  /// it with no gaps, or the page counter would lie.
+  final String range;
+
+  /// One line before each scene, stating what that scene's verses state.
+  final List<String> lines;
 }
 
 class KidsScene {
-  const KidsScene({required this.verses, required this.surahName});
+  const KidsScene({
+    required this.verses,
+    required this.surahName,
+    this.line = '',
+  });
 
   final List<KidsVerse> verses;
   final String surahName;
+
+  /// What this scene's verses say, and nothing more.
+  final String line;
 }
 
 List<KidsStory> parseKidsStories(String raw) {
@@ -181,12 +201,17 @@ List<KidsStory> parseKidsStories(String raw) {
       KidsStory(
         id: (s as Map<String, dynamic>)['id'] as String,
         title: s['title'] as String,
+        range: (s['range'] as String?) ?? '',
         scenes: [
           for (final scene in (s['scenes'] as List<dynamic>))
             [
               for (final ref in ((scene as Map<String, dynamic>)['ayahs'] as List<dynamic>))
                 ref as String,
             ],
+        ],
+        lines: [
+          for (final scene in (s['scenes'] as List<dynamic>))
+            ((scene as Map<String, dynamic>)['line'] as String?) ?? '',
         ],
       ),
   ];
@@ -213,13 +238,15 @@ List<KidsScene> buildKidsScenes(
     }
   }
   return [
-    for (final scene in story.scenes)
+    for (var i = 0; i < story.scenes.length; i++)
       KidsScene(
         verses: [
-          for (final ref in scene)
+          for (final ref in story.scenes[i])
             if (byRef.containsKey(ref)) byRef[ref]!,
         ],
-        surahName: names[int.parse(scene.first.split(':').first)] ?? '',
+        surahName:
+            names[int.parse(story.scenes[i].first.split(':').first)] ?? '',
+        line: i < story.lines.length ? story.lines[i] : '',
       ),
   ];
 }

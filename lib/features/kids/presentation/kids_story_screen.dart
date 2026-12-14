@@ -13,16 +13,20 @@ import '../data/kids_repository.dart';
 /// the app frames them and adds no sentence of its own about the religion, and
 /// no prophet is drawn or described beyond the words on the page.
 class KidsStoryScreen extends ConsumerStatefulWidget {
-  const KidsStoryScreen({super.key, required this.id});
+  const KidsStoryScreen({super.key, required this.id, this.initialPage = 0});
 
   final String id;
+
+  /// Where the page opens; the reader always starts at the first scene, and a
+  /// test uses this to photograph a later one.
+  final int initialPage;
 
   @override
   ConsumerState<KidsStoryScreen> createState() => _KidsStoryScreenState();
 }
 
 class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
-  int _at = 0;
+  late int _at = widget.initialPage;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +78,19 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
                       ),
                       const SizedBox(height: 10),
                       Container(height: 1, color: AppColors.glassBorder),
-                      const SizedBox(height: 22),
+                      if (scene.line.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          scene.line,
+                          textAlign: TextAlign.right,
+                          style: TextStyle(
+                              fontFamily: AppTypography.arabicUiFontFamily,
+                              fontSize: 14,
+                              height: 1.9,
+                              color: AppColors.textSecondary),
+                        ),
+                      ],
+                      const SizedBox(height: 18),
                       for (final verse in scene.verses) ...[
                         Text(
                           verse.text,

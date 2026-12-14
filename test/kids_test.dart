@@ -172,18 +172,42 @@ void main() {
 
   test('a story is the verses of the Quran in order, resolved from the mushaf', () {
     final adam = _stories.firstWhere((s) => s.id == 'adam');
-    expect(adam.scenes.length, 5);
+    expect(adam.scenes.length, 7);
     final scenes = buildKidsScenes(
       adam,
       File('assets/quran/quran.json').readAsStringSync(),
       File('assets/tafsir/muyassar.json').readAsStringSync(),
     );
-    expect(scenes.length, 5);
+    expect(scenes.length, 7);
     expect(scenes.first.verses.single.ayah, 30);
     expect(scenes.first.surahName, 'البقرة');
     for (final scene in scenes) {
       expect(scene.verses, isNotEmpty, reason: 'a scene lost its verse');
       expect(scene.verses.first.tafsir, isNotEmpty);
+    }
+  });
+
+  test('a story covers its whole range, with no verse left out', () {
+    final quran = File('assets/quran/quran.json').readAsStringSync();
+    final tafsir = File('assets/tafsir/muyassar.json').readAsStringSync();
+    for (final story in _stories) {
+      final parts = story.range.split('-');
+      final start = parts.first.split(':').map(int.parse).toList();
+      final end = parts.last.split(':').map(int.parse).toList();
+      final wanted = [
+        for (var a = start[1]; a <= end[1]; a++) '${start[0]}:$a',
+      ];
+      final got = [
+        for (final scene in story.scenes) ...scene,
+      ];
+      expect(got, wanted,
+          reason: '${story.id} must tell ${story.range} with no gaps');
+      final scenes = buildKidsScenes(story, quran, tafsir);
+      expect(scenes.length, story.scenes.length);
+      for (final scene in scenes) {
+        expect(scene.verses, isNotEmpty);
+        expect(scene.line, isNotEmpty, reason: 'a scene lost its line');
+      }
     }
   });
 
@@ -195,7 +219,7 @@ void main() {
     }
     expect(find.text('البقرة ٣٠'), findsOneWidget);
     expect(find.text('البقرة ٣٠'), findsOneWidget);
-    expect(find.text('١ من ٥'), findsOneWidget);
+    expect(find.text('١ من ٧'), findsOneWidget);
     // The commentary waits to be asked for.
     expect(find.text('التفسير'), findsOneWidget);
     expect(find.textContaining('واذكر -أيها الرسول-'), findsNothing);
@@ -270,6 +294,21 @@ void main() {
 
     testWidgets('a story page', (tester) async {
       await shoot(tester, const KidsStoryScreen(id: 'adam'), 'kids_story_390');
+    });
+
+    testWidgets('the last page of آدم', (tester) async {
+      await shoot(tester, const KidsStoryScreen(id: 'adam', initialPage: 6),
+          'kids_story_adam_last_390');
+    });
+
+    testWidgets('the first page of نوح', (tester) async {
+      await shoot(tester, const KidsStoryScreen(id: 'nuh'),
+          'kids_story_nuh_390');
+    });
+
+    testWidgets('the last page of نوح', (tester) async {
+      await shoot(tester, const KidsStoryScreen(id: 'nuh', initialPage: 9),
+          'kids_story_nuh_last_390');
     });
 
     testWidgets('the surahs', (tester) async {

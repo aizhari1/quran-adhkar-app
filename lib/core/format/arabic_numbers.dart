@@ -21,6 +21,18 @@ String arabicDigits(Object? value) {
   return buffer.toString();
 }
 
+/// Turns Arabic-Indic digits back into Latin ones, for parsing what a reader
+/// typed into a number field. Anything that is not an Arabic-Indic digit is
+/// left alone.
+String arabicToLatinDigits(String value) {
+  final buffer = StringBuffer();
+  for (final rune in value.runes) {
+    final index = _arabicDigits.indexOf(String.fromCharCode(rune));
+    buffer.write(index >= 0 ? index : String.fromCharCode(rune));
+  }
+  return buffer.toString();
+}
+
 /// ٥:٠٩ ص / ١١:٥٠ م
 ///
 /// The digits are wrapped in a left-to-right isolate: Arabic-Indic digits are

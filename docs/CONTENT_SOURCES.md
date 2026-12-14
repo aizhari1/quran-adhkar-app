@@ -27,3 +27,16 @@
 assets/quran/quran.json: fawazahmed0/quran-api (branch 1), edition ara-quranuthmanihaf; page/juz from info.json.
 
 Adhkar: Seen-Arabic/Morning-And-Evening-Adhkar-DB (morning/evening), rn0x/Adhkar-json (other sections).
+
+## Hadith text in use
+assets/hadith/nawawi40.json: `fawazahmed0/hadith-api`, edition `ara-nawawi`
+(الأربعون النووية), 42 hadith, fetched 2026-12-14. That repository is released
+under The Unlicense (public domain), so redistribution is not in question.
+The text is stored verbatim, takhrij included, and the app adds no grading, no
+summary and no paraphrase: what a reader sees under a hadith is the source's own
+sentence about who narrated it.
+
+Riyad al-Salihin is **not** in that API. Its ten collections are abudawud,
+bukhari, dehlawi, ibnmajah, malik, muslim, nasai, nawawi, qudsi and tirmidhi.
+Adding Riyad needs a different source whose terms allow redistribution, and its
+grading has to come from that source, not from us.

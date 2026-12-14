@@ -25,6 +25,8 @@ import '../../features/quran/mushaf/presentation/mushaf_reader_screen.dart';
 import '../../features/qibla/data/compass.dart';
 import '../../features/qibla/presentation/place_picker.dart';
 import '../../features/radio/presentation/radio_screen.dart';
+import '../../features/hadith/presentation/hadith_screen.dart';
+import '../../features/hadith/presentation/hadith_detail_screen.dart';
 import '../../features/qibla/presentation/qibla_screen.dart';
 import '../../features/adhkar/presentation/adhkar_screen.dart';
 import '../../features/tasbeeh/presentation/tasbeeh_screen.dart';
@@ -214,6 +216,16 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             ),
           );
         },
+      ),
+      GoRoute(
+        path: '/hadith',
+        builder: (context, state) => const HadithScreen(),
+      ),
+      GoRoute(
+        path: '/hadith/:n',
+        builder: (context, state) => HadithDetailScreen(
+          number: int.tryParse(state.pathParameters['n'] ?? '') ?? 1,
+        ),
       ),
       GoRoute(
         path: '/onboarding',

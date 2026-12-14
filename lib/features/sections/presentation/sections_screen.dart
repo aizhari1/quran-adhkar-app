@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
 import 'illustrated_tile.dart';
 import '../../settings/presentation/settings_screen.dart';
 
@@ -70,6 +70,19 @@ class SectionsScreen extends ConsumerWidget {
     ),
   ];
 
+  /// Content sections: reading and learning, as opposed to the daily tools
+  /// above. Only sections that actually work are listed here; nothing is shown
+  /// as "coming soon".
+  static const _learn = [
+    (
+      'الأحاديث',
+      'الأربعون النووية، نصها كما ورد',
+      AppIcon.mushafOpen,
+      '/hadith',
+      [Color(0xFF5C5238), Color(0xFF232620)]
+    ),
+  ];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => Directionality(
         textDirection: TextDirection.rtl,
@@ -108,6 +121,34 @@ class SectionsScreen extends ConsumerWidget {
                       // Plays the station's own live stream inside the app; the
                       // official site is still one tap away from that screen.
                       onTap: () => context.push('/radio')),
+                )),
+            SliverPadding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 9),
+                sliver: SliverToBoxAdapter(
+                  child: Text('تعلّم واقرأ',
+                      style: TextStyle(
+                          color: AppColors.mutedGold,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600)),
+                )),
+            SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 34),
+                sliver: SliverGrid.builder(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 520,
+                      mainAxisExtent: 92,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10),
+                  itemCount: _learn.length,
+                  itemBuilder: (context, i) {
+                    final (title, subtitle, icon, route, colors) = _learn[i];
+                    return _SectionRow(
+                        title: title,
+                        subtitle: subtitle,
+                        icon: icon,
+                        colors: colors,
+                        onTap: () => context.push(route));
+                  },
                 )),
             SliverPadding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 9),
@@ -156,5 +197,84 @@ class _RoundAction extends StatelessWidget {
         onPressed: onPressed,
         style: IconButton.styleFrom(
             side: BorderSide(color: AppColors.glassBorder)),
+      );
+}
+
+/// A contents row for the learn group: one full-width line per section, with
+/// the artwork in a small plate rather than a full tile, so a group of one reads
+/// as intentional and a group of six reads as a list.
+class _SectionRow extends StatelessWidget {
+  const _SectionRow(
+      {required this.title,
+      required this.subtitle,
+      required this.icon,
+      required this.colors,
+      required this.onTap});
+
+  final String title;
+  final String subtitle;
+  final AppIcon icon;
+  final List<Color> colors;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            decoration: BoxDecoration(
+              color: AppColors.glassFill,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.glassBorder),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(13),
+                    gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: colors),
+                    border: Border.all(color: const Color(0x55D6B47B)),
+                  ),
+                  child: Center(
+                      child: AppIconView(icon,
+                          size: 22, color: AppColors.goldPale)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: TextStyle(
+                              fontFamily: AppTypography.arabicUiFontFamily,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary)),
+                      const SizedBox(height: 3),
+                      Text(subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontFamily: AppTypography.arabicUiFontFamily,
+                              fontSize: 12,
+                              color: AppColors.textSecondary)),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right,
+                    size: 20, color: AppColors.textSecondary),
+              ],
+            ),
+          ),
+        ),
       );
 }

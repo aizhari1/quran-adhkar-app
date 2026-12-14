@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/back_text_button.dart';
 import '../data/kids_repository.dart';
 
 /// قصار السور: the app's own mushaf text with the الميسر tafsir under each verse,
@@ -15,7 +16,11 @@ class KidsSurahsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(kidsSurahsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('قصار السور')),
+      appBar: AppBar(
+        leadingWidth: 96,
+        leading: const BackTextButton(),
+        title: const Text('قصار السور'),
+      ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => const Center(child: Text('تعذّر التحميل')),

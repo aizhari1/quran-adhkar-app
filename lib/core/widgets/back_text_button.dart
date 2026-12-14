@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_typography.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_typography.dart';
 
-/// The way out of a screen in ركن الأطفال.
+/// The way out of a screen.
 ///
 /// The word, not only an arrow: a child who does not read the framework's back
 /// arrow still reads «رجوع», and it sits where every other pushed screen in the
 /// app keeps its back control.
-class KidsBackButton extends StatelessWidget {
-  const KidsBackButton({super.key});
+class BackTextButton extends StatelessWidget {
+  const BackTextButton({super.key});
 
   @override
   Widget build(BuildContext context) => TextButton(

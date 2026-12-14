@@ -90,6 +90,9 @@ void main() {
     await tester.pumpWidget(_wrap(const RecitersScreen()));
     await tester.pump(const Duration(milliseconds: 60));
     expect(find.text('محمود علي البنا'), findsOneWidget);
+    expect(find.text('رجوع'), findsOneWidget);
+    // No download exists, so the screen must not offer one.
+    expect(find.textContaining('إلا إن طلبت'), findsNothing);
     expect(find.text('عبد الباسط عبد الصمد'), findsOneWidget);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/reciters_390.png'));
@@ -104,6 +107,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 60));
     expect(find.text('الفاتحة'), findsOneWidget);
     expect(find.text('البقرة'), findsOneWidget);
+    expect(find.text('رجوع'), findsOneWidget);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/reciter_surahs_banna_390.png'));
   });

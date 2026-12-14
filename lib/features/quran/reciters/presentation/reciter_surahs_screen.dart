@@ -5,6 +5,7 @@ import '../../../../core/format/arabic_numbers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/surah_metadata.dart';
+import '../../../../core/widgets/back_text_button.dart';
 import '../data/surah_reciters.dart';
 
 /// One reciter's mushaf: the 114 surahs by name, each opening the player.
@@ -18,12 +19,20 @@ class ReciterSurahsScreen extends StatelessWidget {
     final reciter = surahReciterById(reciterId);
     if (reciter == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('القراء')),
+        appBar: AppBar(
+          leadingWidth: 96,
+          leading: const BackTextButton(),
+          title: const Text('القراء'),
+        ),
         body: const Center(child: Text('لا يوجد هذا القارئ')),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(reciter.name)),
+      appBar: AppBar(
+        leadingWidth: 96,
+        leading: const BackTextButton(),
+        title: Text(reciter.name),
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
         itemCount: 114,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/format/arabic_numbers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/back_text_button.dart';
 import '../data/surah_reciters.dart';
 
 /// القراء: the four recitations, each a whole mushaf, streamed surah by surah.
@@ -12,13 +13,16 @@ class RecitersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('القراء')),
+        appBar: AppBar(
+          leadingWidth: 96,
+          leading: const BackTextButton(),
+          title: const Text('القراء'),
+        ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
           children: [
             Text(
-              'أربع تلاوات كاملة، سورةً سورة، تُسمع من مكتبة MP3Quran ولا تُحمَّل '
-              'على الجهاز إلا إن طلبتَ.',
+              'أربع تلاوات كاملة، سورةً سورة، تُسمع من مكتبة MP3Quran من غير تحميل.',
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
                   fontSize: 12,

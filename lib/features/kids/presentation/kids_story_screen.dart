@@ -5,7 +5,7 @@ import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../data/kids_repository.dart';
-import 'kids_back_button.dart';
+import '../../../core/widgets/back_text_button.dart';
 
 /// One story, one scene at a time.
 ///
@@ -41,7 +41,7 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
     return Scaffold(
       appBar: AppBar(
         leadingWidth: 96,
-        leading: const KidsBackButton(),
+        leading: const BackTextButton(),
         title: Text(title),
       ),
       body: async.when(

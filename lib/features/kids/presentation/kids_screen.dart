@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/back_text_button.dart';
 import '../data/kids_repository.dart';
 
 /// ركن الأطفال: the prayer and the basics, in the Prophet's own words.
@@ -15,7 +16,11 @@ class KidsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(kidsSectionProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('ركن الأطفال')),
+      appBar: AppBar(
+        leadingWidth: 96,
+        leading: const BackTextButton(),
+        title: const Text('ركن الأطفال'),
+      ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -165,13 +170,21 @@ class KidsEntryScreen extends ConsumerWidget {
         final found = section.entries.where((e) => e.id == id);
         if (found.isEmpty) {
           return Scaffold(
-            appBar: AppBar(title: const Text('ركن الأطفال')),
+            appBar: AppBar(
+              leadingWidth: 96,
+              leading: const BackTextButton(),
+              title: const Text('ركن الأطفال'),
+            ),
             body: const Center(child: Text('لا يوجد هذا الدرس')),
           );
         }
         final entry = found.first;
         return Scaffold(
-          appBar: AppBar(title: Text(entry.title)),
+          appBar: AppBar(
+            leadingWidth: 96,
+            leading: const BackTextButton(),
+            title: Text(entry.title),
+          ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
             children: [

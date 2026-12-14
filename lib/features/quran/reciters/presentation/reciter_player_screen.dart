@@ -7,6 +7,7 @@ import '../../../../core/format/arabic_numbers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/surah_metadata.dart';
+import '../../../../core/widgets/back_text_button.dart';
 import '../data/surah_reciters.dart';
 
 /// One surah of one recitation: play, pause, and move along the surah.
@@ -109,7 +110,11 @@ class _ReciterPlayerScreenState extends State<ReciterPlayerScreen> {
         ? 0.0
         : _position.inMilliseconds.clamp(0, total).toDouble() / total;
     return Scaffold(
-      appBar: AppBar(title: Text(reciter?.name ?? 'القراء')),
+      appBar: AppBar(
+        leadingWidth: 96,
+        leading: const BackTextButton(),
+        title: Text(reciter?.name ?? 'القراء'),
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),

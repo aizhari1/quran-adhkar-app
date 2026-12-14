@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
+import 'package:quran_adhkar_app/core/format/arabic_numbers.dart';
+import 'package:quran_adhkar_app/core/time/city_clock.dart';
 import 'package:quran_adhkar_app/features/city_prayers/data/month_table.dart';
 import 'package:quran_adhkar_app/features/city_prayers/presentation/city_prayers_screen.dart';
 import 'package:quran_adhkar_app/features/prayer_times/data/cities.dart';
@@ -87,6 +89,75 @@ void main() {
       month: 2,
     );
     expect(rows.length, 29);
+  });
+
+  test('a city abroad is read on its own clock', () {
+    // Medina's Dhuhr is just after midday on Medina's clock. Read on a Cairo
+    // phone's clock it lands an hour early, which is the bug this guards.
+    final medina = prayerCities.firstWhere((c) => c.name == 'المدينة المنورة');
+    final rows = monthRows(
+      city: medina,
+      method: CalculationMethod.egyptian,
+      madhab: Madhab.shafi,
+      year: 2026,
+      month: 12,
+    );
+    final dhuhr = rows.first.dhuhr;
+    expect(dhuhr.hour, 12, reason: 'Medina Dhuhr must be read on Medina time');
+    expect(dhuhr.minute, 12);
+    expect(dhuhr.hour, isNot(11));
+  });
+
+  test('Cairo comes out exactly as it did before', () {
+    final cairo = prayerCities.firstWhere((c) => c.name == 'القاهرة');
+    final rows = monthRows(
+      city: cairo,
+      method: CalculationMethod.egyptian,
+      madhab: Madhab.shafi,
+      year: 2026,
+      month: 12,
+    );
+    final day = rows[13]; // 14 December 2026
+    expect(day.fajr.hour, 5);
+    expect(day.fajr.minute, 10);
+    expect(day.dhuhr.hour, 11);
+    expect(day.dhuhr.minute, 51);
+    expect(day.maghrib.hour, 16);
+    expect(day.maghrib.minute, 57);
+  });
+
+  test('a zone with daylight saving is right on both sides of the change', () {
+    final summer = wallClock(DateTime.utc(2026, 7, 1, 12), 'Europe/London');
+    final winter = wallClock(DateTime.utc(2026, 1, 1, 12), 'Europe/London');
+    expect(summer.hour - winter.hour, 1,
+        reason: 'July reads an hour ahead of January on the same UTC hour');
+    // And through the table itself: the same month reads differently in July
+    // and December because the clock moved, not because the sun did.
+    final london = prayerCities.firstWhere((c) => c.name == 'لندن');
+    List<DayTimes> month(int m) => monthRows(
+          city: london,
+          method: CalculationMethod.muslim_world_league,
+          madhab: Madhab.shafi,
+          year: 2026,
+          month: m,
+        );
+    expect(month(7).first.maghrib.hour, greaterThanOrEqualTo(21));
+    expect(month(12).first.maghrib.hour, lessThanOrEqualTo(16));
+  });
+
+  test('a time is formatted on the zone it is handed', () {
+    // The same instant, two clocks: whatever this machine's zone is, Riyadh is
+    // exactly three hours ahead of UTC, so the shift is the difference between
+    // that and the device's own offset.
+    final instant = DateTime(2026, 12, 1, 12, 12);
+    final riyadhWall = wallClock(instant, 'Asia/Riyadh');
+    // Converting zones keeps the instant and moves the clock, so the check is
+    // on the wall-clock hour: Riyadh reads UTC + 3.
+    expect(riyadhWall.hour, (instant.toUtc().hour + 3) % 24);
+    expect(formatTimeArabic(instant, timeZone: 'Asia/Riyadh'),
+        formatTimeArabic(riyadhWall));
+    expect(formatTimeArabic(instant, timeZone: 'Asia/Riyadh'),
+        isNot(formatTimeArabic(instant)));
   });
 
   testWidgets('the table at 360 with a long city name', (tester) async {

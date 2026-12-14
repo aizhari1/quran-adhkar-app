@@ -1,5 +1,6 @@
 import 'package:adhan/adhan.dart';
 
+import '../../../core/time/city_clock.dart';
 import '../../prayer_times/data/cities.dart';
 
 /// One day of a month, from the same calculation the app already uses for the
@@ -41,16 +42,18 @@ List<DayTimes> monthRows({
       () {
         final times = PrayerTimes(
           coordinates,
-          DateComponents.from(DateTime(year, month, day)),
+          DateComponents.from(cityNoon(year, month, day, city.timeZone)),
           params,
         );
+        // The calculation gives instants; the table shows the city's clock.
+        DateTime onCityClock(DateTime t) => wallClock(t, city.timeZone);
         return DayTimes(
           date: DateTime(year, month, day),
-          fajr: times.fajr,
-          dhuhr: times.dhuhr,
-          asr: times.asr,
-          maghrib: times.maghrib,
-          isha: times.isha,
+          fajr: onCityClock(times.fajr),
+          dhuhr: onCityClock(times.dhuhr),
+          asr: onCityClock(times.asr),
+          maghrib: onCityClock(times.maghrib),
+          isha: onCityClock(times.isha),
         );
       }(),
   ];

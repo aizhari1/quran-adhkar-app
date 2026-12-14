@@ -18,11 +18,15 @@ class PrayerDayPanel extends StatefulWidget {
       required this.tomorrow,
       required this.date,
       required this.city,
-      required this.onDateChange});
+      required this.onDateChange,
+      this.timeZone});
   final PrayerTimes today;
   final PrayerTimes tomorrow;
   final DateTime date;
   final String city;
+
+  /// The city's own zone, so a city abroad is read on its own clock.
+  final String? timeZone;
   final ValueChanged<DateTime> onDateChange;
   @override
   State<PrayerDayPanel> createState() => _PrayerDayPanelState();
@@ -167,7 +171,7 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
                       child: Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 6),
-                          child: Text('${formatTimeArabic(nextTime)} · $clock',
+                          child: Text('${formatTimeArabic(nextTime, timeZone: widget.timeZone)} · $clock',
                               style: const TextStyle(
                                   color: Color(0xFFE7CB94),
                                   fontWeight: FontWeight.w600)))),
@@ -191,7 +195,7 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
                 Text(_names[i],
                     style: const TextStyle(
                         fontSize: 12, fontWeight: FontWeight.w600)),
-                Text(formatTimeArabic(times[i]),
+                Text(formatTimeArabic(times[i], timeZone: widget.timeZone),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 10, color: AppColors.textMuted)),
                 IconButton(
@@ -236,16 +240,16 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
                   fontSize: 16,
                   fontWeight: FontWeight.w700)),
           const SizedBox(height: 5),
-          Text('يبدأ ${formatTimeArabic(lastThird)}',
+          Text('يبدأ ${formatTimeArabic(lastThird, timeZone: widget.timeZone)}',
               style:
                   const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
-                child: Text('الشروق ${formatTimeArabic(t.sunrise)}',
+                child: Text('الشروق ${formatTimeArabic(t.sunrise, timeZone: widget.timeZone)}',
                     style: const TextStyle(fontSize: 11))),
             Expanded(
-                child: Text('منتصف الليل ${formatTimeArabic(midnight)}',
+                child: Text('منتصف الليل ${formatTimeArabic(midnight, timeZone: widget.timeZone)}',
                     style: const TextStyle(fontSize: 11))),
           ]),
         ])),

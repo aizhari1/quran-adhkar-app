@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/notifications/adhkar_times.dart';
+import '../../../core/time/city_clock.dart';
+import '../../city_prayers/data/city_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:adhan/adhan.dart';
@@ -20,6 +22,11 @@ class PrayerTimesState {
   final bool isLoadingLocation;
   final String? locationError;
 
+  /// Set when the reader picked a city by name: its own zone, so its times are
+  /// read on its own clock. Null means the device's zone, which is right for a
+  /// GPS fix.
+  final String? timeZone;
+
   PrayerTimesState({
     Coordinates? coordinates,
     this.method = CalculationMethod.egyptian,
@@ -29,6 +36,7 @@ class PrayerTimesState {
     this.cityName = 'القاهرة',
     this.isLoadingLocation = false,
     this.locationError,
+    this.timeZone,
   }) : coordinates = coordinates ?? Coordinates(30.0444, 31.2357);
 
   PrayerTimesState copyWith({
@@ -41,6 +49,8 @@ class PrayerTimesState {
     bool? isLoadingLocation,
     String? locationError,
     bool clearError = false,
+    String? timeZone,
+    bool keepTimeZone = true,
   }) {
     return PrayerTimesState(
       coordinates: coordinates ?? this.coordinates,
@@ -51,6 +61,7 @@ class PrayerTimesState {
       cityName: cityName ?? this.cityName,
       isLoadingLocation: isLoadingLocation ?? this.isLoadingLocation,
       locationError: clearError ? null : (locationError ?? this.locationError),
+      timeZone: keepTimeZone ? (timeZone ?? this.timeZone) : timeZone,
     );
   }
 }
@@ -110,7 +121,8 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
     params.madhab = state.madhab;
     final times = PrayerTimes(
       state.coordinates,
-      DateComponents.from(state.date),
+      DateComponents.from(cityNoon(
+          state.date.year, state.date.month, state.date.day, state.timeZone)),
       params,
     );
     state = state.copyWith(times: times);
@@ -122,10 +134,14 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
   }
 
   void setLocation(double lat, double lng, String city) {
+    // A named city carries its own zone; a GPS fix keeps the device's.
+    final named = cityByName(city);
     state = state.copyWith(
       coordinates: Coordinates(lat, lng),
       cityName: city,
       clearError: true,
+      timeZone: named?.timeZone,
+      keepTimeZone: named != null,
     );
     _calculate();
   }
@@ -285,6 +301,7 @@ class PrayerTimesScreen extends ConsumerWidget {
               tomorrow: tomorrow,
               date: state.date,
               city: state.cityName,
+              timeZone: state.timeZone,
               onDateChange: notifier.setDate),
           const SizedBox(height: 12),
           Card(

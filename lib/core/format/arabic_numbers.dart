@@ -1,3 +1,4 @@
+import '../time/city_clock.dart';
 /// Arabic-Indic digit helpers.
 ///
 /// Latin digits mixed with AM/PM, slashes or a degree sign get reordered by the
@@ -38,7 +39,8 @@ String arabicToLatinDigits(String value) {
 /// The digits are wrapped in a left-to-right isolate: Arabic-Indic digits are
 /// "Arabic Number" runs, so a plain colon between them is resolved by the bidi
 /// algorithm as RTL and the hour and minute swap places (٠٩:٥ instead of ٥:٠٩).
-String formatTimeArabic(DateTime time) {
+String formatTimeArabic(DateTime time, {String? timeZone}) {
+  if (timeZone != null) time = wallClock(time, timeZone);
   final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
   final minute = time.minute.toString().padLeft(2, '0');
   final meridiem = time.hour < 12 ? 'ص' : 'م';

@@ -45,6 +45,8 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
   bool _loadingAudio = false;
   bool _playingAudio = false;
   int _audioRequest = 0;
+  /// How far the finger travelled on the current page turn.
+  double _dragDx = 0;
 
   void _stopAudio({bool updateUi = true}) {
     _audioRequest++;
@@ -213,18 +215,27 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
                     onPressed: () => context.canPop()
                         ? context.pop()
                         : context.go('/quran')),
-                titleSpacing: 0,
+                titleSpacing: 8,
+                // A row with bounded chips, not a wrapping one: a Wrap let the
+                // two pills and the icons beside them run into each other on a
+                // narrow screen, and a long surah name is enough to trigger it.
                 title: first == null
                     ? Text('صفحة ${_digits(_page)}')
-                    : Wrap(spacing: 4, children: [
-                        _ReaderChip(
-                            label: surahByNumber(first[0] as int).nameArabic,
-                            onTap: () => _pickSurah(pages!)),
-                        _ReaderChip(
-                            label: 'جزء ${_digits(first[3] as int)}',
-                            onTap: () => _pickJuz(pages!)),
+                    : Row(mainAxisSize: MainAxisSize.min, children: [
+                        Flexible(
+                            child: _ReaderChip(
+                                label: surahByNumber(first[0] as int).nameArabic,
+                                onTap: () => _pickSurah(pages!))),
+                        Text('·',
+                            style: TextStyle(
+                                color: AppColors.textSecondary, fontSize: 14)),
+                        Flexible(
+                            child: _ReaderChip(
+                                label: 'جزء ${_digits(first[3] as int)}',
+                                onTap: () => _pickJuz(pages!))),
                       ]),
                 actions: [
+                  const SizedBox(width: 6),
                   IconButton(
                     icon: _loadingAudio
                         ? const SizedBox.square(
@@ -314,6 +325,10 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
             behavior: const _MushafScrollBehavior(),
             child: PageView.builder(
               controller: _controller,
+              // One path turns a page: the swipe handled below. Leaving the
+              // PageView's own drag on as well made a single swipe able to
+              // turn two pages, so it is off and the swipe does the work.
+              physics: const NeverScrollableScrollPhysics(),
               itemCount: pages.length,
               onPageChanged: (i) {
                 _stopAudio();
@@ -322,9 +337,27 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
               },
               itemBuilder: (context, i) => LayoutBuilder(
                 builder: (context, box) => GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  // A mushaf is read by turning pages: the outer thirds turn,
-                  // the middle toggles the full-screen chrome.
+                  behavior: HitTestBehavior.translucent,
+                  // A page is turned by swiping it, the way a hand turns paper.
+                  onHorizontalDragStart: (_) => _dragDx = 0,
+                  onHorizontalDragUpdate: (d) => _dragDx += d.delta.dx,
+                  onHorizontalDragEnd: (d) {
+                    final velocity = d.primaryVelocity ?? 0;
+                    // A quick flick or a deliberate slow drag both turn the
+                    // page; only a gesture that is neither is ignored.
+                    final travelled = _dragDx.abs() > box.maxWidth * 0.22;
+                    if (velocity.abs() < 120 && !travelled) return;
+                    final forward = velocity != 0 ? velocity < 0 : _dragDx < 0;
+                    // RTL: the next page lies to the left, so a right-to-left
+                    // swipe is forward.
+                    if (forward) {
+                      _turnTo(i + 1, pages.length);
+                    } else {
+                      _turnTo(i - 1, pages.length);
+                    }
+                  },
+                  // The outer thirds still turn a page on a tap for anyone who
+                  // reads that way; the middle toggles the full-screen chrome.
                   onTapUp: (d) {
                     final x = d.localPosition.dx;
                     if (x < box.maxWidth * 0.28) {
@@ -444,12 +477,18 @@ class _ReaderChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton(
         onPressed: onTap,
+        // No pill behind the label: on this bar the fill is the same colour as
+        // the bar, so two chips read as two circles running into each other.
+        // Plain gold text and a separator do the same job with nothing to
+        // collide.
         style: TextButton.styleFrom(
-            backgroundColor: AppColors.glassFill,
             foregroundColor: AppColors.mutedGold,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             minimumSize: const Size(0, 38),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-        child: Text(label, style: const TextStyle(fontSize: 12)),
+        child: Text(label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12)),
       );
 }

@@ -100,31 +100,17 @@ class _PanelArt extends CustomPainter {
   final bool hero;
   @override
   void paint(Canvas canvas, Size size) {
-    final r = size.shortestSide * (hero ? .86 : .62);
-    final center = Offset(size.width * .14, size.height * .22);
-    final ink = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = const Color(0x38E0C38E);
-    for (var i = 0; i < 3; i++) {
-      final x = r - i * 12;
-      canvas.drawCircle(center, x, ink);
-      canvas.drawPath(
-          Path()
-            ..moveTo(center.dx, center.dy - x)
-            ..lineTo(center.dx + x, center.dy)
-            ..lineTo(center.dx, center.dy + x)
-            ..lineTo(center.dx - x, center.dy)
-            ..close(),
-          ink);
-    }
+    // The tile is a colour and a gradient, nothing drawn on top of it. The
+    // concentric rings and diamonds that used to sit here read as noise behind
+    // the type, so they are gone: the gradient alone is what the text needs to
+    // stay legible.
     canvas.drawRect(
         Offset.zero & size,
         Paint()
           ..shader = const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Colors.transparent, Color(0x32040C0C), Color(0x92040C0C)],
+            colors: [Colors.transparent, Color(0x26040C0C), Color(0x8A040C0C)],
           ).createShader(Offset.zero & size));
   }
 

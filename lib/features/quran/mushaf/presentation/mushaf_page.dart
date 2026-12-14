@@ -179,25 +179,34 @@ class _MushafPageViewState extends State<MushafPageView> {
     return total;
   }
 
-  /// The largest size at which the page still lands on fifteen lines and those
-  /// fifteen lines still fit the frame. Fixing the type to the frame this way is
-  /// what a printed mushaf does: the size is a property of the book, not of the
-  /// page, so short pages leave lines empty instead of setting the type huge.
+  /// The largest type at which the page still fits its frame.
+  ///
+  /// The rule used to be "the largest size that still lands on fifteen lines",
+  /// which is right for a full page and wrong for a short one: page ٢ of
+  /// Al-Baqarah carries five ayat, so at that size it used six lines and left
+  /// two thirds of the frame blank, which reads as a page that ran out of text
+  /// rather than a page in a printed book. The rule is now "as large as the
+  /// frame allows, never more than fifteen lines": a full page still lands on
+  /// fifteen, and a short page sets its type larger until it fills the paper,
+  /// which is what the printed page does.
   double _fit(List<_Segment> segments, double width, double height) {
-    bool fits(double size) =>
-        _totalLines(segments, size, width) <= MushafPageView.linesPerPage &&
-        segments.every((s) =>
-            s.kind != _Kind.text || _measure(s.text, size, width).clean);
+    bool clean(double size) => segments.every((s) =>
+        s.kind != _Kind.text || _measure(s.text, size, width).clean);
+    double used(double size) =>
+        _totalLines(segments, size, width) *
+        MushafPageView._lineHeight *
+        size;
 
-    final heightCap =
-        height / (MushafPageView.linesPerPage * MushafPageView._lineHeight);
-    final ceiling = heightCap.clamp(MushafPageView._minFontSize,
-        MushafPageView._maxFontSize).toDouble();
-    if (fits(ceiling)) return ceiling;
+    bool fits(double size) =>
+        clean(size) &&
+        used(size) <= height &&
+        _totalLines(segments, size, width) <= MushafPageView.linesPerPage;
+
     var low = MushafPageView._minFontSize;
-    var high = ceiling;
+    var high = MushafPageView._maxFontSize;
+    if (fits(high)) return high;
     if (!fits(low)) return low;
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < 18; i++) {
       final mid = (low + high) / 2;
       if (fits(mid)) {
         low = mid;

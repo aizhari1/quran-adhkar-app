@@ -163,6 +163,7 @@ class KidsStory {
     required this.title,
     required this.scenes,
     this.range = '',
+    this.ranges = const [],
     this.lines = const [],
   });
 
@@ -173,8 +174,11 @@ class KidsStory {
   final List<List<String>> scenes;
 
   /// The verses the story claims to tell, start to end. The scenes must cover
-  /// it with no gaps, or the page counter would lie.
+  /// it with no gaps, or the page counter would lie. A story that the Quran
+  /// tells in more than one place lists a passage per place, in the order the
+  /// story is told here.
   final String range;
+  final List<String> ranges;
 
   /// One line before each scene, stating what that scene's verses state.
   final List<String> lines;
@@ -202,6 +206,11 @@ List<KidsStory> parseKidsStories(String raw) {
         id: (s as Map<String, dynamic>)['id'] as String,
         title: s['title'] as String,
         range: (s['range'] as String?) ?? '',
+        ranges: [
+          for (final r in ((s['ranges'] as List<dynamic>?) ??
+              [if (((s['range'] as String?) ?? '') != '') s['range'] as String]))
+            r as String,
+        ],
         scenes: [
           for (final scene in (s['scenes'] as List<dynamic>))
             [

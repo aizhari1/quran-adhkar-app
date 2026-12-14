@@ -15,6 +15,7 @@ import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/features/kids/data/kids_repository.dart';
 import 'package:quran_adhkar_app/features/kids/presentation/kids_screen.dart';
+import 'package:quran_adhkar_app/features/kids/presentation/kids_stories_screen.dart';
 import 'package:quran_adhkar_app/features/kids/presentation/kids_surahs_screen.dart';
 import 'package:quran_adhkar_app/features/kids/presentation/kids_story_screen.dart';
 import 'package:quran_adhkar_app/features/kutub/data/kutub_repository.dart';
@@ -42,6 +43,15 @@ Future<void> _loadFonts() async {
         File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
     if (icons.existsSync()) await _loadFont('MaterialIcons', [icons.path]);
   }
+}
+
+/// Every verse a passage names, in order.
+List<String> _expand(String range) {
+  final parts = range.split('-');
+  final start = parts.first.split(':').map(int.parse).toList();
+  final end = parts.last.split(':').map(int.parse).toList();
+  expect(start[0], end[0], reason: 'a passage stays inside one surah');
+  return [for (var a = start[1]; a <= end[1]; a++) '${start[0]}:$a'];
 }
 
 final _section = parseKidsSection(File(kKidsAsset).readAsStringSync());
@@ -191,11 +201,8 @@ void main() {
     final quran = File('assets/quran/quran.json').readAsStringSync();
     final tafsir = File('assets/tafsir/muyassar.json').readAsStringSync();
     for (final story in _stories) {
-      final parts = story.range.split('-');
-      final start = parts.first.split(':').map(int.parse).toList();
-      final end = parts.last.split(':').map(int.parse).toList();
       final wanted = [
-        for (var a = start[1]; a <= end[1]; a++) '${start[0]}:$a',
+        for (final range in story.ranges) ..._expand(range),
       ];
       final got = [
         for (final scene in story.scenes) ...scene,
@@ -209,6 +216,29 @@ void main() {
         expect(scene.line, isNotEmpty, reason: 'a scene lost its line');
       }
     }
+  });
+
+  test('the seven stories are there, each with its pages and its passages', () {
+    expect([for (final s in _stories) s.id],
+        ['adam', 'nuh', 'ibrahim', 'yusuf', 'musa', 'isa', 'muhammad']);
+    expect([for (final s in _stories) s.scenes.length], [7, 10, 11, 9, 15, 6, 7]);
+    for (final story in _stories) {
+      expect(story.title, isNotEmpty);
+      expect(story.ranges, isNotEmpty, reason: '${story.id} names no passage');
+      expect(story.lines.length, story.scenes.length,
+          reason: '${story.id} has a scene without its line');
+    }
+  });
+
+  testWidgets('the stories list shows the seven, and one opens', (tester) async {
+    await tester.pumpWidget(_wrap(const KidsStoriesScreen()));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('آدم عليه السلام'), findsOneWidget);
+    expect(find.text('نوح عليه السلام'), findsOneWidget);
+    expect(find.text('محمد ﷺ'), findsOneWidget);
+    expect(find.text('٧ صفحات'), findsWidgets);
   });
 
   testWidgets('a story page shows the verse, its reference and its tafsir',
@@ -337,6 +367,15 @@ void main() {
     testWidgets('the last page of نوح', (tester) async {
       await shoot(tester, const KidsStoryScreen(id: 'nuh', initialPage: 9),
           'kids_story_nuh_last_390');
+    });
+
+    testWidgets('the stories list', (tester) async {
+      await shoot(tester, const KidsStoriesScreen(), 'kids_stories_390');
+    });
+
+    testWidgets('a page from the middle of موسى', (tester) async {
+      await shoot(tester, const KidsStoryScreen(id: 'musa', initialPage: 7),
+          'kids_story_musa_mid_390');
     });
 
     testWidgets('the surahs', (tester) async {

@@ -39,6 +39,7 @@ import '../../features/kutub/presentation/kutub_screen.dart';
 import '../../features/kutub/presentation/kutub_book_screen.dart';
 import '../../features/kutub/presentation/kutub_hadith_screen.dart';
 import '../../features/kids/presentation/kids_screen.dart';
+import '../../features/kids/presentation/kids_stories_screen.dart';
 import '../../features/kids/presentation/kids_surahs_screen.dart';
 import '../../features/kids/presentation/kids_story_screen.dart';
 import '../../features/qibla/presentation/qibla_screen.dart';
@@ -310,6 +311,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/kids/entry/:id',
         builder: (context, state) =>
             KidsEntryScreen(id: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: '/kids/stories',
+        builder: (context, state) => const KidsStoriesScreen(),
       ),
       GoRoute(
         path: '/kids/story/:id',

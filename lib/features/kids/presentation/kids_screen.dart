@@ -56,15 +56,23 @@ class KidsScreen extends ConsumerWidget {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
               sliver: SliverList.separated(
-                itemCount: section.entries.length + 1,
+                itemCount: section.entries.length + 2,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
                 itemBuilder: (context, i) {
-                  if (i == section.entries.length) {
+                  if (i == section.entries.length + 1) {
                     return const _Row(
                       title: 'قصار السور',
                       subtitle: 'الفاتحة والعصر والكوثر والنصر والإخلاص والفلق والناس، '
                           'بنصّ المصحف وتفسيره الميسر',
                       route: '/kids/surahs',
+                    );
+                  }
+                  if (i == section.entries.length) {
+                    return const _Row(
+                      title: 'قصص الأنبياء',
+                      subtitle: 'سبع قصص من القرآن، آياتها بنصّ المصحف وتفسيرها '
+                          'الميسر، ولا سطر فيها لم يقله القرآن',
+                      route: '/kids/stories',
                     );
                   }
                   final entry = section.entries[i];

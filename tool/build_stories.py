@@ -30,6 +30,9 @@ NOTE = ('الآيات بنصّ المصحف في ترتيبها، والتفسي
 
 REF = re.compile(r'^(\d+):(\d+)-(\d+):(\d+)$')
 
+# The most a line before a scene may say.
+LINE_WORDS = 12
+
 
 def load_mushaf():
     with open(QURAN, encoding='utf-8') as fh:
@@ -89,8 +92,16 @@ def main():
                 f'missing {missing}, outside the passages {extra}')
 
         for scene in story['scenes']:
-            if not scene.get('line', '').strip():
+            line = scene.get('line', '').strip()
+            if not line:
                 raise SystemExit(f'{sid}: a scene has no line before it: {scene["ayahs"]}')
+            # A line leads into its scene; it does not tell it again. The page
+            # shows the verses in full underneath, so anything longer than a
+            # short clause is a second telling of the same passage.
+            if len(line.split()) > LINE_WORDS:
+                raise SystemExit(
+                    f'{sid}: the line before {scene["ayahs"]} retells the scene '
+                    f'({len(line.split())} words): {line!r}')
             for ref in scene['ayahs']:
                 if ref not in tafsir:
                     raise SystemExit(f'{sid}: {ref} has no tafsir in the bundle')

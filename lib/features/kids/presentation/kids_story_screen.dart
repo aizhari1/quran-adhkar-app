@@ -47,91 +47,19 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
             return const Center(child: Text('لا مشاهد'));
           }
           final at = _at.clamp(0, scenes.length - 1);
-          final scene = scenes[at];
           return Column(
             children: [
               Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            '${arabicDigits(at + 1)} من '
-                            '${arabicDigits(scenes.length)}',
-                            style: TextStyle(
-                                fontFamily: AppTypography.arabicUiFontFamily,
-                                fontSize: 11.5,
-                                color: AppColors.mutedGold),
-                          ),
-                          const Spacer(),
-                          Text(
-                            scene.surahName,
-                            style: TextStyle(
-                                fontFamily: AppTypography.arabicUiFontFamily,
-                                fontSize: 11.5,
-                                color: AppColors.textSecondary),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Container(height: 1, color: AppColors.glassBorder),
-                      if (scene.line.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        Text(
-                          scene.line,
-                          textAlign: TextAlign.right,
-                          style: TextStyle(
-                              fontFamily: AppTypography.arabicUiFontFamily,
-                              fontSize: 14,
-                              height: 1.9,
-                              color: AppColors.textSecondary),
-                        ),
-                      ],
-                      const SizedBox(height: 18),
-                      for (var i = 0; i < scene.verses.length; i++) ...[
-                        if (i > 0) const _VerseRule(),
-                        Text(
-                          scene.verses[i].text,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontFamily: AppTypography.quranFontFamily,
-                              fontSize: 25,
-                              height: 2.0,
-                              color: AppColors.textPrimary),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          '${scene.surahName} ${arabicDigits(scene.verses[i].ayah)}',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontFamily: AppTypography.arabicUiFontFamily,
-                              fontSize: 11,
-                              color: AppColors.mutedGold),
-                        ),
-                        const SizedBox(height: 10),
-                        if (scene.verses[i].tafsir.isNotEmpty)
-                          _Tafsir(text: scene.verses[i].tafsir),
-                        const SizedBox(height: 18),
-                      ],
-                      // Said once, at the start of the story: by the seventh page
-                      // it is furniture, and the reader has already learned it.
-                      if (at == 0)
-                        Text(
-                          'الآية بنصّ المصحف، والتفسير الميسر خلف زرّه.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontFamily: AppTypography.arabicUiFontFamily,
-                              fontSize: 11,
-                              color: AppColors.textSecondary),
-                        ),
-                    ],
-                  ),
+                child: _ScenePage(
+                  // A new page starts at the largest size and fits itself.
+                  key: ValueKey('${widget.id}-$at'),
+                  scene: scenes[at],
+                  at: at,
+                  count: scenes.length,
                 ),
               ),
               SafeArea(
+                key: const ValueKey('story-nav'),
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
@@ -167,6 +95,139 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
   }
 }
 
+/// One page of a story, fitted to the screen it is shown on.
+///
+/// The page is a page, not a scroll: it opens at 25px and steps down a point at
+/// a time until its last tafsir control is above the bottom edge. A page whose
+/// last verse is half cut is a page that hides what it holds, and a reader who
+/// does not know to scroll never finds it. The floor is the point where the
+/// mushaf text stops being readable; if a scene does not fit there it is split
+/// into two pages in the story data, not squeezed onto one.
+class _ScenePage extends StatefulWidget {
+  const _ScenePage({
+    super.key,
+    required this.scene,
+    required this.at,
+    required this.count,
+  });
+
+  final KidsScene scene;
+  final int at;
+  final int count;
+
+  @override
+  State<_ScenePage> createState() => _ScenePageState();
+}
+
+class _ScenePageState extends State<_ScenePage> {
+  static const double kTop = 25;
+  static const double kFloor = 17;
+
+  double _size = kTop;
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Shrink until the page fits, measured the way the renderer measures: by
+  /// asking the scroll view how much of it is left over.
+  void _fit() {
+    if (!mounted || !_controller.hasClients) return;
+    if (_controller.position.maxScrollExtent > 0 && _size > kFloor) {
+      setState(() => _size -= 1);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scene = widget.scene;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fit());
+    return SingleChildScrollView(
+      controller: _controller,
+      padding: const EdgeInsets.fromLTRB(22, 16, 22, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text(
+                '${arabicDigits(widget.at + 1)} من '
+                '${arabicDigits(widget.count)}',
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 11.5,
+                    color: AppColors.mutedGold),
+              ),
+              const Spacer(),
+              Text(
+                scene.surahName,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 11.5,
+                    color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(height: 1, color: AppColors.glassBorder),
+          if (scene.line.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(
+              scene.line,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 14,
+                  height: 1.9,
+                  color: AppColors.textSecondary),
+            ),
+          ],
+          const SizedBox(height: 16),
+          for (var i = 0; i < scene.verses.length; i++) ...[
+            if (i > 0) const _VerseRule(),
+            Text(
+              scene.verses[i].text,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontFamily: AppTypography.quranFontFamily,
+                  fontSize: _size,
+                  height: 2.0,
+                  color: AppColors.textPrimary),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${scene.surahName} ${arabicDigits(scene.verses[i].ayah)}',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 11,
+                  color: AppColors.mutedGold),
+            ),
+            const SizedBox(height: 8),
+            if (scene.verses[i].tafsir.isNotEmpty)
+              _Tafsir(text: scene.verses[i].tafsir),
+            const SizedBox(height: 14),
+          ],
+          // Said once, at the start of the story: by the seventh page it is
+          // furniture, and the reader has already learned it.
+          if (widget.at == 0)
+            Text(
+              'الآية بنصّ المصحف، والتفسير الميسر خلف زرّه.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 11,
+                  color: AppColors.textSecondary),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Where one ayah ends and the next begins.
 ///
 /// Two verses of a page run together without it: the reference line and the
@@ -178,7 +239,7 @@ class _VerseRule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(26, 6, 26, 20),
+        padding: const EdgeInsets.fromLTRB(26, 6, 26, 18),
         child: Container(
           key: const ValueKey('verse-rule'),
           height: 1,
@@ -214,7 +275,10 @@ class _TafsirState extends State<_Tafsir> {
               onPressed: () => setState(() => _open = !_open),
               icon: Icon(_open ? Icons.expand_less : Icons.expand_more, size: 18),
               label: Text(_open ? 'إخفاء التفسير' : 'التفسير'),
-              style: TextButton.styleFrom(foregroundColor: AppColors.mutedGold),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.mutedGold,
+                visualDensity: VisualDensity.compact,
+              ),
             ),
           ),
           if (_open)

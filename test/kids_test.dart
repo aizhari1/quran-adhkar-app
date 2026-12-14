@@ -221,13 +221,44 @@ void main() {
   test('the seven stories are there, each with its pages and its passages', () {
     expect([for (final s in _stories) s.id],
         ['adam', 'nuh', 'ibrahim', 'yusuf', 'musa', 'isa', 'muhammad']);
-    expect([for (final s in _stories) s.scenes.length], [7, 10, 11, 9, 15, 6, 7]);
+    expect([for (final s in _stories) s.scenes.length],
+        [7, 12, 11, 10, 20, 7, 10]);
     for (final story in _stories) {
       expect(story.title, isNotEmpty);
       expect(story.ranges, isNotEmpty, reason: '${story.id} names no passage');
       expect(story.lines.length, story.scenes.length,
           reason: '${story.id} has a scene without its line');
     }
+  });
+
+  testWidgets('every page of every story fits the screen it opens on',
+      (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    final short = <String>[];
+    for (final story in _stories) {
+      for (var i = 0; i < story.scenes.length; i++) {
+        await tester.pumpWidget(_wrap(KidsStoryScreen(
+          key: ValueKey('${story.id}-$i'),
+          id: story.id,
+          initialPage: i,
+        )));
+        for (var f = 0; f < 20; f++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        final view = tester
+            .widget<SingleChildScrollView>(find.byType(SingleChildScrollView));
+        final left = view.controller!.position.maxScrollExtent;
+        final control = tester.getRect(find.text('التفسير').last);
+        final nav = tester.getRect(find.byKey(const ValueKey('story-nav')));
+        if (left > 0 || control.bottom > nav.top) {
+          short.add('${story.id} ${i + 1} (left ${left.toStringAsFixed(0)})');
+        }
+      }
+    }
+    expect(short, isEmpty,
+        reason: 'these pages hide their last control below the fold');
   });
 
   testWidgets('the stories list shows the seven, and one opens', (tester) async {
@@ -365,7 +396,7 @@ void main() {
     });
 
     testWidgets('the last page of نوح', (tester) async {
-      await shoot(tester, const KidsStoryScreen(id: 'nuh', initialPage: 9),
+      await shoot(tester, const KidsStoryScreen(id: 'nuh', initialPage: 11),
           'kids_story_nuh_last_390');
     });
 
@@ -374,7 +405,7 @@ void main() {
     });
 
     testWidgets('a page from the middle of موسى', (tester) async {
-      await shoot(tester, const KidsStoryScreen(id: 'musa', initialPage: 7),
+      await shoot(tester, const KidsStoryScreen(id: 'musa', initialPage: 9),
           'kids_story_musa_mid_390');
     });
 

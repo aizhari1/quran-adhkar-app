@@ -27,8 +27,31 @@ class KidsScreen extends ConsumerWidget {
         data: (section) => CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-              sliver: SliverToBoxAdapter(child: _Header(section: section)),
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'الصلاة وأساسيات الدين',
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.mutedGold),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      section.note,
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 12,
+                          height: 1.8,
+                          color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
             ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
@@ -58,59 +81,6 @@ class KidsScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.section});
-
-  final KidsSection section;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-        decoration: BoxDecoration(
-          color: AppColors.glassFill,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.glassBorder),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 3,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: AppColors.mutedGold,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'الصلاة وأساسيات الدين',
-                    style: TextStyle(
-                        fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              section.note,
-              style: TextStyle(
-                  fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 12.5,
-                  height: 1.8,
-                  color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-      );
 }
 
 class _Row extends StatelessWidget {
@@ -263,78 +233,70 @@ class _StepCard extends StatelessWidget {
   final KidsStep step;
 
   @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Column(
-              children: [
-                Container(
-                  width: 26,
-                  height: 26,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.deepEmerald,
-                    border: Border.all(color: AppColors.mutedGold, width: 1),
-                  ),
-                  child: Text(
-                    arabicDigits(index),
-                    style: TextStyle(
-                        fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.cream),
-                  ),
-                ),
-                if (!last)
-                  Expanded(
-                    child: Container(
-                      width: 1,
-                      margin: const EdgeInsets.symmetric(vertical: 4),
-                      color: AppColors.glassBorder,
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(bottom: last ? 0 : 10),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+          decoration: BoxDecoration(
+            color: AppColors.glassFill,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.glassBorder),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // The mark sits inside the card, so it cannot collide with the
+              // edge at any width or text scale.
+              Column(
+                children: [
+                  Container(
+                    width: 26,
+                    height: 26,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.deepEmerald,
+                      border: Border.all(color: AppColors.mutedGold, width: 1),
+                    ),
+                    child: Text(
+                      arabicDigits(index),
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.cream),
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(bottom: last ? 0 : 12),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                  decoration: BoxDecoration(
-                    color: AppColors.glassFill,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.glassBorder),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        step.label,
-                        style: TextStyle(
-                            fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.mutedGold),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        step.text,
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                            fontFamily: AppTypography.quranFontFamily,
-                            fontSize: 20,
-                            height: 1.9,
-                            color: AppColors.textPrimary),
-                      ),
-                    ],
-                  ),
+                ],
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      step.label,
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.mutedGold),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      step.text,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                          fontFamily: AppTypography.quranFontFamily,
+                          fontSize: 20,
+                          height: 1.9,
+                          color: AppColors.textPrimary),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
 }

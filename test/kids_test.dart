@@ -16,6 +16,7 @@ import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/features/kids/data/kids_repository.dart';
 import 'package:quran_adhkar_app/features/kids/presentation/kids_screen.dart';
 import 'package:quran_adhkar_app/features/kids/presentation/kids_surahs_screen.dart';
+import 'package:quran_adhkar_app/features/kids/presentation/kids_story_screen.dart';
 import 'package:quran_adhkar_app/features/kutub/data/kutub_repository.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -44,6 +45,7 @@ Future<void> _loadFonts() async {
 }
 
 final _section = parseKidsSection(File(kKidsAsset).readAsStringSync());
+final _stories = parseKidsStories(File(kKidsStoriesAsset).readAsStringSync());
 final _surahs = parseKidsSurahs(
   File('assets/quran/quran.json').readAsStringSync(),
   File('assets/tafsir/muyassar.json').readAsStringSync(),
@@ -53,6 +55,15 @@ Widget _wrap(Widget child) => ProviderScope(
       overrides: [
         kidsSectionProvider.overrideWith((ref) async => _section),
         kidsSurahsProvider.overrideWith((ref) async => _surahs),
+        kidsStoriesProvider.overrideWith((ref) async => _stories),
+        kidsScenesProvider.overrideWith((ref, id) async {
+          final story = _stories.firstWhere((s) => s.id == id);
+          return buildKidsScenes(
+            story,
+            File('assets/quran/quran.json').readAsStringSync(),
+            File('assets/tafsir/muyassar.json').readAsStringSync(),
+          );
+        }),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -159,6 +170,56 @@ void main() {
     expect(find.textContaining('بِسۡمِ ٱللَّهِ'), findsWidgets);
   });
 
+  test('a story is the verses of the Quran in order, resolved from the mushaf', () {
+    final adam = _stories.firstWhere((s) => s.id == 'adam');
+    expect(adam.scenes.length, 5);
+    final scenes = buildKidsScenes(
+      adam,
+      File('assets/quran/quran.json').readAsStringSync(),
+      File('assets/tafsir/muyassar.json').readAsStringSync(),
+    );
+    expect(scenes.length, 5);
+    expect(scenes.first.verses.single.ayah, 30);
+    expect(scenes.first.surahName, 'البقرة');
+    for (final scene in scenes) {
+      expect(scene.verses, isNotEmpty, reason: 'a scene lost its verse');
+      expect(scene.verses.first.tafsir, isNotEmpty);
+    }
+  });
+
+  testWidgets('a story page shows the verse, its reference and its tafsir',
+      (tester) async {
+    await tester.pumpWidget(_wrap(const KidsStoryScreen(id: 'adam')));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    expect(find.text('البقرة ٣٠'), findsOneWidget);
+    expect(find.text('البقرة ٣٠'), findsOneWidget);
+    expect(find.text('١ من ٥'), findsOneWidget);
+    expect(find.text('التالي'), findsOneWidget);
+    expect(find.text('السابق'), findsNothing);
+  });
+
+  testWidgets('the step marks stay inside the card at 360 and large text',
+      (tester) async {
+    tester.view.physicalSize = const Size(720, 1280);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.4)),
+        child: _wrap(const KidsEntryScreen(id: 'wudu')),
+      ),
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(tester.takeException(), isNull,
+        reason: 'the card must not overflow at 360 with large text');
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/kids_wudu_360_large.png'));
+  });
+
   group('stills', () {
     Future<void> shoot(WidgetTester tester, Widget screen, String name) async {
       tester.view.physicalSize = const Size(780, 1688);
@@ -185,6 +246,10 @@ void main() {
     testWidgets('the tashahhud', (tester) async {
       await shoot(
           tester, const KidsEntryScreen(id: 'tashahhud'), 'kids_tashahhud_390');
+    });
+
+    testWidgets('a story page', (tester) async {
+      await shoot(tester, const KidsStoryScreen(id: 'adam'), 'kids_story_390');
     });
 
     testWidgets('the surahs', (tester) async {

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../quran/data/surah_metadata.dart';
+
 /// The children's corner.
 ///
 /// Every line here is a slice of a narration that already ships in the app, cut
@@ -149,4 +151,89 @@ final kidsSurahsProvider = FutureProvider<List<KidsSurah>>((ref) async {
   final quran = await rootBundle.loadString('assets/quran/quran.json');
   final tafsir = await rootBundle.loadString('assets/tafsir/muyassar.json');
   return parseKidsSurahs(quran, tafsir);
+});
+
+/// A prophet's story, as the Quran tells it: scenes of verses in order, with no
+/// sentence written by the app between them.
+const String kKidsStoriesAsset = 'assets/kids/stories.json';
+
+class KidsStory {
+  const KidsStory({required this.id, required this.title, required this.scenes});
+
+  final String id;
+  final String title;
+
+  /// Each scene is one page: the verses it names, in mushaf order.
+  final List<List<String>> scenes;
+}
+
+class KidsScene {
+  const KidsScene({required this.verses, required this.surahName});
+
+  final List<KidsVerse> verses;
+  final String surahName;
+}
+
+List<KidsStory> parseKidsStories(String raw) {
+  final map = jsonDecode(raw) as Map<String, dynamic>;
+  return [
+    for (final s in (map['stories'] as List<dynamic>))
+      KidsStory(
+        id: (s as Map<String, dynamic>)['id'] as String,
+        title: s['title'] as String,
+        scenes: [
+          for (final scene in (s['scenes'] as List<dynamic>))
+            [
+              for (final ref in ((scene as Map<String, dynamic>)['ayahs'] as List<dynamic>))
+                ref as String,
+            ],
+        ],
+      ),
+  ];
+}
+
+/// Resolves a story's references against the app's own mushaf and tafsir.
+List<KidsScene> buildKidsScenes(
+    KidsStory story, String quranRaw, String tafsirRaw) {
+  final pages = jsonDecode(quranRaw) as List<dynamic>;
+  final tafsir = jsonDecode(tafsirRaw) as Map<String, dynamic>;
+  final byRef = <String, KidsVerse>{};
+  final names = <int, String>{};
+  for (final page in pages) {
+    for (final row in page as List<dynamic>) {
+      final r = row as List<dynamic>;
+      final surah = r[0] as int;
+      final ayah = r[1] as int;
+      byRef['$surah:$ayah'] = KidsVerse(
+        ayah: ayah,
+        text: r[2] as String,
+        tafsir: (tafsir['$surah:$ayah'] as String?) ?? '',
+      );
+      names[surah] ??= surahByNumber(surah).nameArabic;
+    }
+  }
+  return [
+    for (final scene in story.scenes)
+      KidsScene(
+        verses: [
+          for (final ref in scene)
+            if (byRef.containsKey(ref)) byRef[ref]!,
+        ],
+        surahName: names[int.parse(scene.first.split(':').first)] ?? '',
+      ),
+  ];
+}
+
+final kidsStoriesProvider = FutureProvider<List<KidsStory>>((ref) async =>
+    parseKidsStories(await rootBundle.loadString(kKidsStoriesAsset)));
+
+/// One story's scenes, resolved against the bundled mushaf and tafsir.
+final kidsScenesProvider =
+    FutureProvider.family<List<KidsScene>, String>((ref, id) async {
+  final stories = await ref.watch(kidsStoriesProvider.future);
+  final found = stories.where((s) => s.id == id).toList();
+  if (found.isEmpty) return const [];
+  final quran = await rootBundle.loadString('assets/quran/quran.json');
+  final tafsir = await rootBundle.loadString('assets/tafsir/muyassar.json');
+  return buildKidsScenes(found.single, quran, tafsir);
 });

@@ -1,0 +1,164 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/format/arabic_numbers.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
+import '../data/kids_repository.dart';
+
+/// One story, one scene at a time.
+///
+/// A page is the Quran's own verses in mushaf order, the الميسر tafsir under
+/// them, and the surah and ayah numbers. Nothing is written between the verses:
+/// the app frames them and adds no sentence of its own about the religion, and
+/// no prophet is drawn or described beyond the words on the page.
+class KidsStoryScreen extends ConsumerStatefulWidget {
+  const KidsStoryScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  ConsumerState<KidsStoryScreen> createState() => _KidsStoryScreenState();
+}
+
+class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
+  int _at = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final stories = ref.watch(kidsStoriesProvider).valueOrNull;
+    final title = stories
+            ?.where((s) => s.id == widget.id)
+            .map((s) => s.title)
+            .firstOrNull ??
+        'قصة';
+    final async = ref.watch(kidsScenesProvider(widget.id));
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: async.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => const Center(child: Text('تعذّر التحميل')),
+        data: (scenes) {
+          if (scenes.isEmpty) {
+            return const Center(child: Text('لا مشاهد'));
+          }
+          final at = _at.clamp(0, scenes.length - 1);
+          final scene = scenes[at];
+          return Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            '${arabicDigits(at + 1)} من '
+                            '${arabicDigits(scenes.length)}',
+                            style: TextStyle(
+                                fontFamily: AppTypography.arabicUiFontFamily,
+                                fontSize: 11.5,
+                                color: AppColors.mutedGold),
+                          ),
+                          const Spacer(),
+                          Text(
+                            scene.surahName,
+                            style: TextStyle(
+                                fontFamily: AppTypography.arabicUiFontFamily,
+                                fontSize: 11.5,
+                                color: AppColors.textSecondary),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Container(height: 1, color: AppColors.glassBorder),
+                      const SizedBox(height: 22),
+                      for (final verse in scene.verses) ...[
+                        Text(
+                          verse.text,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontFamily: AppTypography.quranFontFamily,
+                              fontSize: 25,
+                              height: 2.0,
+                              color: AppColors.textPrimary),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          '${scene.surahName} ${arabicDigits(verse.ayah)}',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontFamily: AppTypography.arabicUiFontFamily,
+                              fontSize: 11,
+                              color: AppColors.mutedGold),
+                        ),
+                        const SizedBox(height: 22),
+                        if (verse.tafsir.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                            decoration: BoxDecoration(
+                              color: AppColors.glassFill,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppColors.glassBorder),
+                            ),
+                            child: Text(
+                              verse.tafsir,
+                              textAlign: TextAlign.right,
+                              style: TextStyle(
+                                  fontFamily: AppTypography.arabicUiFontFamily,
+                                  fontSize: 13,
+                                  height: 1.9,
+                                  color: AppColors.textSecondary),
+                            ),
+                          ),
+                        const SizedBox(height: 18),
+                      ],
+                      Text(
+                        'الآية بنصّ المصحف، والتفسير الميسر تحتها.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontFamily: AppTypography.arabicUiFontFamily,
+                            fontSize: 11,
+                            color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                  child: Row(
+                    children: [
+                      if (at > 0)
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => setState(() => _at = at - 1),
+                            icon: const Icon(Icons.chevron_left, size: 18),
+                            label: const Text('السابق'),
+                          ),
+                        ),
+                      if (at > 0 && at < scenes.length - 1)
+                        const SizedBox(width: 10),
+                      if (at < scenes.length - 1)
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () => setState(() => _at = at + 1),
+                            icon: const Icon(Icons.chevron_right, size: 18),
+                            label: const Text('التالي'),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

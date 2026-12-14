@@ -26,6 +26,8 @@ import '../../features/qibla/data/compass.dart';
 import '../../features/qibla/presentation/place_picker.dart';
 import '../../features/radio/presentation/radio_screen.dart';
 import '../../features/asma/presentation/asma_screen.dart';
+import '../../features/qasas/presentation/qasas_screen.dart';
+import '../../features/qasas/presentation/qasas_surah_screen.dart';
 import '../../features/seerah/presentation/seerah_book_screen.dart';
 import '../../features/seerah/presentation/seerah_narration_screen.dart';
 import '../../features/seerah/presentation/seerah_screen.dart';
@@ -221,6 +223,16 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             ),
           );
         },
+      ),
+      GoRoute(
+        path: '/qasas',
+        builder: (context, state) => const QasasScreen(),
+      ),
+      GoRoute(
+        path: '/qasas/:n',
+        builder: (context, state) => QasasSurahScreen(
+          number: int.tryParse(state.pathParameters['n'] ?? '') ?? 1,
+        ),
       ),
       GoRoute(
         path: '/seerah',

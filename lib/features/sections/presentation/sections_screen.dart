@@ -89,6 +89,13 @@ class SectionsScreen extends ConsumerWidget {
       [Color(0xFF4B4E6B), Color(0xFF212231)]
     ),
     (
+      'قصص الأنبياء',
+      'السور التي سمّاها الله بأسماء أنبيائه، مع التفسير',
+      AppIcon.star,
+      '/qasas',
+      [Color(0xFF4A5A44), Color(0xFF1E2A21)]
+    ),
+    (
       'السيرة النبوية',
       'بدء الوحي والمناقب والمغازي، بترتيب البخاري',
       AppIcon.kaaba,

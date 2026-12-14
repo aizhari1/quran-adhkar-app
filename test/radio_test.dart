@@ -68,6 +68,28 @@ void main() {
     });
   });
 
+  testWidgets('the radio screen, playing', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_wrap(Scaffold(
+      appBar: AppBar(title: const Text('إذاعة القرآن الكريم')),
+      body: RadioView(
+        playing: true,
+        buffering: false,
+        listening: const Duration(minutes: 3, seconds: 21),
+        error: null,
+        onToggle: () {},
+        onOpenSite: () {},
+      ),
+    )));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+    expect(find.textContaining('على الهوا'), findsOneWidget);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/radio_playing_390.png'));
+  });
+
   testWidgets('the radio screen as it stands', (tester) async {
     tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2.0;
@@ -83,7 +105,9 @@ void main() {
     // Tap play. In this harness the audio plugin is absent, which is the same
     // outcome the phone reaches when the platform refuses the stream: setUrl
     // throws and the screen has to say so.
-    expect(RadioScreen.streamUrl, startsWith('https://stream.radiojar.com/'));
+    // The station's own HLS, over https: no cleartext redirect to refuse.
+    expect(RadioScreen.streamUrl, startsWith('https://'));
+    expect(RadioScreen.streamUrl, contains('.m3u8'));
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/radio_failed_390.png'));
   });

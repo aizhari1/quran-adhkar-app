@@ -247,9 +247,8 @@ void main() {
         for (var f = 0; f < 20; f++) {
           await tester.pump(const Duration(milliseconds: 50));
         }
-        final view = tester
-            .widget<SingleChildScrollView>(find.byType(SingleChildScrollView));
-        final left = view.controller!.position.maxScrollExtent;
+        final view = tester.state<ScrollableState>(find.byType(Scrollable).first);
+        final left = view.position.maxScrollExtent;
         final control = tester.getRect(find.text('التفسير').last);
         final nav = tester.getRect(find.byKey(const ValueKey('story-nav')));
         if (left > 0 || control.bottom > nav.top) {

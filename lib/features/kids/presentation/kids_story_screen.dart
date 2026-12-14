@@ -102,13 +102,14 @@ class _KidsStoryScreenState extends ConsumerState<KidsStoryScreen> {
 
 /// One page of a story, fitted to the screen it is shown on.
 ///
-/// The page is a page, not a scroll: it opens at 25px and steps down a point at
-/// a time until its last tafsir control is above the bottom edge. A page whose
-/// last verse is half cut is a page that hides what it holds, and a reader who
-/// does not know to scroll never finds it. The floor is the point where the
-/// mushaf text stops being readable; if a scene does not fit there it is split
+/// The page is a page, not a scroll: it takes the largest size between 25 and a
+/// floor of 17 at which its last tafsir control is above the bottom edge. The
+/// size is chosen by measuring the text the way the renderer will draw it, in
+/// one pass, so the same page always comes out the same. A page whose last verse
+/// is half cut is a page that hides what it holds, and a reader who does not know
+/// to scroll never finds it; if a scene does not fit at the floor it is split
 /// into two pages in the story data, not squeezed onto one.
-class _ScenePage extends StatefulWidget {
+class _ScenePage extends StatelessWidget {
   const _ScenePage({
     super.key,
     required this.scene,
@@ -120,117 +121,155 @@ class _ScenePage extends StatefulWidget {
   final int at;
   final int count;
 
-  @override
-  State<_ScenePage> createState() => _ScenePageState();
-}
-
-class _ScenePageState extends State<_ScenePage> {
   static const double kTop = 25;
   static const double kFloor = 17;
 
-  double _size = kTop;
-  final _controller = ScrollController();
+  /// Heights that are not text: the header rule, the tafsir control, the gaps.
+  static const double _headerFixed = 10 + 1 + 14;
+  static const double _rule = 6 + 1 + 18;
+  static const double _tafsirControl = 48;
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  /// Shrink until the page fits, measured the way the renderer measures: by
-  /// asking the scroll view how much of it is left over.
-  void _fit() {
-    if (!mounted || !_controller.hasClients) return;
-    if (_controller.position.maxScrollExtent > 0 && _size > kFloor) {
-      setState(() => _size -= 1);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scene = widget.scene;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _fit());
-    return SingleChildScrollView(
-      controller: _controller,
-      padding: const EdgeInsets.fromLTRB(22, 16, 22, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Text(
-                '${arabicDigits(widget.at + 1)} من '
-                '${arabicDigits(widget.count)}',
-                style: TextStyle(
-                    fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11.5,
-                    color: AppColors.mutedGold),
-              ),
-              const Spacer(),
-              Text(
-                scene.surahName,
-                style: TextStyle(
-                    fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11.5,
-                    color: AppColors.textSecondary),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Container(height: 1, color: AppColors.glassBorder),
-          if (scene.line.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Text(
-              scene.line,
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                  fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 14,
-                  height: 1.9,
-                  color: AppColors.textSecondary),
-            ),
-          ],
-          const SizedBox(height: 16),
-          for (var i = 0; i < scene.verses.length; i++) ...[
-            if (i > 0) const _VerseRule(),
-            Text(
-              scene.verses[i].text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontFamily: AppTypography.quranFontFamily,
-                  fontSize: _size,
-                  height: 2.0,
-                  color: AppColors.textPrimary),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${scene.surahName} ${arabicDigits(scene.verses[i].ayah)}',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11,
-                  color: AppColors.mutedGold),
-            ),
-            const SizedBox(height: 8),
-            if (scene.verses[i].tafsir.isNotEmpty)
-              _Tafsir(text: scene.verses[i].tafsir),
-            const SizedBox(height: 14),
-          ],
-          // Said once, at the start of the story: by the seventh page it is
-          // furniture, and the reader has already learned it.
-          if (widget.at == 0)
-            Text(
-              'الآية بنصّ المصحف، والتفسير الميسر خلف زرّه.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11,
-                  color: AppColors.textSecondary),
-            ),
-        ],
+  double _text(String text, double size, double width,
+      {double height = 1.9, String? family, FontWeight? weight}) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          fontFamily: family ?? AppTypography.arabicUiFontFamily,
+          fontSize: size,
+          height: height,
+          fontWeight: weight,
+          color: AppColors.textPrimary,
+        ),
       ),
-    );
+      textDirection: TextDirection.rtl,
+      textAlign: TextAlign.center,
+      locale: const Locale('ar'),
+    )..layout(maxWidth: width);
+    final h = painter.height;
+    painter.dispose();
+    return h;
   }
+
+  /// The height the page would take at `size`, measured, not estimated.
+  double _heightAt(double size, double width) {
+    var total = _headerFixed;
+    total += _text('${at + 1} من $count', 11.5, width, height: 1.5);
+    if (scene.line.isNotEmpty) {
+      total += _text(scene.line, 14, width, height: 1.9) + 16;
+    }
+    for (var i = 0; i < scene.verses.length; i++) {
+      if (i > 0) total += _rule;
+      total += _text(scene.verses[i].text, size, width,
+          height: 2.0, family: AppTypography.quranFontFamily);
+      total += 8;
+      total += _text('${scene.surahName} ${arabicDigits(scene.verses[i].ayah)}',
+          11, width, height: 1.5);
+      total += 8;
+      if (scene.verses[i].tafsir.isNotEmpty) total += _tafsirControl;
+      total += 14;
+    }
+    if (at == 0) {
+      total += _text('الآية بنصّ المصحف، والتفسير الميسر خلف زرّه.', 11, width);
+    }
+    total += 20;
+    return total;
+  }
+
+  double _size(double width, double height) {
+    for (var s = kTop; s > kFloor; s -= 1) {
+      if (_heightAt(s, width) <= height) return s;
+    }
+    return kFloor;
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          const padH = 22.0, padTop = 16.0, padBottom = 10.0;
+          final width = constraints.maxWidth - padH * 2;
+          final available = constraints.maxHeight - padTop - padBottom;
+          final size = _size(width, available);
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(padH, padTop, padH, padBottom),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      '${arabicDigits(at + 1)} من ${arabicDigits(count)}',
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 11.5,
+                          color: AppColors.mutedGold),
+                    ),
+                    const Spacer(),
+                    Text(
+                      scene.surahName,
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 11.5,
+                          color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Container(height: 1, color: AppColors.glassBorder),
+                if (scene.line.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  Text(
+                    scene.line,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 14,
+                        height: 1.9,
+                        color: AppColors.textSecondary),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                for (var i = 0; i < scene.verses.length; i++) ...[
+                  if (i > 0) const _VerseRule(),
+                  Text(
+                    scene.verses[i].text,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: AppTypography.quranFontFamily,
+                        fontSize: size,
+                        height: 2.0,
+                        color: AppColors.textPrimary),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${scene.surahName} ${arabicDigits(scene.verses[i].ayah)}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 11,
+                        color: AppColors.mutedGold),
+                  ),
+                  const SizedBox(height: 8),
+                  if (scene.verses[i].tafsir.isNotEmpty)
+                    _Tafsir(text: scene.verses[i].tafsir),
+                  const SizedBox(height: 14),
+                ],
+                // Said once, at the start of the story: by the seventh page it is
+                // furniture, and the reader has already learned it.
+                if (at == 0)
+                  Text(
+                    'الآية بنصّ المصحف، والتفسير الميسر خلف زرّه.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 11,
+                        color: AppColors.textSecondary),
+                  ),
+              ],
+            ),
+          );
+        },
+      );
 }
 
 /// Where one ayah ends and the next begins.

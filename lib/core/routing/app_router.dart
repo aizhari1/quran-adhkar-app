@@ -48,6 +48,8 @@ import '../../features/tasbeeh/presentation/tasbeeh_screen.dart';
 import '../../features/prayer_times/presentation/prayer_times_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/quran/khatma/presentation/khatma_screen.dart';
+import '../../features/quran/reciters/presentation/reciter_player_screen.dart';
+import '../../features/quran/reciters/presentation/reciter_surahs_screen.dart';
 import '../../features/quran/reciters/presentation/reciters_screen.dart';
 import '../../core/theme/glass.dart';
 
@@ -361,6 +363,24 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'reciters',
                 builder: (context, state) => const RecitersScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':reciter',
+                    builder: (context, state) => ReciterSurahsScreen(
+                        reciterId: state.pathParameters['reciter'] ?? ''),
+                    routes: [
+                      GoRoute(
+                        path: ':surah',
+                        builder: (context, state) => ReciterPlayerScreen(
+                          reciterId: state.pathParameters['reciter'] ?? '',
+                          surah: int.tryParse(
+                                  state.pathParameters['surah'] ?? '') ??
+                              1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

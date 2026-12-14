@@ -1,29 +1,220 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../../features/quran/presentation/ayah_screen.dart';
+import '../../features/settings/presentation/about_screen.dart';
+import '../../features/settings/presentation/adhan_voices_screen.dart';
+import '../../features/settings/presentation/adhan_screen_preview.dart';
+import '../../features/progress/presentation/streak_screen.dart';
+import '../../features/adhkar/presentation/adhkar_search_screen.dart';
+import '../../features/quran/presentation/ayah_image_screen.dart';
+import '../../features/quran/presentation/quran_search_screen.dart';
+import '../../features/settings/presentation/overlay_preview_screen.dart';
+import '../../features/settings/presentation/widget_preview_screen.dart';
 import '../../features/quran/presentation/search_and_marks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_typography.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/sections/presentation/sections_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/quran/presentation/quran_library_screen.dart';
 import '../../features/quran/mushaf/presentation/mushaf_reader_screen.dart';
+import '../../features/qibla/data/compass.dart';
+import '../../features/qibla/presentation/place_picker.dart';
+import '../../features/radio/presentation/radio_screen.dart';
+import '../../features/qibla/presentation/qibla_screen.dart';
 import '../../features/adhkar/presentation/adhkar_screen.dart';
 import '../../features/tasbeeh/presentation/tasbeeh_screen.dart';
 import '../../features/prayer_times/presentation/prayer_times_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/quran/khatma/presentation/khatma_screen.dart';
 import '../../features/quran/reciters/presentation/reciters_screen.dart';
+import '../../core/theme/glass.dart';
+
+/// Screens in the shell cross-fade instead of snapping, so moving between
+/// tabs reads as one app rather than five pages.
+Page<void> _fadePage(Widget child, GoRouterState state) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 240),
+    reverseTransitionDuration: const Duration(milliseconds: 180),
+    transitionsBuilder: (context, animation, secondary, child) {
+      final curved =
+          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.015),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 
+final notificationLaunchRouteProvider = Provider<String?>((ref) => null);
+
+/// The one router, reachable from outside the widget tree so a tap that starts
+/// in Android (a widget or an unlock card) can open a route inside the app.
+GoRouter? rootRouter;
+
 final goRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/home',
+    initialLocation: ref.read(notificationLaunchRouteProvider) ?? '/home',
     debugLogDiagnostics: true,
     routes: [
+      // The mushaf sits outside the shell on purpose: a printed page needs the
+      // full height of the screen for its fifteen lines, so it reads without the
+      // bottom bar under it.
+      GoRoute(
+        path: '/overlaypreview',
+        builder: (context, state) =>
+            OverlayPreviewScreen(adhan: state.uri.queryParameters['v'] == 'adhan'),
+      ),
+      GoRoute(
+        path: '/quransearch',
+        builder: (context, state) => const QuranSearchScreen(),
+      ),
+      GoRoute(
+        path: '/quransearch',
+        builder: (context, state) => const QuranSearchScreen(),
+      ),
+      GoRoute(
+        path: '/ayahimage',
+        builder: (context, state) => const AyahImageScreen(),
+      ),
+      GoRoute(
+        path: '/ayahimage',
+        builder: (context, state) => const AyahImageScreen(),
+      ),
+      GoRoute(
+        path: '/adhkar/item/:id',
+        builder: (context, state) => AdhkarItemScreen(
+          itemId: int.tryParse(state.pathParameters['id'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/adhkarsearch',
+        builder: (context, state) => const AdhkarSearchScreen(),
+      ),
+      GoRoute(
+        path: '/adhkarsearch',
+        builder: (context, state) => const AdhkarSearchScreen(),
+      ),
+      GoRoute(
+        path: '/streak',
+        builder: (context, state) => const StreakScreen(),
+      ),
+      GoRoute(
+        path: '/streak',
+        builder: (context, state) => const StreakScreen(),
+      ),
+      GoRoute(
+        path: '/adhanscreenpreview',
+        builder: (context, state) => const AdhanScreenPreview(),
+      ),
+      GoRoute(
+        path: '/adhanvoices',
+        builder: (context, state) => const AdhanVoicesScreen(),
+      ),
+      GoRoute(
+        path: '/about',
+        builder: (context, state) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: '/ayah',
+        builder: (context, state) => AyahScreen(
+          surah: int.tryParse(state.uri.queryParameters['surah'] ?? ''),
+          ayah: int.tryParse(state.uri.queryParameters['ayah'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/prayerwidgetpreview',
+        builder: (context, state) => const PrayerWidgetPreviewScreen(),
+      ),
+      GoRoute(
+        path: '/widgetpreview',
+        builder: (context, state) => const WidgetPreviewScreen(),
+      ),
+      GoRoute(
+        path: '/mushaf',
+        builder: (context, state) {
+          final page =
+              int.tryParse(state.uri.queryParameters['page'] ?? '1') ?? 1;
+          return MushafReaderScreen(initialPage: page);
+        },
+      ),
+      // The mushaf sits outside the shell on purpose: a printed page needs the
+      // full height of the screen for its fifteen lines, so it reads without the
+      // bottom bar under it.
+      GoRoute(
+        path: '/mushaf',
+        builder: (context, state) {
+          final page =
+              int.tryParse(state.uri.queryParameters['page'] ?? '1') ?? 1;
+          final query = state.uri.queryParameters;
+          return MushafReaderScreen(
+              key: ValueKey(state.uri),
+              initialPage: page,
+              khatmaId: query['khatma']);
+        },
+      ),
+      GoRoute(
+        path: '/radio',
+        builder: (context, state) => const RadioScreen(),
+      ),
+      GoRoute(
+        path: '/qibla',
+        builder: (context, state) => const QiblaScreen(),
+      ),
+      // Screenshot-only: renders the qibla screen in a chosen state so the
+      // states can be reviewed without a phone in hand.
+      // Screenshot-only: the place picker on its own, so its list and search
+      // field can be reviewed without opening the sheet.
+      GoRoute(
+        path: '/placepicker',
+        builder: (context, state) => const Scaffold(
+          body: SafeArea(child: QiblaPlacePicker(current: 'القاهرة')),
+        ),
+      ),
+      GoRoute(
+        path: '/qiblapreview',
+        builder: (context, state) {
+          final q = state.uri.queryParameters;
+          final stage = switch (q['state']) {
+            'permission' => QiblaStage.permissionNeeded,
+            'denied' => QiblaStage.denied,
+            'off' => QiblaStage.locationOff,
+            'sensor' => QiblaStage.sensorMissing,
+            _ => QiblaStage.ready,
+          };
+          final accuracy = switch (q['accuracy']) {
+            'low' => CompassAccuracy.low,
+            'medium' => CompassAccuracy.medium,
+            _ => CompassAccuracy.high,
+          };
+          return QiblaScreen(
+            preview: QiblaPreview(
+              stage: stage,
+              accuracy: accuracy,
+              heading: double.tryParse(q['heading'] ?? '') ?? 0,
+              declination: double.tryParse(q['decl'] ?? ''),
+            ),
+          );
+        },
+      ),
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
@@ -34,23 +225,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: '/home',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: HomeScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                _fadePage(const HomeScreen(), state),
           ),
           GoRoute(
             path: '/quran',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: QuranLibraryScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                _fadePage(const QuranLibraryScreen(), state),
             routes: [
-              GoRoute(
-                path: 'mushaf',
-                builder: (context, state) {
-                  final page = int.tryParse(state.uri.queryParameters['page'] ?? '1') ?? 1;
-                  return MushafReaderScreen(initialPage: page);
-                },
-              ),
               GoRoute(
                 path: 'bookmarks',
                 builder: (context, state) => const BookmarksScreen(),
@@ -67,27 +249,29 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/adhkar',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: AdhkarScreen(),
-            ),
+            pageBuilder: (context, state) => _fadePage(
+                AdhkarScreen(requestedSet: state.uri.queryParameters['set']),
+                state),
+          ),
+          GoRoute(
+            path: '/sections',
+            pageBuilder: (context, state) =>
+                _fadePage(const SectionsScreen(), state),
           ),
           GoRoute(
             path: '/tasbeeh',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: TasbeehScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                _fadePage(const TasbeehScreen(), state),
           ),
           GoRoute(
             path: '/prayer',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: PrayerTimesScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                _fadePage(const PrayerTimesScreen(), state),
           ),
           GoRoute(
             path: '/settings',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: SettingsScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                _fadePage(const SettingsScreen(), state),
           ),
         ],
       ),
@@ -103,7 +287,7 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: child,
-      bottomNavigationBar: const _AppBottomNav(),
+      bottomNavigationBar: _AppBottomNav(),
     );
   }
 }
@@ -114,74 +298,95 @@ class _AppBottomNav extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).uri.toString();
-    int index = 0;
-    if (location.startsWith('/quran')) index = 1;
-    else if (location.startsWith('/adhkar')) index = 2;
-    else if (location.startsWith('/tasbeeh')) index = 3;
-    else if (location.startsWith('/prayer')) index = 4;
+    final index = location.startsWith('/prayer')
+        ? 1
+        : location.startsWith('/quran')
+            ? 2
+            : location.startsWith('/adhkar')
+                ? 3
+                : location.startsWith('/sections') ||
+                        location.startsWith('/tasbeeh')
+                    ? 4
+                    : 0;
 
     const items = [
-      ('/home', Icons.home_rounded, 'الرئيسية'),
-      ('/quran', Icons.menu_book_rounded, 'القرآن'),
-      ('/adhkar', Icons.auto_awesome, 'الأذكار'),
-      ('/tasbeeh', Icons.fingerprint, 'التسبيح'),
-      ('/prayer', Icons.mosque, 'الصلاة'),
+      ('/home', AppIcon.home, 'الرئيسية'),
+      ('/prayer', AppIcon.prayer, 'الصلاة'),
+      ('/quran', AppIcon.quran, 'المصحف'),
+      ('/adhkar', AppIcon.adhkar, 'الأذكار'),
+      ('/sections', AppIcon.sections, 'الأقسام'),
     ];
+
     return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(32),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: Container(
-            height: 68,
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: const Color(0x1FFFFFFF),
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: const Color(0x66C5A46D)),
+      minimum: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+      child: Container(
+        height: 66,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(AppColors.isDark ? 0.35 : 0.10),
+              blurRadius: 26,
+              offset: const Offset(0, 10),
             ),
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => context.go(items[i].$1),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(26),
-                          gradient: i == index
-                              ? const LinearGradient(colors: [
-                                  Color(0xFFE3CC98),
-                                  Color(0xFFB8934F),
-                                ])
-                              : null,
+          ],
+        ),
+        child: GlassSurface(
+          radius: 24,
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+          child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.go(items[i].$1),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    decoration: BoxDecoration(
+                      color: i == index
+                          ? AppColors.deepEmerald
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AppIconView(
+                          items[i].$2,
+                          size: 21,
+                          strokeWidth: i == index ? 1.85 : 1.6,
+                          color: i == index
+                              ? AppColors.warmIvory
+                              : AppColors.textSecondary.withOpacity(0.62),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(items[i].$2,
-                                size: 22,
-                                color: i == index
-                                    ? const Color(0xFF0A1F1A)
-                                    : const Color(0xFFB9C9C1)),
-                            Text(items[i].$3,
-                                style: TextStyle(
-                                    fontSize: 11,
-                                    color: i == index
-                                        ? const Color(0xFF0A1F1A)
-                                        : const Color(0xFFB9C9C1))),
-                          ],
+                        const SizedBox(height: 3),
+                        Text(
+                          items[i].$3,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: AppTypography.arabicUiFontFamily,
+                            fontSize: 10,
+                            height: 1.15,
+                            fontWeight: i == index
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                            color: i == index
+                                ? AppColors.warmIvory
+                                : AppColors.textSecondary.withOpacity(0.72),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
-              ],
-            ),
-          ),
+                ),
+              ),
+          ],
         ),
+      ),
       ),
     );
   }

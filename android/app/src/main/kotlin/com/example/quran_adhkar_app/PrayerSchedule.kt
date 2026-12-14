@@ -1,0 +1,49 @@
+package com.example.quran_adhkar_app
+
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import org.json.JSONArray
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+
+internal object PrayerSchedule {
+    data class Entry(val key: String, val label: String, val at: Long)
+    val names = linkedMapOf("fajr" to "الفجر", "dhuhr" to "الظهر", "asr" to "العصر", "maghrib" to "المغرب", "isha" to "العشاء")
+
+    fun preferences(context: Context) = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+    fun city(context: Context): String = preferences(context).let { prefs ->
+        prefs.getString("flutter.place", null) ?: prefs.getString("flutter.adhkar_times_city", "").orEmpty()
+    }
+    fun read(context: Context): List<Entry> {
+        val json = preferences(context).getString("flutter.widget_prayers", null) ?: return emptyList()
+        val keys = names.entries.associate { it.value to it.key }
+        return try {
+            val arr = JSONArray(json)
+            (0 until arr.length()).mapNotNull { i ->
+                val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+                val label = obj.optString("n")
+                val key = keys[label] ?: return@mapNotNull null
+                val at = obj.optLong("t", 0)
+                if (at <= 0L) null else Entry(key, label, at)
+            }.sortedBy { it.at }
+        } catch (_: Exception) { emptyList() }
+    }
+    fun dayKey(at: Long) = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date(at))
+    fun timeLabel(at: Long): String {
+        val cal = Calendar.getInstance().apply { timeInMillis = at }
+        val hour = cal.get(Calendar.HOUR).let { if (it == 0) 12 else it }
+        val min = cal.get(Calendar.MINUTE).toString().padStart(2, '0')
+        val suffix = if (cal.get(Calendar.AM_PM) == Calendar.AM) "ص" else "م"
+        val time = "$hour:$min".map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")
+        return "\u2066$time\u2069 $suffix"
+    }
+    fun openPrayer(context: Context): PendingIntent = PendingIntent.getActivity(context, 7802,
+        Intent(context, MainActivity::class.java).apply {
+            action = Intent.ACTION_VIEW
+            data = Uri.parse("/prayer")
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+}

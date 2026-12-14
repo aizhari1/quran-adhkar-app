@@ -1,0 +1,85 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// The ayah at unlock: the service that shows it is Android's, so this class
+/// only asks for what it needs and keeps the ayah in the storage that service
+/// reads.
+class AyahOverlay {
+  static const _channel = MethodChannel('athkar/overlay');
+
+  static Future<bool> canDraw() async =>
+      await _channel.invokeMethod<bool>('canDrawOverlays') ?? false;
+
+  static Future<void> requestOverlay() =>
+      _channel.invokeMethod('requestOverlay');
+
+  static Future<bool> ignoringBattery() async =>
+      await _channel.invokeMethod<bool>('ignoringBattery') ?? true;
+
+  static Future<void> requestBattery() =>
+      _channel.invokeMethod('requestBattery');
+
+  static Future<bool> notificationsAllowed() async =>
+      await _channel.invokeMethod<bool>('notificationsAllowed') ?? true;
+
+  /// Draw the card right now, without locking the phone. Used by «جرّب دلوقتي»
+  /// so a missing grant shows up in seconds instead of at the next unlock.
+  static Future<void> test() => _channel.invokeMethod('testOverlay');
+
+
+  /// Draw the card right now, without locking the phone. Used by «جرّب دلوقتي»
+  /// so a missing grant shows up in seconds instead of at the next unlock.
+
+  static Future<void> setEnabled(bool on, {String? ayah, String? ref}) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('ayah_overlay_on', on);
+    if (ayah != null) await p.setString('ayah_overlay_text', ayah);
+    if (ref != null) await p.setString('ayah_overlay_ref', ref);
+    await _channel.invokeMethod('setEnabled', {'on': on});
+  }
+
+  static Future<bool> enabled() async {
+    final p = await SharedPreferences.getInstance();
+    return p.getBool('ayah_overlay_on') ?? false;
+  }
+
+  /// Short ayat to rotate through, so the card is not the same line every
+  /// unlock. Taken from the app's own mushaf data (surah:ayah kept as the
+  /// reference).
+  static const pool = <(String, String)>[
+    ('بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ', '1:1'),
+    ('ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ', '1:2'),
+    ('إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ', '1:5'),
+    ('ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ', '1:6'),
+    ('ذَٰلِكَ ٱلۡكِتَٰبُ لَا رَيۡبَۛ فِيهِۛ هُدࣰ ى لِّلۡمُتَّقِينَ', '2:2'),
+    ('أَلَآ إِنَّهُمۡ هُمُ ٱلۡمُفۡسِدُونَ وَلَٰكِن لَّا يَشۡعُرُونَ', '2:12'),
+    ('صُمُّۢ بُكۡمٌ عُمۡيࣱ فَهُمۡ لَا يَرۡجِعُونَ', '2:18'),
+    ('ثُمَّ عَفَوۡنَا عَنكُم مِّنۢ بَعۡدِ ذَٰلِكَ لَعَلَّكُمۡ تَشۡكُرُونَ', '2:52'),
+    ('ثُمَّ بَعَثۡنَٰكُم مِّنۢ بَعۡدِ مَوۡتِكُمۡ لَعَلَّكُمۡ تَشۡكُرُونَ', '2:56'),
+    ('ٱلۡحَقُّ مِن رَّبِّكَ فَلَا تَكُونَنَّ مِنَ ٱلۡمُمۡتَرِينَ', '2:147'),
+    ('فَٱذۡكُرُونِيٓ أَذۡكُرۡكُمۡ وَٱشۡكُرُواْ لِي وَلَا تَكۡفُرُونِ', '2:152'),
+    ('فَإِنِ ٱنتَهَوۡاْ فَإِنَّ ٱللَّهَ غَفُورࣱ رَّحِيمࣱ‏', '2:192'),
+    ('وَإِنۡ عَزَمُواْ ٱلطَّلَٰقَ فَإِنَّ ٱللَّهَ سَمِيعٌ عَلِيمࣱ‏', '2:227'),
+    ('وَلِلۡمُطَلَّقَٰتِ مَتَٰعُۢ بِٱلۡمَعۡرُوفِۖ حَقًّا عَلَى ٱلۡمُتَّقِينَ', '2:241'),
+    ('كَذَٰلِكَ يُبَيِّنُ ٱللَّهُ لَكُمۡ ءَايَٰتِهِۦ لَعَلَّكُمۡ تَعۡقِلُونَ', '2:242'),
+  ];
+
+  /// A short ayah to open the day with, so the card has something to show the
+  /// moment it is switched on.
+  static const openingText = 'وَقُل رَّبِّ زِدْنِي عِلْمًا';
+  static const openingRef = 'طه ١١٤';
+
+  static Future<void> seed() async {
+    final p = await SharedPreferences.getInstance();
+    if (p.getString('ayah_overlay_text') == null) {
+      await p.setString('ayah_overlay_text', openingText);
+      await p.setString('ayah_overlay_ref', openingRef);
+    }
+    final encoded = jsonEncode([
+      for (final entry in pool) {'t': entry.$1, 'r': entry.$2},
+    ]);
+    await p.setString('ayah_overlay_pool', encoded);
+  }
+}

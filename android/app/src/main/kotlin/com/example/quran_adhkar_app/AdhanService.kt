@@ -1,0 +1,352 @@
+package com.example.quran_adhkar_app
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.os.Build
+import android.os.IBinder
+
+/**
+ * The adhan itself: a foreground service that streams the chosen recording with
+ * audio focus, offers a stop action while it plays, and owns the alarms that
+ * start it.
+ *
+ * Three rules it keeps: it stays quiet when the phone is on silent or vibrate,
+ * it stops the moment the user taps the stop action, and it never starts a
+ * prayer the user switched off.
+ */
+class AdhanService : Service() {
+
+    private var player: MediaPlayer? = null
+    private var focus: AudioFocusRequest? = null
+    private var adhanOverlay: android.view.View? = null
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val silentCleanup = Runnable { stopEverything() }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_PLAY -> {
+                val url = intent.getStringExtra("url")
+                val label = intent.getStringExtra("label") ?: "الصلاة"
+                val at = intent.getLongExtra("at", 0).takeIf { it > 0 } ?: System.currentTimeMillis()
+                // Each firing advances the schedule, even if the app stays closed.
+                val alarmKey = intent.getStringExtra("key")
+                val test = alarmKey == null
+                val prefs = PrayerSchedule.preferences(this)
+                val valid = test || (alarmKey != null && prefs.getBoolean("flutter.adhan_sound_on", false) &&
+                    prefs.getBoolean("flutter.adhan_on_$alarmKey", true) &&
+                    PrayerSchedule.read(this).any { it.at == at && it.key == alarmKey } &&
+                    System.currentTimeMillis() - at < 5 * 60 * 1000L)
+                val screen = valid && prefs.getBoolean("flutter.adhan_screen_on", false)
+                val keyguard = getSystemService(android.app.KeyguardManager::class.java)
+                val power = getSystemService(android.os.PowerManager::class.java)
+                val unlocked = power.isInteractive && !keyguard.isKeyguardLocked
+                startForeground(NOTIFICATION_ID, buildNotification(label, at, screenAlert = screen && !test,
+                    fullScreen = screen && !test && !unlocked))
+                if (!test) {
+                    refresh(this)
+                    PrayerTimesWidgetProvider.refreshAll(this)
+                }
+                if (!valid) {
+                    stopEverything()
+                    return START_NOT_STICKY
+                }
+                if (screen && unlocked && android.provider.Settings.canDrawOverlays(this)) {
+                    showAdhanOverlay(label, at)
+                } else if (test && screen) {
+                    try { startActivity(adhanScreenIntent(label, at)) } catch (_: Exception) {}
+                }
+                play(url)
+            }
+            ACTION_STOP -> stopEverything()
+        }
+        return START_NOT_STICKY
+    }
+
+    // ------------------------------------------------------------------ audio
+
+    private fun play(url: String?) {
+        if (url.isNullOrEmpty()) {
+            stopEverything()
+            return
+        }
+        val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+        // Silent and vibrate mean silent. The card still appears, so the moment
+        // is not lost, but nothing is played over the user's own setting.
+        if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+            // Keep the visual alert available in silent mode. The service is
+            // stopped after the short notification window unless stopped first.
+            handler.postDelayed(silentCleanup, 60_000L)
+            return
+        }
+        handler.removeCallbacks(silentCleanup)
+        requestFocus(audio)
+        player?.release()
+        player = MediaPlayer().apply {
+            setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            try {
+                if (url.startsWith(ASSET_SCHEME)) {
+                    // A bundled file: the APK's own asset, opened directly so
+                    // the same copy the app previews is the one that plays.
+                    assets.openFd("flutter_assets/" + url.removePrefix(ASSET_SCHEME)).use { fd ->
+                        setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+                    }
+                } else {
+                    setDataSource(url)
+                }
+                setOnCompletionListener { stopEverything() }
+                setOnErrorListener { _, _, _ ->
+                    stopEverything()
+                    true
+                }
+                setOnPreparedListener { start() }
+                prepareAsync()
+            } catch (_: Exception) {
+                stopEverything()
+            }
+        }
+    }
+
+    private fun requestFocus(audio: AudioManager) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                .setOnAudioFocusChangeListener { change ->
+                    if (change == AudioManager.AUDIOFOCUS_LOSS) stopEverything()
+                }
+                .build()
+            focus = request
+            audio.requestAudioFocus(request)
+        } else {
+            @Suppress("DEPRECATION")
+            audio.requestAudioFocus(
+                null,
+                AudioManager.STREAM_MUSIC,
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+            )
+        }
+    }
+
+    private fun abandonFocus() {
+        val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            focus?.let { audio.abandonAudioFocusRequest(it) }
+        } else {
+            @Suppress("DEPRECATION")
+            audio.abandonAudioFocus(null)
+        }
+        focus = null
+    }
+
+    private fun stopEverything() {
+        handler.removeCallbacks(silentCleanup)
+        dismissAdhanOverlay()
+        try {
+            player?.stop()
+        } catch (_: Exception) {
+        }
+        player?.release()
+        player = null
+        abandonFocus()
+        stopForeground(true)
+        stopSelf()
+    }
+
+    private fun showAdhanOverlay(label: String, at: Long) {
+        dismissAdhanOverlay()
+        try {
+            val manager = getSystemService(android.view.WindowManager::class.java)
+            val themed = android.view.ContextThemeWrapper(this, android.R.style.Theme_Material_NoActionBar)
+            val view = android.view.LayoutInflater.from(themed).inflate(R.layout.adhan_screen, null)
+            view.findViewById<android.widget.TextView>(R.id.adhan_screen_prayer).text =
+                if (label == "تجربة") "تجربة الأذان" else "صلاة $label"
+            view.findViewById<android.widget.TextView>(R.id.adhan_screen_time).text = PrayerSchedule.timeLabel(at)
+            view.findViewById<android.widget.TextView>(R.id.stop_adhan_screen).setOnClickListener { stopEverything() }
+            view.findViewById<android.widget.TextView>(R.id.dismiss_adhan_screen).setOnClickListener { dismissAdhanOverlay() }
+            @Suppress("DEPRECATION")
+            val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                else android.view.WindowManager.LayoutParams.TYPE_PHONE
+            manager.addView(view, android.view.WindowManager.LayoutParams(
+                android.view.WindowManager.LayoutParams.MATCH_PARENT,
+                android.view.WindowManager.LayoutParams.MATCH_PARENT, type,
+                android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                android.graphics.PixelFormat.TRANSLUCENT))
+            adhanOverlay = view
+        } catch (_: Exception) { /* Permission revoked or app overlays blocked. Notification stays. */ }
+    }
+
+    private fun dismissAdhanOverlay() {
+        val view = adhanOverlay ?: return
+        adhanOverlay = null
+        try { getSystemService(android.view.WindowManager::class.java).removeView(view) } catch (_: Exception) {}
+    }
+
+    override fun onDestroy() {
+        dismissAdhanOverlay()
+        handler.removeCallbacks(silentCleanup)
+        player?.release()
+        player = null
+        if (focus != null) abandonFocus()
+        super.onDestroy()
+    }
+
+    // ---------------------------------------------------------------- alarms
+
+    // ---------------------------------------------------------- notification
+
+    private fun adhanScreenIntent(label: String, at: Long) = Intent(this, AdhanScreenActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        putExtra("label", label)
+        putExtra("at", at)
+    }
+
+    private fun buildNotification(label: String, at: Long = 0L, screenAlert: Boolean = false, fullScreen: Boolean = false): Notification {
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "الأذان شغال",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply { setSound(null, null) }
+            manager.createNotificationChannel(channel)
+            manager.createNotificationChannel(NotificationChannel(ALARM_CHANNEL,
+                "شاشة الأذان وقت الصلاة", NotificationManager.IMPORTANCE_HIGH).apply {
+                setSound(null, null)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            })
+        }
+        val open = PendingIntent.getActivity(
+            this,
+            0,
+            if (at > 0L) adhanScreenIntent(label, at) else Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val stop = PendingIntent.getService(
+            this,
+            1,
+            Intent(this, AdhanService::class.java).apply { action = ACTION_STOP },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+            Notification.Builder(this, if (screenAlert) ALARM_CHANNEL else CHANNEL_ID)
+        else
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        if (screenAlert) {
+            builder.setCategory(Notification.CATEGORY_ALARM)
+                .setPriority(Notification.PRIORITY_HIGH)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+            // The platform presents a heads-up instead where full-screen use
+            // isn't granted or the device is actively being used.
+            if (fullScreen) builder.setFullScreenIntent(open, true)
+        }
+        return builder
+            .setContentTitle("الأذان — $label")
+            .setSmallIcon(android.R.drawable.ic_lock_silent_mode_off)
+            .setContentIntent(open)
+            .setContentText(if (at > 0L) PrayerSchedule.timeLabel(at) else "")
+            .addAction(
+                Notification.Action.Builder(null, "إيقاف", stop).build()
+            )
+            .setOngoing(true)
+            .build()
+    }
+
+    companion object {
+        const val ACTION_PLAY = "com.example.quran_adhkar_app.ADHAN_PLAY"
+        const val ACTION_STOP = "com.example.quran_adhkar_app.ADHAN_STOP"
+
+        private const val CHANNEL_ID = "adhan_playing"
+        private const val ALARM_CHANNEL = "adhan_screen_alarm"
+        private const val ASSET_SCHEME = "asset:"
+        private const val NOTIFICATION_ID = 7301
+        private const val ALARM_ID_BASE = 7400
+
+        /** Keep a single next alarm. Re-arm after firing or if the schedule changes. */
+        fun refresh(context: Context) {
+            val prefs = PrayerSchedule.preferences(context)
+            val manager = context.getSystemService(AlarmManager::class.java)
+            // Clean up the five separate alarms older versions could leave behind.
+            for (id in ALARM_ID_BASE until ALARM_ID_BASE + 10) {
+                for (action in listOf<String?>(null, ACTION_PLAY)) {
+                    val old = PendingIntent.getService(
+                        context, id, Intent(context, AdhanService::class.java).setAction(action),
+                        PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+                    if (old != null) { manager.cancel(old); old.cancel() }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        val previous = PendingIntent.getForegroundService(
+                            context, id, Intent(context, AdhanService::class.java).setAction(action),
+                            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+                        if (previous != null) { manager.cancel(previous); previous.cancel() }
+                    }
+                }
+            }
+            if (!prefs.getBoolean("flutter.adhan_sound_on", false)) return
+            val voice = prefs.getString("flutter.adhan_voice_url", null) ?: return
+            val now = System.currentTimeMillis()
+            val next = PrayerSchedule.read(context).firstOrNull {
+                it.at > now && prefs.getBoolean("flutter.adhan_on_${it.key}", true)
+            } ?: return
+            val url = if (next.key == "fajr") prefs.getString("flutter.adhan_fajr_url", voice) else voice
+            val intent = Intent(context, AdhanService::class.java).apply {
+                action = ACTION_PLAY
+                putExtra("url", url)
+                putExtra("label", next.label)
+                putExtra("key", next.key)
+                putExtra("at", next.at)
+            }
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            val alarm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                PendingIntent.getForegroundService(context, ALARM_ID_BASE, intent, flags)
+            else PendingIntent.getService(context, ALARM_ID_BASE, intent, flags)
+            try {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()) {
+                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at, alarm)
+                    return
+                }
+            } catch (_: SecurityException) { /* The exact-alarm permission changed. */ }
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at, alarm)
+        }
+
+        /** «جرّب الأذان دلوقتي»: play the chosen voice now, through the same
+         *  service the alarm uses, so the test exercises the real path. */
+        fun playNow(context: Context, url: String, label: String) {
+            val intent = Intent(context, AdhanService::class.java).apply {
+                action = ACTION_PLAY
+                putExtra("url", url)
+                putExtra("label", label)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+
+        fun stop(context: Context) {
+            context.stopService(Intent(context, AdhanService::class.java))
+        }
+    }
+}

@@ -1,11 +1,20 @@
+import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../khatma/presentation/khatma_screen.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../settings/presentation/settings_screen.dart';
 import '../../data/last_page.dart';
+import '../../data/recitation_repository.dart';
 import '../../data/surah_metadata.dart';
+import 'mushaf_page.dart';
+
 
 final mushafProvider = FutureProvider<List<dynamic>>((ref) async =>
     jsonDecode(await rootBundle.loadString('assets/quran/quran.json'))
@@ -15,7 +24,8 @@ String _digits(int n) =>
     n.toString().split('').map((d) => '٠١٢٣٤٥٦٧٨٩'[int.parse(d)]).join();
 
 class MushafReaderScreen extends ConsumerStatefulWidget {
-  const MushafReaderScreen({super.key, this.initialPage = 1});
+  const MushafReaderScreen({super.key, this.initialPage = 1, this.khatmaId});
+  final String? khatmaId;
   final int initialPage;
 
   @override
@@ -26,7 +36,79 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
   bool _full = false;
   late int _page = widget.initialPage.clamp(1, 604);
   late final _controller = PageController(initialPage: _page - 1);
-  late double _size = ref.read(appSettingsProvider).quranFontSize;
+
+  /// The page lays itself out at whatever size fills fifteen lines, so the two
+  /// type buttons zoom the whole page instead of changing the type.
+  double _zoom = 1;
+  AudioPlayer? _player;
+  StreamSubscription<PlaybackEvent>? _audioEvents;
+  bool _loadingAudio = false;
+  bool _playingAudio = false;
+  int _audioRequest = 0;
+
+  void _stopAudio({bool updateUi = true}) {
+    _audioRequest++;
+    final player = _player;
+    final events = _audioEvents;
+    _audioEvents = null;
+    _player = null;
+    if (events != null) unawaited(events.cancel());
+    if (player != null) unawaited(player.dispose());
+    if (updateUi && mounted && (_loadingAudio || _playingAudio)) {
+      setState(() {
+        _loadingAudio = false;
+        _playingAudio = false;
+      });
+    }
+  }
+
+  Future<void> _toggleAudio(List<dynamic> rows) async {
+    if (_loadingAudio || _playingAudio) {
+      _stopAudio();
+      return;
+    }
+    final page = _page;
+    final request = ++_audioRequest;
+    bool current() => mounted && request == _audioRequest;
+    setState(() => _loadingAudio = true);
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final savedReciter = preferences.getInt('reciter_id');
+      final reciter = reciters.firstWhere((r) => r.id == savedReciter,
+          orElse: () => reciters.first);
+      final clips = await RecitationRepository().urlsForPage(
+          reciter.id, page, [for (final row in rows) '${row[0]}:${row[1]}']);
+      if (!current()) return;
+      final player = _player = AudioPlayer();
+      await player.setAudioSource(ConcatenatingAudioSource(children: [
+        for (final url in clips) AudioSource.uri(url),
+      ]));
+      if (!current()) return;
+      setState(() {
+        _loadingAudio = false;
+        _playingAudio = true;
+      });
+      _audioEvents = player.playbackEventStream.listen((event) {
+        if (current() && event.processingState == ProcessingState.completed) {
+          _stopAudio();
+        }
+      }, onError: (Object _) {
+        if (current()) _audioError();
+      });
+      // On web play() can return after the first clip, while the queue is
+      // still going. Completion comes from the playback state instead.
+      await player.play();
+    } catch (_) {
+      if (current()) _audioError();
+    }
+  }
+
+  void _audioError() {
+    _stopAudio();
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content:
+            Text('تعذّر تشغيل تلاوة الصفحة. اتأكد من الإنترنت وجرّب تاني.')));
+  }
 
   @override
   void initState() {
@@ -47,8 +129,8 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
             TextButton(
               onPressed: () {
                 Navigator.pop(ctx);
-                _controller.jumpToPage(pages.indexWhere(
-                    (p) => (p as List).any((a) => a[3] == j)));
+                _controller.jumpToPage(
+                    pages.indexWhere((p) => (p as List).any((a) => a[3] == j)));
               },
               child: Text('جزء ${_digits(j)}'),
             ),
@@ -57,8 +139,56 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
     );
   }
 
+  void _pickSurah(List<dynamic> pages) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => ListView.builder(
+          itemCount: 114,
+          itemBuilder: (_, i) => ListTile(
+                title: Text(surahByNumber(i + 1).nameArabic),
+                onTap: () {
+                  final index = pages.indexWhere((p) =>
+                      (p as List).any((a) => a[0] == i + 1 && a[1] == 1));
+                  Navigator.pop(ctx);
+                  if (index >= 0 && _controller.hasClients)
+                    _controller.jumpToPage(index);
+                },
+              )),
+    );
+  }
+
+  Future<void> _finishWird(KhatmaPlan plan) async {
+    final start = plan.nextStart;
+    final end = plan.nextEnd;
+    final confirm = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+              title: const Text('أتممت الورد؟'),
+              content: Text(
+                  'سنسجّل الصفحات من ${_digits(start)} إلى ${_digits(end)} في «${plan.name}».'),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('رجوع')),
+                FilledButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: const Text('أتممت الورد')),
+              ],
+            ));
+    if (!mounted || confirm != true) return;
+    final saved = ref
+        .read(khatmaProvider.notifier)
+        .completeWird(plan.id, expectedStart: start);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(saved
+            ? 'اتسجّل ورد النهاردة'
+            : 'الورد اتغيّر. افتح الختمة وشوف التقدّم.')));
+  }
+
   @override
   void dispose() {
+    _stopAudio(updateUi: false);
     _controller.dispose();
     super.dispose();
   }
@@ -67,47 +197,148 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
   Widget build(BuildContext context) {
     final data = ref.watch(mushafProvider);
     final marked = ref.watch(bookmarksProvider).contains(_page);
+    final plans = ref.watch(khatmaProvider).plans;
+    final plan = plans.where((p) => p.id == widget.khatmaId).firstOrNull;
+    final pages = data.valueOrNull;
+    final first = pages != null && _page <= pages.length
+        ? (pages[_page - 1] as List).first as List
+        : null;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: _full ? null : AppBar(
-          title: Text('صفحة ${_digits(_page)}'),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.format_list_numbered),
-              tooltip: 'الأجزاء',
-              onPressed: data.hasValue ? () => _pickJuz(data.value!) : null,
-            ),
-            IconButton(
-              icon: const Icon(Icons.text_decrease),
-              onPressed: () =>
-                  setState(() => _size = (_size - 2).clamp(16, 40)),
-            ),
-            IconButton(
-              icon: const Icon(Icons.text_increase),
-              onPressed: () =>
-                  setState(() => _size = (_size + 2).clamp(16, 40)),
-            ),
-            IconButton(
-              icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border),
-              onPressed: () =>
-                  ref.read(bookmarksProvider.notifier).toggle(_page),
-            ),
-          ],
-        ),
+        appBar: _full
+            ? null
+            : AppBar(
+                leading: BackButton(
+                    onPressed: () => context.canPop()
+                        ? context.pop()
+                        : context.go('/quran')),
+                titleSpacing: 0,
+                title: first == null
+                    ? Text('صفحة ${_digits(_page)}')
+                    : Wrap(spacing: 4, children: [
+                        _ReaderChip(
+                            label: surahByNumber(first[0] as int).nameArabic,
+                            onTap: () => _pickSurah(pages!)),
+                        _ReaderChip(
+                            label: 'جزء ${_digits(first[3] as int)}',
+                            onTap: () => _pickJuz(pages!)),
+                      ]),
+                actions: [
+                  IconButton(
+                    icon: _loadingAudio
+                        ? const SizedBox.square(
+                            dimension: 17,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : AppIconView(
+                            _playingAudio ? AppIcon.stop : AppIcon.headphones,
+                            size: 22,
+                            color: AppColors.textPrimary,
+                          ),
+                    tooltip: _loadingAudio
+                        ? 'إلغاء تحميل التلاوة'
+                        : _playingAudio
+                            ? 'إيقاف التلاوة'
+                            : 'اسمع الصفحة',
+                    onPressed: data.hasValue && _page <= data.value!.length
+                        ? () => _toggleAudio(
+                            data.value![_page - 1] as List<dynamic>)
+                        : null,
+                  ),
+                  PopupMenuButton<double>(
+                      tooltip: 'حجم الخط',
+                      icon: AppIconView(AppIcon.textSize,
+                          size: 22, color: AppColors.textPrimary),
+                      onSelected: (zoom) => setState(() => _zoom = zoom),
+                      itemBuilder: (_) => const [
+                            PopupMenuItem(value: .9, child: Text('صغير')),
+                            PopupMenuItem(value: 1.0, child: Text('عادي')),
+                            PopupMenuItem(value: 1.1, child: Text('كبير'))
+                          ]),
+                  IconButton(
+                    icon: AppIconView(AppIcon.bookmark,
+                        size: 22,
+                        filled: marked,
+                        color: marked
+                            ? AppColors.mutedGold
+                            : AppColors.textPrimary),
+                    onPressed: () =>
+                        ref.read(bookmarksProvider.notifier).toggle(_page),
+                  ),
+                ],
+              ),
+        bottomNavigationBar: _full || plan == null
+            ? null
+            : SafeArea(
+                top: false,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  color: AppColors.cardDark,
+                  child: Row(children: [
+                    Expanded(
+                        child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                          Text(plan.name,
+                              style: TextStyle(
+                                  color: AppColors.mutedGold,
+                                  fontWeight: FontWeight.w700)),
+                          Text(
+                              !plan.isActive
+                                  ? 'تمّت الختمة'
+                                  : plan.wirdDoneToday
+                                      ? 'ورد النهاردة مكتمل'
+                                      : 'ورد اليوم: ${_digits(plan.nextStart)} إلى ${_digits(plan.nextEnd)}',
+                              style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12)),
+                        ])),
+                    if (plan.isActive && !plan.wirdDoneToday)
+                      FilledButton(
+                          style: FilledButton.styleFrom(
+                              foregroundColor: const Color(0xFF17251E),
+                              backgroundColor: const Color(0xFFE4BF71)),
+                          onPressed: _page >= plan.nextEnd
+                              ? () => _finishWird(plan)
+                              : null,
+                          child: const Text('أتممت الورد')),
+                  ]),
+                ),
+              ),
         body: data.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => const Center(child: Text('تعذر تحميل المصحف')),
-          data: (pages) => PageView.builder(
-            controller: _controller,
-            itemCount: pages.length,
-            onPageChanged: (i) {
-              setState(() => _page = i + 1);
-              ref.read(lastPageProvider.notifier).save(i + 1);
-            },
-            itemBuilder: (context, i) => GestureDetector(
-              onTap: () => setState(() => _full = !_full),
-              child: _buildPage(pages[i] as List<dynamic>),
+          data: (pages) => ScrollConfiguration(
+            behavior: const _MushafScrollBehavior(),
+            child: PageView.builder(
+              controller: _controller,
+              itemCount: pages.length,
+              onPageChanged: (i) {
+                _stopAudio();
+                setState(() => _page = i + 1);
+                ref.read(lastPageProvider.notifier).save(i + 1);
+              },
+              itemBuilder: (context, i) => LayoutBuilder(
+                builder: (context, box) => GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  // A mushaf is read by turning pages: the outer thirds turn,
+                  // the middle toggles the full-screen chrome.
+                  onTapUp: (d) {
+                    final x = d.localPosition.dx;
+                    if (x < box.maxWidth * 0.28) {
+                      _turnTo(i + 1, pages.length);
+                    } else if (x > box.maxWidth * 0.72) {
+                      _turnTo(i - 1, pages.length);
+                    } else {
+                      setState(() => _full = !_full);
+                    }
+                  },
+                  child:
+                      _buildPage(pages[i] as List<dynamic>, _basmalaOf(pages)),
+                ),
+              ),
             ),
           ),
         ),
@@ -115,66 +346,42 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
     );
   }
 
-  Widget _buildPage(List<dynamic> ayahs) {
-    final style = TextStyle(
-        fontFamily: 'ScheherazadeNew',
-        fontSize: _size,
-        height: 2,
-        color: AppColors.textOnDark);
-    final blocks = <Widget>[];
-    var spans = <InlineSpan>[];
-    void flush() {
-      if (spans.isEmpty) return;
-      blocks.add(Text.rich(TextSpan(children: spans),
-          textAlign: TextAlign.justify, style: style));
-      spans = [];
-    }
+  void _turnTo(int index, int total) {
+    if (index < 0 || index >= total) return;
+    _controller.animateToPage(index,
+        duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+  }
 
-    for (final a in ayahs) {
-      final surah = a[0] as int, ayah = a[1] as int;
-      if (ayah == 1) {
-        flush();
-        blocks.add(Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [
-                Color(0x00C5A46D),
-                Color(0x55C5A46D),
-                Color(0x00C5A46D),
-              ]),
-              border: const Border.symmetric(
-                  horizontal: BorderSide(color: AppColors.mutedGold))),
-          child: Text('سورة ${allSurahs[surah - 1].nameArabic}',
-              textAlign: TextAlign.center,
-              style: style.copyWith(color: AppColors.mutedGoldLight)),
-        ));
-        // Al-Fatihah counts the basmala as ayah 1; At-Tawbah has none.
-        if (surah != 1 && surah != 9) {
-          final basmala = (ref.read(mushafProvider).value![0] as List)[0][2];
-          blocks.add(Text(basmala as String,
-              textAlign: TextAlign.center, style: style));
-        }
-      }
-      spans.add(TextSpan(text: '${a[2]} '));
-      spans.add(TextSpan(
-          text: '\u06DD${_digits(ayah)} ',
-          style: const TextStyle(color: AppColors.mutedGold)));
-    }
-    flush();
+  /// The basmala exactly as the dataset writes it (Al-Fatihah 1:1), used to
+  /// open every surah except Al-Fatihah and At-Tawbah.
+  String _basmalaOf(List<dynamic> pages) {
+    final firstPage = pages.first as List<dynamic>;
+    final firstAyah = firstPage.first as List<dynamic>;
+    return firstAyah[2] as String;
+  }
 
-    const label = TextStyle(color: AppColors.mutedGold, fontSize: 14);
+  Widget _buildPage(List<dynamic> ayahs, String basmala) {
+    final label = TextStyle(color: AppColors.mutedGold, fontSize: 14);
     return SafeArea(
-      child: Container(
+      child: Transform.scale(
+        scale: _zoom,
+        child: Container(
         margin: const EdgeInsets.all(8),
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-            color: const Color(0xB30B1C18),
-            border: Border.all(color: AppColors.mutedGold, width: 2),
+            // Cream paper by day, the deep ground by night: the same page,
+            // printed on different stock.
+            color: AppColors.isDark
+                ? const Color(0xFF12180F)
+                : const Color(0xFFFBF7E9),
+            border: Border.all(color: AppColors.mutedGold, width: 1.4),
             borderRadius: BorderRadius.circular(18)),
         child: Container(
+          // The frame is a printed border, not a card edge: a gold rule inside
+          // the outer one, so the page reads as a page in both themes.
           decoration: BoxDecoration(
-              border: Border.all(color: AppColors.borderDark),
+              border: Border.all(
+                  color: AppColors.mutedGold.withOpacity(0.35), width: 1),
               borderRadius: BorderRadius.circular(13)),
           child: Column(children: [
             Padding(
@@ -182,24 +389,67 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
               child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('سورة ${allSurahs[(ayahs.first[0] as int) - 1].nameArabic}',
+                    Text('سورة ${surahByNumber(ayahs.first[0] as int).nameArabic}',
                         style: label),
                     Text('الجزء ${_digits(ayahs.first[3] as int)}',
                         style: label),
                   ]),
             ),
             Expanded(
-              child: ListView(padding: const EdgeInsets.all(14), children: [
-          ...blocks,
-              ]),
+              // Fifteen lines, type scaled to the frame, whole words only.
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
+                child: MushafPageView(
+                  ayahs: ayahs,
+                  basmala: basmala,
+                  // Quran text on paper needs ink, not a tint of the ground.
+                  textColor: AppColors.textPrimary,
+                  accent: AppColors.mutedGold,
+                  surahTitleOf: (n) => surahByNumber(n).nameArabic,
+                ),
+              ),
             ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 6, top: 2),
               child: Text('﴿ ${_digits(_page)} ﴾', style: label),
             ),
           ]),
         ),
+        ),
       ),
     );
   }
+}
+
+/// Page turns should answer a mouse drag too, not only a finger, so the
+/// mushaf can be read on a laptop.
+class _MushafScrollBehavior extends MaterialScrollBehavior {
+  const _MushafScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.invertedStylus,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.unknown,
+      };
+}
+
+class _ReaderChip extends StatelessWidget {
+  const _ReaderChip({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+            backgroundColor: AppColors.glassFill,
+            foregroundColor: AppColors.mutedGold,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            minimumSize: const Size(0, 38),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+        child: Text(label, style: const TextStyle(fontSize: 12)),
+      );
 }

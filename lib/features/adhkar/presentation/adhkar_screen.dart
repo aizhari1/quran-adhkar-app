@@ -1,9 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/format/arabic_numbers.dart';
+import '../../../core/notifications/notification_service.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/adhkar_prefs.dart';
+import '../../sections/presentation/illustrated_tile.dart';
 
 class AdhkarItem {
   final int id;
@@ -128,99 +134,312 @@ final adhkarProvider =
 });
 
 class AdhkarScreen extends ConsumerWidget {
-  const AdhkarScreen({super.key});
+  const AdhkarScreen({super.key, this.requestedSet});
+  final String? requestedSet;
+
+  static const _featured = [
+    (0, 'الصباح', AppIcon.sun, [Color(0xFF8A683C), Color(0xFF28291B)]),
+    (1, 'المساء', AppIcon.moon, [Color(0xFF715146), Color(0xFF202225)]),
+    (2, 'النوم', AppIcon.sleep, [Color(0xFF444665), Color(0xFF171D27)]),
+    (
+      27,
+      'بعد الصلاة',
+      AppIcon.mosqueDoor,
+      [Color(0xFF4B6454), Color(0xFF1C2C27)]
+    ),
+    (3, 'الاستيقاظ', AppIcon.sunrise, [Color(0xFF486666), Color(0xFF182C32)]),
+    (96, 'السفر', AppIcon.travel, [Color(0xFF725640), Color(0xFF262522)]),
+  ];
+
+  void _open(BuildContext context, AdhkarSection section) => Navigator.push(
+      context, MaterialPageRoute(builder: (_) => AdhkarSectionPage(section)));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sections = ref.watch(adhkarSectionsProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('الأذكار')),
-      body: sections.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => const Center(child: Text('تعذر تحميل الأذكار')),
-        data: (list) => GridView.builder(
-          padding: const EdgeInsets.all(12),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2, childAspectRatio: 1.25),
-          itemCount: list.length,
-          itemBuilder: (context, i) => Card(
-            margin: const EdgeInsets.all(6),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => _SectionPage(list[i]))),
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                        i == 0
-                            ? Icons.wb_sunny
-                            : i == 1
-                                ? Icons.nights_stay
-                                : Icons.auto_awesome,
-                        color: AppColors.mutedGold),
-                    const SizedBox(height: 8),
-                    Text(list[i].title,
-                        textAlign: TextAlign.center,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: sections.when(
+        loading: () =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
+        error: (_, __) =>
+            const Scaffold(body: Center(child: Text('تعذّر تحميل الأذكار'))),
+        data: (list) {
+          final i = switch (requestedSet) {
+            'morning' => 0,
+            'evening' => 1,
+            _ => null
+          };
+          if (i != null && i < list.length)
+            return AdhkarSectionPage(list[i], returnToIndex: true);
+          final featured = _featured.where((x) => x.$1 < list.length).toList();
+          return Scaffold(
+            appBar: AppBar(title: const Text('الأذكار')),
+            body: CustomScrollView(slivers: [
+              SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: Material(
+                      color: AppColors.glassFill,
+                      borderRadius: BorderRadius.circular(22),
+                      child: InkWell(
+                          borderRadius: BorderRadius.circular(22),
+                          onTap: () => context.push('/adhkarsearch'),
+                          child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 14),
+                              child: Row(children: [
+                                Icon(Icons.search, color: AppColors.mutedGold),
+                                const SizedBox(width: 12),
+                                Text('ابحث في الأبواب والأذكار',
+                                    style: TextStyle(
+                                        color: AppColors.textSecondary))
+                              ]))),
+                    ),
+                  )),
+              SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+                  sliver: SliverGrid.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            mainAxisExtent: 94,
+                            crossAxisSpacing: 9,
+                            mainAxisSpacing: 9),
+                    itemCount: featured.length,
+                    itemBuilder: (context, i) {
+                      final (category, title, icon, colors) = featured[i];
+                      return IllustratedTile(
+                          title: title,
+                          icon: icon,
+                          colors: colors,
+                          onTap: () => _open(context, list[category]));
+                    },
+                  )),
+              SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(19, 0, 19, 9),
+                  sliver: SliverToBoxAdapter(
+                    child: Text('جميع الأبواب',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                            color: AppColors.mutedGold)),
+                  )),
+              SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+                  sliver: SliverList.builder(
+                    itemCount: list.length,
+                    itemBuilder: (context, i) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Material(
+                        color: AppColors.glassFill,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            side: BorderSide(color: AppColors.glassBorder)),
+                        child: ListTile(
+                          onTap: () => _open(context, list[i]),
+                          leading: CircleAvatar(
+                              radius: 16,
+                              backgroundColor:
+                                  AppColors.mutedGold.withOpacity(.13),
+                              child: Text(arabicDigits(i + 1),
+                                  style: TextStyle(
+                                      color: AppColors.mutedGold,
+                                      fontSize: 12))),
+                          title: Text(list[i].title,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600)),
+                          trailing: Icon(Icons.chevron_right,
+                              color: AppColors.textSecondary),
+                        ),
+                      ),
+                    ),
+                  )),
+            ]),
+          );
+        },
       ),
     );
   }
 }
 
-class _SectionPage extends ConsumerWidget {
-  const _SectionPage(this.section);
+class AdhkarSectionPage extends ConsumerWidget {
+  const AdhkarSectionPage(this.section,
+      {super.key, this.returnToIndex = false});
+  final bool returnToIndex;
   final AdhkarSection section;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final progress = ref.watch(adhkarProvider);
     final notifier = ref.read(adhkarProvider.notifier);
     return Scaffold(
-      appBar: AppBar(title: Text(section.title), actions: [
-        IconButton(
-          icon: const Icon(Icons.refresh),
-          onPressed: () => notifier.resetCategory(section.items),
-        ),
-      ]),
-      body: ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          for (final item in section.items)
-            Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => notifier.increment(item.id, item.repetition),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(children: [
-                    Text(item.textArabic,
-                        textDirection: TextDirection.rtl,
-                        style: const TextStyle(
-                            fontFamily: 'ScheherazadeNew',
-                            fontSize: 22,
-                            height: 1.8)),
-                    const SizedBox(height: 10),
-                    progress.completed.contains(item.id)
-                        ? const Icon(Icons.check_circle,
-                            color: AppColors.mutedGold)
-                        : Text(
-                            '${progress.counts[item.id] ?? 0} / ${item.repetition}'),
-                  ]),
-                ),
-              ),
+      appBar: AppBar(
+          leading: returnToIndex
+              ? BackButton(onPressed: () => context.go('/adhkar'))
+              : null,
+          title: Text(section.title),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: () => notifier.resetCategory(section.items),
             ),
-        ],
+          ]),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(12),
+        itemCount: section.items.length,
+        itemBuilder: (_, i) => _AdhkarCard(item: section.items[i]),
+      ),
+    );
+  }
+}
+
+class AdhkarItemScreen extends ConsumerWidget {
+  const AdhkarItemScreen({super.key, required this.itemId});
+  final int? itemId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+        appBar: AppBar(
+          leading: BackButton(onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/adhkar');
+            }
+          }),
+          title: const Text('الذكر'),
+        ),
+        body: ref.watch(adhkarSectionsProvider).when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, __) => const Center(child: Text('تعذر تحميل الأذكار')),
+              data: (sections) {
+                for (final section in sections) {
+                  for (final item in section.items) {
+                    if (item.id != itemId) continue;
+                    return ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                              start: 4, bottom: 10),
+                          child: Text(section.title,
+                              style: TextStyle(color: AppColors.mutedGold)),
+                        ),
+                        _AdhkarCard(key: ValueKey(item.id), item: item),
+                      ],
+                    );
+                  }
+                }
+                return const Center(child: Text('الذكر مش موجود'));
+              },
+            ),
+      );
+}
+
+class _AdhkarCard extends ConsumerWidget {
+  const _AdhkarCard({super.key, required this.item});
+  final AdhkarItem item;
+
+  Future<void> _remind(BuildContext context) async {
+    if (kIsWeb ||
+        (defaultTargetPlatform != TargetPlatform.android &&
+            defaultTargetPlatform != TargetPlatform.iOS)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('التذكير متاح على الموبايل')));
+      return;
+    }
+    final service = NotificationService();
+    try {
+      final current = await service.itemReminderTime(item.id);
+      if (!context.mounted) return;
+      if (current != null) {
+        final change = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('تذكير يومي'),
+            content: Text('الوقت الحالي: ${arabicDigits(current.format(ctx))}'),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('إلغاء التذكير')),
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('غيّر الوقت')),
+            ],
+          ),
+        );
+        if (change == null || !context.mounted) return;
+        if (!change) {
+          await service.setItemReminder(item.id, item.textArabic, null);
+          if (context.mounted)
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('اتلغى التذكير')));
+          return;
+        }
+      }
+      final picked = await showTimePicker(
+          context: context,
+          initialTime: current ?? const TimeOfDay(hour: 9, minute: 0));
+      if (picked == null || !context.mounted) return;
+      if (!await service.requestPermission()) {
+        if (context.mounted)
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('اسمح بالإشعارات عشان التذكير يشتغل')));
+        return;
+      }
+      await service.setItemReminder(item.id, item.textArabic, picked);
+      if (context.mounted)
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(
+                'هتفكّرك كل يوم حوالي ${arabicDigits(picked.format(context))}')));
+    } catch (_) {
+      if (context.mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('مقدرناش نحفظ التذكير')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final progress = ref.watch(adhkarProvider);
+    final done = progress.completed.contains(item.id);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => ref
+            .read(adhkarProvider.notifier)
+            .increment(item.id, item.repetition),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Column(children: [
+            Text(item.textArabic,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                    fontFamily: 'ScheherazadeNew',
+                    fontSize: 22,
+                    height: 1.8,
+                    color: AppColors.textPrimary)),
+            const Divider(height: 16),
+            Row(children: [
+              if (done)
+                Icon(Icons.check_circle, color: AppColors.mutedGold)
+              else
+                Text(
+                    '${arabicDigits(progress.counts[item.id] ?? 0)} من ${arabicDigits(item.repetition)}',
+                    style: TextStyle(
+                        fontSize: 13, color: AppColors.textSecondary)),
+              const Spacer(),
+              TextButton.icon(
+                style:
+                    TextButton.styleFrom(foregroundColor: AppColors.mutedGold),
+                onPressed: () => _remind(context),
+                icon: const Icon(Icons.notifications_none, size: 19),
+                label: const Text('تذكير'),
+              ),
+            ]),
+          ]),
+        ),
       ),
     );
   }

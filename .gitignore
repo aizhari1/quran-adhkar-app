@@ -1,0 +1,5 @@
+
+# build and tool artifacts (never part of the source tree)
+build/
+.dart_tool/
+.flutter-plugins-dependencies

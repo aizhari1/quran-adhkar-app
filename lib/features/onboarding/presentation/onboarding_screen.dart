@@ -15,7 +15,7 @@ class OnboardingScreen extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text(
+              Text(
                 'القرآن والأذكار',
                 style: TextStyle(
                   fontFamily: 'ScheherazadeNew',
@@ -24,7 +24,7 @@ class OnboardingScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Your offline companion for Quran, Adhkar, and prayer',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textSecondary),

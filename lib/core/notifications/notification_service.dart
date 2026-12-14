@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'adhkar_times.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -8,7 +9,9 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:flutter_timezone/flutter_timezone.dart';
 
 class NotificationService {
-  NotificationService();
+  factory NotificationService() => _instance;
+  NotificationService._();
+  static final _instance = NotificationService._();
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -16,10 +19,15 @@ class NotificationService {
   static const morningId = 1001;
   static const eveningId = 1002;
 
-  bool _initialized = false;
+  Future<void>? _initializing;
 
-  Future<void> init() async {
-    if (_initialized) return;
+  /// Set by the app root so a tapped reminder opens the set it was about.
+  static void Function(String route)? onTapRoute;
+
+  Future<void> init() => _initializing ??= _init();
+
+  Future<void> _init() async {
+    if (kIsWeb) return;
 
     tz_data.initializeTimeZones();
     try {
@@ -31,20 +39,74 @@ class NotificationService {
 
     const android = AndroidInitializationSettings('ic_stat');
     const ios = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
     );
     await _plugin.initialize(
       const InitializationSettings(android: android, iOS: ios),
+      onDidReceiveNotificationResponse: (response) {
+        final route = response.payload;
+        if (route != null && route.isNotEmpty) onTapRoute?.call(route);
+      },
     );
+  }
 
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission();
+  Future<String?> launchRoute() async {
+    if (kIsWeb) return null;
+    await init();
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    return launch?.didNotificationLaunchApp == true
+        ? launch?.notificationResponse?.payload
+        : null;
+  }
 
-    _initialized = true;
+  static int _itemAlarmId(int itemId) => 100000 + itemId;
+
+  Future<TimeOfDay?> itemReminderTime(int itemId) async {
+    final p = await SharedPreferences.getInstance();
+    final minutes = p.getInt('adhkar_item_time_$itemId');
+    if (minutes == null) return null;
+    return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+  }
+
+  Future<void> setItemReminder(int itemId, String text, TimeOfDay? time) async {
+    await init();
+    final p = await SharedPreferences.getInstance();
+    final id = _itemAlarmId(itemId);
+    if (time == null) {
+      await _plugin.cancel(id);
+      await p.remove('adhkar_item_time_$itemId');
+      return;
+    }
+    final now = tz.TZDateTime.now(tz.local);
+    var next = tz.TZDateTime(
+        tz.local, now.year, now.month, now.day, time.hour, time.minute);
+    if (!next.isAfter(now)) {
+      next = tz.TZDateTime(
+          tz.local, now.year, now.month, now.day + 1, time.hour, time.minute);
+    }
+    final runes = text.runes.toList();
+    final body = runes.length > 100
+        ? '${String.fromCharCodes(runes.take(100)).trimRight()}…'
+        : text;
+    await _plugin.zonedSchedule(
+      id,
+      'تذكير بالذكر',
+      body,
+      next,
+      const NotificationDetails(
+        android: AndroidNotificationDetails('adhkar_channel', 'أذكار',
+            importance: Importance.high, priority: Priority.high),
+        iOS: DarwinNotificationDetails(),
+      ),
+      payload: '/adhkar/item/$itemId',
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+    );
+    await p.setInt('adhkar_item_time_$itemId', time.hour * 60 + time.minute);
   }
 
   Future<void> scheduleDailyAdhkar({
@@ -61,10 +123,12 @@ class NotificationService {
     final times = await syncAdhkarTimes();
     for (var d = 0; d < times.length; d++) {
       if (morningEnabled) {
-        await _scheduleAt(2000 + d, 'أذكار الصباح', times[d].$1);
+        await _scheduleAt(2000 + d, 'أذكار الصباح', times[d].$1,
+            route: '/adhkar?set=morning');
       }
       if (eveningEnabled) {
-        await _scheduleAt(2100 + d, 'أذكار المساء', times[d].$2);
+        await _scheduleAt(2100 + d, 'أذكار المساء', times[d].$2,
+            route: '/adhkar?set=evening');
       }
     }
     await scheduleVoice();
@@ -140,19 +204,21 @@ class NotificationService {
     }
   }
 
-  Future<void> _scheduleAt(int id, String title, DateTime time) async {
+  Future<void> _scheduleAt(int id, String title, DateTime time,
+      {String? route}) async {
     if (time.isBefore(DateTime.now())) return;
     try {
       await _plugin.zonedSchedule(
         id,
         title,
-        'حان وقت $title',
+        'اضغط لتفتح $title',
         tz.TZDateTime.from(time, tz.local),
         const NotificationDetails(
           android: AndroidNotificationDetails('adhkar_channel', 'أذكار',
               importance: Importance.high, priority: Priority.high),
           iOS: DarwinNotificationDetails(),
         ),
+        payload: route,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
@@ -160,6 +226,93 @@ class NotificationService {
     } catch (e) {
       debugPrint('schedule failed: $e');
     }
+  }
+
+  /// Asks for the notification permission (Android 13+). A no is respected:
+  /// the caller keeps the reminder switch off and says why.
+  Future<bool> requestPermission() async {
+    await init();
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) {
+      return await android.requestNotificationsPermission() ?? false;
+    }
+    final ios = _plugin.resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin>();
+    if (ios != null) {
+      return await ios.requestPermissions(
+              alert: true, badge: true, sound: true) ??
+          false;
+    }
+    return false;
+  }
+
+  /// A repeating daily reminder at a time he picked, for one adhkar slot.
+  /// Used instead of the prayer-derived series once he chooses a time himself.
+  Future<void> scheduleAdhkarPicked(
+      int id, String title, String body, int hour, int minute,
+      {String? route}) async {
+    await init();
+    try {
+      await _plugin.cancel(id);
+      final now = tz.TZDateTime.now(tz.local);
+      var next =
+          tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+      if (!next.isAfter(now)) next = next.add(const Duration(days: 1));
+      await _plugin.zonedSchedule(
+        id,
+        title,
+        body,
+        next,
+        const NotificationDetails(
+          android: AndroidNotificationDetails('adhkar_channel', 'أذكار',
+              importance: Importance.high, priority: Priority.high),
+          iOS: DarwinNotificationDetails(),
+        ),
+        payload: route,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    } catch (e) {
+      debugPrint('adhkar schedule failed: $e');
+    }
+  }
+
+  /// The daily wird reminder: one repeating alarm at the hour he picked.
+  /// Inexact on purpose, since exact alarms need a separate Android grant.
+  Future<void> scheduleWirdDaily(int hour, int minute) async {
+    await init();
+    try {
+      await _plugin.cancel(2300);
+      final now = tz.TZDateTime.now(tz.local);
+      var next =
+          tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+      if (!next.isAfter(now)) next = next.add(const Duration(days: 1));
+      await _plugin.zonedSchedule(
+        2300,
+        'وردك اليومي',
+        'كمّل ورد النهاردة — التطبيق ماشي معاك بالترتيب',
+        next,
+        const NotificationDetails(
+          android: AndroidNotificationDetails('wird_channel', 'الورد اليومي',
+              importance: Importance.high, priority: Priority.high),
+          iOS: DarwinNotificationDetails(),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    } catch (e) {
+      debugPrint('wird schedule failed: $e');
+    }
+  }
+
+  Future<void> cancelWird() async {
+    await init();
+    await _plugin.cancel(2300);
   }
 
   Future<void> showTestNotification() async {

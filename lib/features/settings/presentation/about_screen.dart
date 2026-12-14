@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/glass.dart';
+
+/// Where the text comes from and on what terms. This is a licence condition of
+/// the tafsir and the Quran text, not a courtesy page.
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(title: const Text('حول التطبيق')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: const [
+          _Credit(
+            title: 'نص القرآن',
+            body:
+                'نص المصحف داخل التطبيق بترتيب صفحات المصحف المدني. النص لا يُعدَّل ولا يُختصر.',
+          ),
+          _Credit(
+            title: 'التفسير الميسر',
+            body:
+                'التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، منشور كوقف مجاني للمسلمين يسمح بالنسخ وإعادة النشر، ويُعرض كما هو دون تغيير.',
+          ),
+          _Credit(
+            title: 'تفسير ابن كثير',
+            body:
+                'يُحمَّل عند الطلب من واجهة محتوى Quran.com ويُحفظ على الجهاز للقراءة بدون نت بعد أول مرة.',
+          ),
+          _Credit(
+            title: 'التلاوات',
+            body:
+                'تُبَثّ التلاوات من نفس المصدر ولا تُحفظ داخل التطبيق. الأصوات المصرية أولًا: عبد الباسط، المنشاوي، الحصري، الطبلاوي.',
+          ),
+          _Credit(
+            title: 'صوت الأذان',
+            body:
+                'أصوات الأذان محفوظة داخل التطبيق، وتشتغل بدون إنترنت: الحرم المكي، الحرم المدني، المسجد الأقصى، مشاري العفاسي، ناصر القطامي، عبدالباسط عبدالصمد، محمود خليل الحصري، وأذان الفجر لكل من مكة والمدينة والقاهرة. الأسماء كما تُعرف بها التسجيلات المنشورة.',
+          ),
+          _Credit(
+            title: 'الخطوط',
+            body:
+                'IBM Plex Sans Arabic (SIL OFL 1.1)، Scheherazade New وAmiri (SIL OFL 1.1). وخط المصحف: KFGQPC Uthmanic Script HAFS — مجمع الملك فهد لطباعة المصحف الشريف، بإذن مجاني للاستخدام والنسخ والتوزيع دون تعديل، ونص الإذن محفوظ داخل التطبيق.',
+          ),
+          _Credit(
+            title: 'المواقيت',
+            body:
+                'تُحسب على الجهاز من موقعك بإذنك، وبدون موقع تُحسب على القاهرة ويُذكر ذلك صراحة في الإعدادات.',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Credit extends StatelessWidget {
+  const _Credit({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassSurface(
+        radius: 20,
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                AppIconView(AppIcon.star, size: 12, color: AppColors.mutedGold),
+                const SizedBox(width: 8),
+                Text(title,
+                    style: AppTypography.ui(AppTypography.labelSize,
+                        weight: FontWeight.w600,
+                        color: AppColors.textPrimary)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              body,
+              textDirection: TextDirection.rtl,
+              style: AppTypography.ui(AppTypography.bodySize,
+                  color: AppColors.textSecondary, height: 1.9),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

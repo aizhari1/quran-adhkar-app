@@ -1,4 +1,78 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp" android:background="@drawable/widget_bg">
-  <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="#D4BC8E" android:textStyle="bold" android:textSize="14sp"/>
-  <TextView android:id="@+id/body" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:textColor="#F7F4EC" android:textDirection="rtl" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="20sp"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:gravity="center_vertical"
+    android:layoutDirection="rtl"
+    android:background="@drawable/widget_bg">
+
+    <TextView
+        android:id="@+id/prayer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start"
+        android:textColor="#D4BC8E"
+        android:textSize="13sp"
+        android:fontFamily="sans-serif-medium"
+        android:text="مواقيت الصلاة" />
+
+
+    <LinearLayout
+        android:id="@+id/ayahBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+        <TextView
+            android:id="@+id/ayah"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="#EFEBE0"
+            android:textSize="16sp"
+            android:maxLines="3"
+            android:ellipsize="end"
+            android:fontFamily="serif"
+            android:text="وَقُل رَّبِّ زِدْنِي عِلْمًا" />
+
+        <TextView
+            android:id="@+id/ayahref"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:textColor="#D4BC8E"
+            android:textSize="11sp"
+            android:text="طه ١١٤" />
+    </LinearLayout>
+
+
+    <TextView
+        android:id="@+id/wird"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="start"
+        android:textColor="#F7F4EC"
+        android:textSize="17sp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="12sp"
+        android:autoSizeMaxTextSize="18sp"
+        android:text="افتح التطبيق وابدأ وردك" />
+
+    <TextView
+        android:id="@+id/streak"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="start"
+        android:textColor="#B8BFA0"
+        android:textSize="11sp"
+        android:text="ابدأ سلسلة وردك" />
 </LinearLayout>

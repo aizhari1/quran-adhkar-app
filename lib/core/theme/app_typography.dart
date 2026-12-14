@@ -5,11 +5,39 @@ import 'app_colors.dart';
 class AppTypography {
   AppTypography._();
 
-  // Quran / Arabic body – prefer Uthmani-capable fonts
+  // Quran / Arabic body – the families declared in pubspec.yaml.
+  // ScheherazadeNew carries the Uthmani marks the mushaf data uses; Amiri
+  // covers Arabic UI text. Latin text falls back to the platform font rather
+  // than naming a family that is not shipped with the app.
   static const String quranFontFamily = 'ScheherazadeNew';
-  static const String arabicUiFontFamily = 'NotoNaskhArabic';
-  static const String latinFontFamily = 'Inter';
+  static const String arabicUiFontFamily = 'IBMPlexSansArabic';
+  static const String? latinFontFamily = 'IBMPlexSansArabic';
   static const String classicArabic = 'Amiri';
+
+  // One scale for the whole app, so no screen picks its own sizes.
+  static const double captionSize = 11;
+  static const double labelSize = 12;
+  static const double bodySize = 14;
+  static const double bodyLargeSize = 15;
+  static const double titleSize = 17;
+  static const double headlineSize = 21;
+  static const double displaySize = 28;
+
+  /// UI text at the app's own scale, in the UI face.
+  static TextStyle ui(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color? color,
+    double height = 1.45,
+  }) {
+    return TextStyle(
+      fontFamily: arabicUiFontFamily,
+      fontSize: size,
+      fontWeight: weight,
+      color: color ?? AppColors.textPrimary,
+      height: height,
+    );
+  }
 
   static TextStyle quranVerse({
     double fontSize = 24,
@@ -41,7 +69,7 @@ class AppTypography {
     );
   }
 
-  static TextStyle displayLarge = const TextStyle(
+  static TextStyle displayLarge = TextStyle(
     fontFamily: latinFontFamily,
     fontSize: 32,
     fontWeight: FontWeight.w700,
@@ -49,7 +77,7 @@ class AppTypography {
     height: 1.25,
   );
 
-  static TextStyle headlineMedium = const TextStyle(
+  static TextStyle headlineMedium = TextStyle(
     fontFamily: latinFontFamily,
     fontSize: 22,
     fontWeight: FontWeight.w600,
@@ -57,7 +85,7 @@ class AppTypography {
     height: 1.3,
   );
 
-  static TextStyle titleLarge = const TextStyle(
+  static TextStyle titleLarge = TextStyle(
     fontFamily: latinFontFamily,
     fontSize: 18,
     fontWeight: FontWeight.w600,
@@ -65,7 +93,7 @@ class AppTypography {
     height: 1.35,
   );
 
-  static TextStyle bodyLarge = const TextStyle(
+  static TextStyle bodyLarge = TextStyle(
     fontFamily: latinFontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w400,
@@ -73,7 +101,7 @@ class AppTypography {
     height: 1.5,
   );
 
-  static TextStyle bodyMedium = const TextStyle(
+  static TextStyle bodyMedium = TextStyle(
     fontFamily: latinFontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w400,
@@ -81,7 +109,7 @@ class AppTypography {
     height: 1.45,
   );
 
-  static TextStyle labelLarge = const TextStyle(
+  static TextStyle labelLarge = TextStyle(
     fontFamily: latinFontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w500,
@@ -89,7 +117,7 @@ class AppTypography {
     letterSpacing: 0.1,
   );
 
-  static TextStyle caption = const TextStyle(
+  static TextStyle caption = TextStyle(
     fontFamily: latinFontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w400,

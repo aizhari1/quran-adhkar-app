@@ -1,9 +1,20 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/notifications/notification_service.dart';
+import '../../quran/data/tafsir_repository.dart';
+import '../data/adhan_voices.dart';
+import '../data/ayah_overlay.dart';
 import '../data/settings_prefs.dart';
+import '../../../core/notifications/adhkar_times.dart';
 
 class AppSettingsState {
   final String languageCode;
@@ -69,6 +80,10 @@ class AppSettingsNotifier extends StateNotifier<AppSettingsState> {
 
   Future<void> _persist() => _prefs.save(state);
 
+  /// Rebuilds the adhkar schedule from the computed prayer times, used when a
+  /// manual time is removed.
+  Future<void> resyncAdhkar() => _syncNotifications();
+
   Future<void> _syncNotifications() async {
     if (!state.notificationsEnabled) {
       await _notifications.cancelAdhkar();
@@ -95,20 +110,23 @@ class AppSettingsNotifier extends StateNotifier<AppSettingsState> {
     _persist();
   }
 
-  void setCalculationMethod(String method) {
+  Future<void> setCalculationMethod(String method) async {
     state = state.copyWith(calculationMethod: method);
-    _persist();
+    await _persist();
+    await syncAdhkarTimes();
   }
 
-  void setAsrMethod(String method) {
+  Future<void> setAsrMethod(String method) async {
     state = state.copyWith(asrMethod: method);
-    _persist();
+    await _persist();
+    await syncAdhkarTimes();
   }
 
-  void setNotifications(bool v) {
+  Future<void> setNotifications(bool v) async {
     state = state.copyWith(notificationsEnabled: v);
-    _persist();
-    _syncNotifications();
+    await _persist();
+    await refreshNativePrayerSchedule();
+    await _syncNotifications();
   }
 
   void setMorningAdhkar(bool v) {
@@ -148,6 +166,7 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('الإعدادات')),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
         children: [
           _SectionHeader('المظهر واللغة'),
           _SettingsTile(
@@ -155,19 +174,45 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: _langLabel(s.languageCode),
             onTap: () => _pickLanguage(context, n, s.languageCode),
           ),
-          ListTile(
-            title: const Text('حجم خط المصحف'),
-            subtitle: Slider(
-              value: s.quranFontSize,
-              min: 16,
-              max: 40,
-              divisions: 12,
-              label: s.quranFontSize.round().toString(),
-              activeColor: AppColors.mutedGoldLight,
-              onChanged: n.setFontSize,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.glassFill,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.glassBorder),
+              ),
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text('حجم خط المصحف',
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary)),
+                      const Spacer(),
+                      Text('${s.quranFontSize.round()}',
+                          style: TextStyle(
+                              fontSize: 13, color: AppColors.mutedGold)),
+                    ],
+                  ),
+                  Slider(
+                    value: s.quranFontSize,
+                    min: 16,
+                    max: 40,
+                    divisions: 12,
+                    label: s.quranFontSize.round().toString(),
+                    activeColor: AppColors.mutedGoldLight,
+                    onChanged: n.setFontSize,
+                  ),
+                ],
+              ),
             ),
           ),
-          const Divider(),
+          const SizedBox(height: 6),
           _SectionHeader('مواقيت الصلاة'),
           _SettingsTile(
             title: 'طريقة الحساب',
@@ -176,10 +221,17 @@ class SettingsScreen extends ConsumerWidget {
           ),
           _SettingsTile(
             title: 'مذهب العصر',
-            subtitle: s.asrMethod == 'hanafi' ? 'حنفي' : 'شافعي / مالكي / حنبلي',
+            subtitle:
+                s.asrMethod == 'hanafi' ? 'حنفي' : 'شافعي / مالكي / حنبلي',
             onTap: () => _pickAsr(context, n, s.asrMethod),
           ),
-          const Divider(),
+          const SizedBox(height: 6),
+          _SectionHeader('المظهر'),
+          _AppearanceTiles(
+            mode: s.themeMode,
+            onPick: n.setThemeMode,
+          ),
+          const SizedBox(height: 6),
           _SectionHeader('الإشعارات والأذكار'),
           SwitchListTile(
             title: const Text('تفعيل الإشعارات'),
@@ -187,19 +239,49 @@ class SettingsScreen extends ConsumerWidget {
             activeColor: AppColors.mutedGoldLight,
             onChanged: n.setNotifications,
           ),
-          SwitchListTile(
-            title: const Text('تذكير أذكار الصباح'),
-            value: s.morningAdhkarEnabled,
-            activeColor: AppColors.mutedGoldLight,
-            onChanged: s.notificationsEnabled ? n.setMorningAdhkar : null,
+          _AdhkarSlotTile(
+            title: 'تذكير أذكار الصباح',
+            id: 2400,
+            slot: 'fajr',
+            overrideKey: 'adhkar_morning_override',
+            hourKey: 'adhkar_morning_hour',
+            minuteKey: 'adhkar_morning_minute',
+            defaultHour: 5,
+            enabled: s.morningAdhkarEnabled,
+            onToggle: s.notificationsEnabled ? n.setMorningAdhkar : null,
+            onReschedule: n.resyncAdhkar,
           ),
-          SwitchListTile(
-            title: const Text('تذكير أذكار المساء'),
-            value: s.eveningAdhkarEnabled,
-            activeColor: AppColors.mutedGoldLight,
-            onChanged: s.notificationsEnabled ? n.setEveningAdhkar : null,
+          _AdhkarSlotTile(
+            title: 'تذكير أذكار المساء',
+            id: 2401,
+            slot: 'asr',
+            overrideKey: 'adhkar_evening_override',
+            hourKey: 'adhkar_evening_hour',
+            minuteKey: 'adhkar_evening_minute',
+            defaultHour: 17,
+            enabled: s.eveningAdhkarEnabled,
+            onToggle: s.notificationsEnabled ? n.setEveningAdhkar : null,
+            onReschedule: n.resyncAdhkar,
           ),
+          const _TafsirSetting(),
+          const _AyahOverlayTile(),
+          const _WirdReminderTile(),
           const _VoiceTiles(),
+          const _AdhanSoundTile(),
+          if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+            _PrayerAdvanceTile(globallyEnabled: s.notificationsEnabled),
+          ListTile(
+            title: const Text('سلسلة الأيام'),
+            subtitle: const Text('الورد والتسبيح، والأيام اللي فاتت'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => context.go('/streak'),
+          ),
+          ListTile(
+            title: const Text('سلسلة الأيام'),
+            subtitle: const Text('الورد والتسبيح، والأيام اللي فاتت'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => context.go('/streak'),
+          ),
           SwitchListTile(
             title: const Text('تقدم تلقائي في الـ Widget'),
             subtitle: const Text('بعد الضغط على «قرأت الآية»'),
@@ -207,11 +289,16 @@ class SettingsScreen extends ConsumerWidget {
             activeColor: AppColors.mutedGoldLight,
             onChanged: n.setWidgetAutoProgress,
           ),
-          const Divider(),
+          const SizedBox(height: 6),
           _SectionHeader('حول'),
           const ListTile(
             title: Text('سياسة الخصوصية'),
             trailing: Icon(Icons.chevron_right),
+          ),
+          ListTile(
+            title: const Text('حول التطبيق'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => context.go('/about'),
           ),
           const ListTile(
             title: Text('حول التطبيق'),
@@ -223,7 +310,9 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: const Text('إرسال إشعار تجريبي الآن'),
             trailing: const Icon(Icons.notifications_active_outlined),
             onTap: () async {
-              await ref.read(notificationServiceProvider).showTestNotification();
+              await ref
+                  .read(notificationServiceProvider)
+                  .showTestNotification();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('تم إرسال إشعار تجريبي')),
@@ -232,7 +321,7 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 24),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               'الإعدادات تُحفظ محلياً وتبقى بعد إغلاق التطبيق.',
@@ -295,7 +384,8 @@ class SettingsScreen extends ConsumerWidget {
       'umm_al_qura': 'أم القرى',
       'north_america': 'إسنا',
     };
-    _showPicker(context, 'طريقة الحساب', options, current, n.setCalculationMethod);
+    _showPicker(
+        context, 'طريقة الحساب', options, current, n.setCalculationMethod);
   }
 
   void _pickAsr(BuildContext context, AppSettingsNotifier n, String current) {
@@ -328,14 +418,15 @@ class SettingsScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               child: Text(
                 title,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                style:
+                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
               ),
             ),
             ...options.entries.map(
               (e) => ListTile(
                 title: Text(e.value),
                 trailing: e.key == current
-                    ? const Icon(Icons.check, color: AppColors.mutedGoldLight)
+                    ? Icon(Icons.check, color: AppColors.mutedGoldLight)
                     : null,
                 onTap: () {
                   onSelect(e.key);
@@ -357,14 +448,26 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: AppColors.mutedGreen,
-        ),
+      padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
+      child: Row(
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+              color: AppColors.mutedGold,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Container(
+              height: 1,
+              color: AppColors.mutedGold.withOpacity(0.22),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -382,13 +485,124 @@ class _SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(title),
-      subtitle: Text(subtitle, style: const TextStyle(color: AppColors.textMuted)),
-      trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
-      onTap: onTap,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: AppColors.glassFill,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: AppColors.glassBorder),
+        ),
+        child: ListTile(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+          title: Text(title,
+              style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary)),
+          subtitle: Text(subtitle,
+              style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+          trailing: AppIconView(AppIcon.chevron,
+              size: 16, color: AppColors.mutedGold, strokeWidth: 1.6),
+          onTap: onTap,
+        ),
+      ),
     );
   }
+}
+
+class _PrayerAdvanceTile extends StatefulWidget {
+  const _PrayerAdvanceTile({required this.globallyEnabled});
+  final bool globallyEnabled;
+
+  @override
+  State<_PrayerAdvanceTile> createState() => _PrayerAdvanceTileState();
+}
+
+class _PrayerAdvanceTileState extends State<_PrayerAdvanceTile> {
+  static const _key = 'prayer_advance_enabled';
+  bool _enabled = false;
+  bool _busy = true;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((prefs) {
+      if (mounted)
+        setState(() {
+          _enabled = prefs.getBool(_key) ?? false;
+          _busy = false;
+        });
+    });
+  }
+
+  Future<void> _toggle(bool enabled) async {
+    setState(() => _busy = true);
+    try {
+      if (enabled && !await NotificationService().requestPermission()) {
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('اسمح بالإشعارات عشان التذكير يشتغل')));
+        return;
+      }
+      final p = await SharedPreferences.getInstance();
+      await p.setBool(_key, enabled);
+      if (enabled) {
+        await syncAdhkarTimes();
+      } else {
+        await refreshNativePrayerSchedule();
+      }
+      if (mounted) setState(() => _enabled = enabled);
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('مقدرناش نحدّث تذكير الصلاة')));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile(
+        title: const Text('تذكير قبل الصلاة بـ١٠ دقايق'),
+        subtitle: Text(widget.globallyEnabled
+            ? 'للصلوات اللي اخترتها في إعدادات الأذان. ممكن يوصل متأخر حسب إعدادات الموبايل.'
+            : 'فعّل الإشعارات من الإعدادات الأول.'),
+        value: _enabled && widget.globallyEnabled,
+        onChanged: _busy || !widget.globallyEnabled ? null : _toggle,
+      );
+}
+
+/// Where the adhan sound lives. The subtitle names the voice that will play,
+/// so the choice is visible without opening the screen.
+class _AdhanSoundTile extends StatefulWidget {
+  const _AdhanSoundTile();
+
+  @override
+  State<_AdhanSoundTile> createState() => _AdhanSoundTileState();
+}
+
+class _AdhanSoundTileState extends State<_AdhanSoundTile> {
+  String _subtitle = 'مقفول';
+
+  @override
+  void initState() {
+    super.initState();
+    AdhanPrefs.read().then((p) {
+      if (!mounted) return;
+      setState(() => _subtitle =
+          p.master ? 'بيتشغّل — ${voiceById(p.voice).name}' : 'مقفول');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        title: const Text('صوت الأذان'),
+        subtitle: Text(_subtitle),
+        trailing: const Icon(Icons.chevron_left),
+        onTap: () => context.go('/adhanvoices'),
+      );
 }
 
 class _VoiceTiles extends ConsumerStatefulWidget {
@@ -433,5 +647,540 @@ class _VoiceTilesState extends ConsumerState<_VoiceTiles> {
         onTap: service.testVoice,
       ),
     ]);
+  }
+}
+
+/// The wird reminder: one time he picks, stored locally, and scheduled as a
+/// repeating daily alarm. Kept beside the adhkar reminders because it is the
+/// same promise: the app tells him when the next thing is due.
+class _WirdReminderTile extends StatefulWidget {
+  const _WirdReminderTile();
+
+  @override
+  State<_WirdReminderTile> createState() => _WirdReminderTileState();
+}
+
+class _WirdReminderTileState extends State<_WirdReminderTile> {
+  static const _onKey = 'wird_reminder_on';
+  static const _hourKey = 'wird_reminder_hour';
+  static const _minuteKey = 'wird_reminder_minute';
+
+  bool _on = false;
+  TimeOfDay _time = const TimeOfDay(hour: 20, minute: 0);
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (!mounted) return;
+      setState(() {
+        _on = p.getBool(_onKey) ?? false;
+        _time = TimeOfDay(
+          hour: p.getInt(_hourKey) ?? 20,
+          minute: p.getInt(_minuteKey) ?? 0,
+        );
+      });
+    });
+  }
+
+  Future<void> _apply() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool(_onKey, _on);
+    await p.setInt(_hourKey, _time.hour);
+    await p.setInt(_minuteKey, _time.minute);
+    if (_on) {
+      await NotificationService().scheduleWirdDaily(_time.hour, _time.minute);
+    } else {
+      await NotificationService().cancelWird();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SwitchListTile(
+          title: const Text('تذكير الورد اليومي'),
+          subtitle: Text(_on
+              ? 'كل يوم ${_time.hour.toString().padLeft(2, '0')}:${_time.minute.toString().padLeft(2, '0')}'
+              : 'من غير تذكير'),
+          value: _on,
+          activeColor: AppColors.mutedGoldLight,
+          onChanged: (v) async {
+            if (v) {
+              final ok = await NotificationService().requestPermission();
+              if (!ok) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('الإشعارات مقفولة من إعدادات التليفون')));
+                return;
+              }
+            }
+            if (!mounted) return;
+            setState(() => _on = v);
+            _apply();
+          },
+        ),
+        if (_on)
+          ListTile(
+            title: const Text('وقت التذكير'),
+            trailing: TextButton(
+              onPressed: () async {
+                final picked =
+                    await showTimePicker(context: context, initialTime: _time);
+                if (picked == null) return;
+                setState(() => _time = picked);
+                _apply();
+              },
+              child: Text(
+                  '${_time.hour.toString().padLeft(2, '0')}:${_time.minute.toString().padLeft(2, '0')}'),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// An adhkar reminder tied to the prayer it belongs to: the morning set at fajr,
+/// the evening set at asr, from his own computed times. He can move a slot by
+/// hand, and the tile says which time it is actually on.
+class _AdhkarSlotTile extends StatefulWidget {
+  const _AdhkarSlotTile({
+    required this.title,
+    required this.id,
+    required this.slot,
+    required this.overrideKey,
+    required this.hourKey,
+    required this.minuteKey,
+    required this.defaultHour,
+    required this.enabled,
+    required this.onToggle,
+    required this.onReschedule,
+  });
+
+  final String title;
+  final int id;
+  final String slot; // 'fajr' or 'asr'
+  final String overrideKey;
+  final String hourKey;
+  final String minuteKey;
+  final int defaultHour;
+  final bool enabled;
+  final ValueChanged<bool>? onToggle;
+  final Future<void> Function() onReschedule;
+
+  @override
+  State<_AdhkarSlotTile> createState() => _AdhkarSlotTileState();
+}
+
+class _AdhkarSlotTileState extends State<_AdhkarSlotTile> {
+  bool _override = false;
+  int _hour = 7;
+  int _minute = 0;
+  String _prayerLabel = '';
+  String _city = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final p = await SharedPreferences.getInstance();
+    final prayers = p.getString('widget_prayers');
+    String label = '';
+    if (prayers != null) {
+      try {
+        final list = jsonDecode(prayers) as List<dynamic>;
+        final wanted = widget.slot == 'fajr' ? 'الفجر' : 'العصر';
+        final now = DateTime.now().millisecondsSinceEpoch;
+        for (final item in list) {
+          final map = item as Map<String, dynamic>;
+          final t = map['t'] as int;
+          if (map['n'] == wanted && t > now) {
+            final d = DateTime.fromMillisecondsSinceEpoch(t);
+            final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+            final m = d.minute.toString().padLeft(2, '0');
+            final suffix = d.hour < 12 ? 'ص' : 'م';
+            label = '$wanted ${arabicDigits(h)}:${arabicDigits(m)} $suffix';
+            break;
+          }
+        }
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    setState(() {
+      _override = p.getBool(widget.overrideKey) ?? false;
+      _hour = p.getInt(widget.hourKey) ?? widget.defaultHour;
+      _minute = p.getInt(widget.minuteKey) ?? 0;
+      _prayerLabel = label;
+      _city = p.getString('adhkar_times_city') ?? '';
+    });
+  }
+
+  String get _label =>
+      '${_hour.toString().padLeft(2, '0')}:${_minute.toString().padLeft(2, '0')}';
+
+  Future<void> _pick() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: _hour, minute: _minute),
+    );
+    if (picked == null) return;
+    final p = await SharedPreferences.getInstance();
+    await p.setBool(widget.overrideKey, true);
+    await p.setInt(widget.hourKey, picked.hour);
+    await p.setInt(widget.minuteKey, picked.minute);
+    await NotificationService().scheduleAdhkarPicked(
+      widget.id,
+      widget.title.replaceFirst('تذكير ', ''),
+      'اضغط لتفتح ${widget.title.replaceFirst('تذكير ', '')}',
+      picked.hour,
+      picked.minute,
+      route: widget.slot == 'fajr' ? '/adhkar?set=morning' : '/adhkar?set=evening',
+    );
+    await _refresh();
+  }
+
+  Future<void> _clearOverride() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool(widget.overrideKey, false);
+    await widget.onReschedule();
+    await _refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = _override
+        ? 'كل يوم $_label'
+        : _prayerLabel.isEmpty
+            ? 'مع ${widget.slot == 'fajr' ? 'الفجر' : 'العصر'}'
+            : 'مع $_prayerLabel';
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(widget.title),
+          subtitle: Text(
+            _city.isEmpty || _override
+                ? subtitle
+                : '$subtitle • المواقيت محسوبة على $_city',
+            style: AppTypography.ui(AppTypography.captionSize,
+                color: AppColors.textSecondary),
+          ),
+          value: widget.enabled,
+          activeColor: AppColors.mutedGoldLight,
+          onChanged: widget.onToggle == null
+              ? null
+              : (v) async {
+                  if (v) {
+                    final ok = await NotificationService().requestPermission();
+                    if (!ok) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                          content:
+                              Text('الإشعارات مقفولة من إعدادات التليفون')));
+                      return;
+                    }
+                    widget.onToggle!(v);
+                    await widget.onReschedule();
+                    await _refresh();
+                    return;
+                  }
+                  widget.onToggle!(v);
+                },
+        ),
+        if (widget.enabled)
+          ListTile(
+            dense: true,
+            title: Text(_override ? 'الوقت اليدوي' : 'عدّل الوقت',
+                style: AppTypography.ui(AppTypography.labelSize,
+                    color: AppColors.textSecondary)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_override)
+                  TextButton(
+                      onPressed: _clearOverride,
+                      child: const Text('رجّع للصلاة')),
+                TextButton(onPressed: _pick, child: Text(_override ? _label : 'اختار')),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// An adhkar reminder tied to the prayer it belongs to: the morning set at fajr,
+/// the evening set at asr, from his own computed times. He can move a slot by
+/// hand, and the tile says which time it is actually on.
+
+
+/// Which tafsir the reading block shows, or none. The same choice lives on the
+/// ayah screen itself; this is for setting it without opening an ayah.
+class _TafsirSetting extends StatefulWidget {
+  const _TafsirSetting();
+
+  @override
+  State<_TafsirSetting> createState() => _TafsirSettingState();
+}
+
+class _TafsirSettingState extends State<_TafsirSetting> {
+  TafsirSource _source = TafsirSource.muyassar;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (!mounted) return;
+      setState(() => _source = parseTafsirSource(p.getString(tafsirSourceKey)));
+    });
+  }
+
+  Future<void> _pick(TafsirSource source) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString(tafsirSourceKey, tafsirSourceId(source));
+    if (mounted) setState(() => _source = source);
+  }
+
+  String get _label {
+    switch (_source) {
+      case TafsirSource.muyassar:
+        return 'الميسر';
+      case TafsirSource.ibnKathir:
+        return 'ابن كثير';
+      case TafsirSource.off:
+        return 'مخفي';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: const Text('التفسير تحت الآية'),
+      subtitle: Text(_label,
+          style: AppTypography.ui(AppTypography.captionSize,
+              color: AppColors.textSecondary)),
+      trailing: PopupMenuButton<TafsirSource>(
+        onSelected: _pick,
+        color: AppColors.cardDark,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child:
+              AppIconView(AppIcon.more, size: 18, color: AppColors.textMuted),
+        ),
+        itemBuilder: (context) => const [
+          PopupMenuItem(value: TafsirSource.muyassar, child: Text('الميسر')),
+          PopupMenuItem(value: TafsirSource.ibnKathir, child: Text('ابن كثير')),
+          PopupMenuItem(value: TafsirSource.off, child: Text('إخفاء')),
+        ],
+      ),
+    );
+  }
+}
+
+
+
+class _AppearanceTiles extends StatelessWidget {
+  const _AppearanceTiles({required this.mode, required this.onPick});
+
+  final ThemeMode mode;
+  final ValueChanged<ThemeMode> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          for (final entry in const {
+            ThemeMode.system: 'تلقائي',
+            ThemeMode.light: 'فاتح',
+            ThemeMode.dark: 'غامق',
+          }.entries)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: InkWell(
+                  onTap: () => onPick(entry.key),
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: mode == entry.key
+                          ? AppColors.deepEmerald
+                          : AppColors.cardDark,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.sand),
+                    ),
+                    child: Text(
+                      entry.value,
+                      style: AppTypography.ui(AppTypography.labelSize,
+                          weight: FontWeight.w600,
+                          color: mode == entry.key
+                              ? AppColors.textOnEmerald
+                              : AppColors.textPrimary),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AyahOverlayTile extends StatefulWidget {
+  const _AyahOverlayTile();
+
+  @override
+  State<_AyahOverlayTile> createState() => _AyahOverlayTileState();
+}
+
+
+class _AyahOverlayTileState extends State<_AyahOverlayTile>
+    with WidgetsBindingObserver {
+  bool _on = false;
+  bool _canDraw = false;
+  bool _batteryOk = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Coming back from the system's "draw over other apps" screen is the only
+  /// way the grant can change, so the state is re-read on every resume.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
+  Future<void> _load() async {
+    final p = await SharedPreferences.getInstance();
+    final canDraw = await AyahOverlay.canDraw();
+    final battery = await AyahOverlay.ignoringBattery();
+    if (!mounted) return;
+    setState(() {
+      _on = p.getBool('ayah_overlay_on') ?? false;
+      _canDraw = canDraw;
+      _batteryOk = battery;
+    });
+  }
+
+  /// The card cannot be drawn without this grant, and the service fails
+  /// silently when it is missing, so it is asked for before the switch moves.
+  Future<bool> _ensurePermission() async {
+    if (_canDraw) return true;
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('محتاج تصريح واحد'),
+        content: const Text(
+            'عشان الآية تظهر فوق الشاشة بعد ما تفتح الموبايل، لازم تسمح '
+            'للتطبيق إنه يرسم فوق التطبيقات التانية. هنفتحلك الإعدادات، '
+            'شغّل الخيار وبعدين ارجع.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('مش دلوقتي'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('افتح الإعدادات'),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true) return false;
+    await AyahOverlay.requestOverlay();
+    // The user is away in the system screen now; the resume handler picks the
+    // answer up and the switch only then moves.
+    return false;
+  }
+
+  Future<void> _toggle(bool value) async {
+    if (value) {
+      final allowed = await _ensurePermission();
+      if (!allowed) return;
+      if (!_batteryOk) {
+        if (!mounted) return;
+        final battery = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('خلّي التطبيق شغال في الخلفية'),
+            content: const Text(
+                'لو النظام قيّد التطبيق في الخلفية، الخدمة بتتوقف والآية مش '
+                'هتظهر. اختار «مش مقيّد» أو «بدون قيود» للتطبيق من إعدادات '
+                'البطارية.'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('بعدين'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('افتح الإعدادات'),
+              ),
+            ],
+          ),
+        );
+        if (battery == true) await AyahOverlay.requestBattery();
+      }
+    }
+    await AyahOverlay.setEnabled(value);
+    if (!mounted) return;
+    setState(() => _on = value);
+    if (value && !_canDraw) {
+      _say('الميزة اتسجلت، بس محتاجة التصريح عشان تظهر.');
+    }
+  }
+
+  Future<void> _test() async {
+    if (!_canDraw) {
+      _say('مش هينفع أعرض الكارت من غير تصريح «الرسم فوق التطبيقات».');
+      return;
+    }
+    await AyahOverlay.test();
+  }
+
+  void _say(String message) {
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SwitchListTile(
+          title: const Text('آية عند فتح الشاشة'),
+          subtitle: Text(_canDraw
+              ? 'آية قصيرة تظهر كل ما تفتح الموبايل'
+              : 'محتاج تصريح «الرسم فوق التطبيقات» عشان يشتغل'),
+          value: _on,
+          activeColor: AppColors.mutedGoldLight,
+          onChanged: _toggle,
+        ),
+        ListTile(
+          dense: true,
+          title: const Text('جرّب دلوقتي'),
+          subtitle: const Text('يعرض الكارت على طول من غير ما تقفل الشاشة'),
+          trailing: const Icon(Icons.play_circle_outline),
+          onTap: _test,
+        ),
+      ],
+    );
   }
 }

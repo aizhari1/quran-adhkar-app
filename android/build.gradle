@@ -24,6 +24,20 @@ subprojects {
     }
 }
 
+// Some plugins read flutter.compileSdkVersion from the project extension that
+// only the app project gets from the Flutter Gradle plugin. Give every other
+// project the same values so their build scripts evaluate.
+subprojects { p ->
+    if (p.name != "app") {
+        p.ext.flutter = [
+            compileSdkVersion: 35,
+            minSdkVersion    : 24,
+            targetSdkVersion : 35,
+            ndkVersion       : "25.1.8937393",
+        ]
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(":app")
 }

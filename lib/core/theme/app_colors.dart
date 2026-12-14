@@ -1,50 +1,84 @@
 import 'package:flutter/material.dart';
 
-/// Sanctuary Editorial Design System – Color Tokens
-/// Deep Emerald, Warm Ivory, Muted Gold
+/// Sanctuary Editorial palette: a warm paper ground, olive as the working
+/// colour, gold kept for accents and rules only, and ink for text.
+///
+/// The same tokens carry a second set of values for the dark theme, so every
+/// screen moves at once instead of each one guessing. [setDark] is called by the
+/// app root when the theme changes; widgets read the tokens as they always did.
 class AppColors {
   AppColors._();
 
-  // Primary Palette
-  static const Color deepEmerald = Color(0xFF0F2C24);
-  static const Color deepEmeraldDark = Color(0xFF0A1F1A);
-  static const Color mutedGreen = Color(0xFF557B64);
-  static const Color softEmerald = Color(0xFF2A4A3F);
+  static bool _dark = false;
+  static bool get isDark => _dark;
+  static void setDark(bool value) => _dark = value;
 
-  // Neutral / Background
-  static const Color warmIvory = Color(0xFFF7F4EC);
-  static const Color warmIvoryDark = Color(0xFFEDE8DC);
-  static const Color parchment = Color(0xFFF9F6F0);
-  static const Color surfaceDark = Color(0xFF121C19);
-  static const Color cardDark = Color(0xFF1A2A25);
+  static Color _pick(int light, int dark) =>
+      Color(_dark ? dark : light);
 
-  // Accent
-  static const Color mutedGold = Color(0xFFC5A46D);
-  static const Color mutedGoldLight = Color(0xFFD4BC8E);
-  static const Color goldGlow = Color(0x33C5A46D);
+  // Olive family
+  static Color get deepEmerald => _pick(0xFF415A36, 0xFF7B9A5E);
+  static Color get deepEmeraldDark => _pick(0xFF33472B, 0xFF3E5533);
+  static Color get mutedGreen => _pick(0xFF899A5A, 0xFFA7B98A);
+  static Color get softEmerald => _pick(0xFFB8BFA0, 0xFF4A5A3E);
 
-  // Text
-  static const Color textPrimary = Color(0xFF101B18);
-  static const Color textSecondary = Color(0xFFB9C9C1);
-  static const Color textOnEmerald = Color(0xFFF7F4EC);
-  static const Color textMuted = Color(0xFF93A89F);
-  static const Color textOnDark = Color(0xFFE8E4D9);
+  // Paper: in the dark theme these are the deep ground and the cards on it.
+  static Color get warmIvory => _pick(0xFFF8FAF0, 0xFF0E120F);
+  static Color get warmIvoryDark => _pick(0xFFEFEDE2, 0xFF151B16);
+  static Color get parchment => _pick(0xFFFBF9F1, 0xFF121814);
+  static Color get surfaceDark => _pick(0xFFF8FAF0, 0xFF0E120F);
+  static Color get cardDark => _pick(0xFFFFFDF6, 0xFF1A211A);
 
-  static const Color glass = Color(0x17FFFFFF);
+  /// The translucent card fill: in the dark theme a pale cream at low alpha over
+  /// the deep ground, which is what makes the cards read as glass.
+  static Color get glassFill => _pick(0xFFFFFDF6, 0x14F7F4EC);
+  static Color get glassBorder => _pick(0xFFD9D1BD, 0x26F7F4EC);
+
+  /// Cream ink: what sits on olive fills. The dark theme's page ground is
+  /// near-black, so text on a fill cannot borrow the ground token.
+  static Color get cream => _pick(0xFFF8FAF0, 0xFFEFEBE0);
+
+  /// The disc behind a number, such as a surah index. Light puts a cream disc
+  /// under olive ink; the dark ground cannot take cream at full strength, so
+  /// the disc drops to a faint wash and the ink moves to gold.
+  static Color get badgeFill => _pick(0xFFF8FAF0, 0x1FF7F4EC);
+  static Color get badgeInk => _pick(0xFF415A36, 0xFFD9B569);
+  static Color get badgeBorder => _pick(0x00000000, 0x26D9B569);
+
+  // Gold: the pale swatch is a wash, the deep one is for ink-level contrast.
+  static Color get mutedGold => _pick(0xFFA8842C, 0xFFD9B569);
+  static Color get mutedGoldLight => _pick(0xFFC39A3E, 0xFFE7C77E);
+  static Color get goldPale => _pick(0xFFF4EFB1, 0xFFF4EFB1);
+  static Color get goldGlow => _pick(0x33A8842C, 0x33D9B569);
+
+  // Sand
+  static Color get sand => _pick(0xFFD9D1BD, 0xFF2E382C);
+  static Color get bergamot => _pick(0xFF3F2A2D, 0xFFD9C7BE);
+
+  // Ink
+  static Color get textPrimary => _pick(0xFF23261E, 0xFFEFEBE0);
+  static Color get textSecondary => _pick(0xFF5E6455, 0xFFB6BDA9);
+  static Color get textOnEmerald => _pick(0xFFF8FAF0, 0xFF10160F);
+  static Color get textMuted => _pick(0xFF8A8D7C, 0xFF8B927F);
+  static Color get textOnDark => _pick(0xFF23261E, 0xFFEFEBE0);
+
+  /// The translucent fill frosted cards sit on. Light keeps the old wash; dark
+  /// uses a pale cream at low alpha so a blur behind it reads as glass.
+  static Color get glass => _pick(0x99FFFFFF, 0x1AF7F4EC);
 
   // Semantic
-  static const Color success = Color(0xFF3D7A5A);
-  static const Color warning = Color(0xFFC5A46D);
-  static const Color error = Color(0xFFB54A4A);
-  static const Color info = Color(0xFF4A7B9D);
+  static Color get success => _pick(0xFF415A36, 0xFF8FAE72);
+  static Color get warning => _pick(0xFFA8842C, 0xFFD9B569);
+  static Color get error => _pick(0xFF9C3B2E, 0xFFE08672);
+  static Color get info => _pick(0xFF4A6B7B, 0xFF8FB3C4);
 
-  // Borders & Dividers
-  static const Color borderLight = Color(0x3377796F);
-  static const Color borderDark = Color(0x33C5A46D);
-  static const Color divider = Color(0x1A101B18);
+  // Borders & dividers
+  static Color get borderLight => _pick(0x33A8842C, 0x33D9B569);
+  static Color get borderDark => _pick(0x33D9D1BD, 0x1AF7F4EC);
+  static Color get divider => _pick(0x1A23261E, 0x1AF7F4EC);
 
-  // Prayer / Adhkar specific
-  static const Color prayerActive = mutedGold;
-  static const Color adhkarProgress = mutedGold;
-  static const Color ayahHighlight = Color(0x0A0F2C24); // 4% Deep Emerald
+  // Prayer / adhkar
+  static Color get prayerActive => deepEmerald;
+  static Color get adhkarProgress => mutedGold;
+  static Color get ayahHighlight => _pick(0x14A8842C, 0x1FD9B569);
 }

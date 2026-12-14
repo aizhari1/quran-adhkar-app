@@ -6,14 +6,20 @@ class AdhkarPrefs {
   static const _countsKey = 'adhkar_counts';
   static const _completedKey = 'adhkar_completed';
 
-  Future<Map<int, int>> loadCounts() async {
-    final p = await SharedPreferences.getInstance();
+  /// Clears yesterday's counters and ticks the day over. Called by both
+  /// loaders so neither depends on the other having run first.
+  Future<void> _rolloverIfNewDay(SharedPreferences p) async {
     final today = DateTime.now().toIso8601String().substring(0, 10);
     if (p.getString('adhkar_day') != today) {
       await p.remove(_countsKey);
       await p.remove(_completedKey);
       await p.setString('adhkar_day', today);
     }
+  }
+
+  Future<Map<int, int>> loadCounts() async {
+    final p = await SharedPreferences.getInstance();
+    await _rolloverIfNewDay(p);
     final raw = p.getString(_countsKey);
     if (raw == null) return {};
     try {
@@ -26,6 +32,7 @@ class AdhkarPrefs {
 
   Future<Set<int>> loadCompleted() async {
     final p = await SharedPreferences.getInstance();
+    await _rolloverIfNewDay(p);
     final list = p.getStringList(_completedKey);
     if (list == null) return {};
     return list.map(int.parse).toSet();

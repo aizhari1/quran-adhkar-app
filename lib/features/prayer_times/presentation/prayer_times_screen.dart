@@ -3,7 +3,10 @@ import '../../../core/notifications/adhkar_times.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:adhan/adhan.dart';
-import 'package:intl/intl.dart';
+import 'package:geolocator/geolocator.dart';
+import '../../../core/format/arabic_numbers.dart';
+import '../data/cities.dart';
+import 'prayer_day_panel.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../settings/presentation/settings_screen.dart';
 
@@ -23,7 +26,7 @@ class PrayerTimesState {
     this.madhab = Madhab.shafi,
     required this.date,
     this.times,
-    this.cityName = 'Cairo',
+    this.cityName = 'القاهرة',
     this.isLoadingLocation = false,
     this.locationError,
   }) : coordinates = coordinates ?? Coordinates(30.0444, 31.2357);
@@ -72,8 +75,9 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
   Future<void> _restore() async {
     final p = await SharedPreferences.getInstance();
     final lat = p.getDouble('lat'), lng = p.getDouble('lng');
+    final name = p.getString('place');
     if (lat != null && lng != null && mounted) {
-      setLocation(lat, lng, 'موقعي المحفوظ');
+      setLocation(lat, lng, name ?? 'موقعي المحفوظ');
     }
   }
 
@@ -126,24 +130,66 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
     _calculate();
   }
 
-  /// GPS plugin temporarily removed (Gradle AGP conflict on CI).
-  /// Uses last saved coordinates or keeps Cairo default.
+  /// Asks the platform for a fix, saves it, and recalculates.
+  ///
+  /// Every failure path ends with an Arabic message the user can act on rather
+  /// than a silent fallback to Cairo, which is what the app used to do.
   Future<void> useCurrentLocation() async {
     state = state.copyWith(isLoadingLocation: true, clearError: true);
-    final p = await SharedPreferences.getInstance();
-    final lat = p.getDouble('lat');
-    final lng = p.getDouble('lng');
-    if (lat != null && lng != null) {
-      setLocation(lat, lng, 'موقعي المحفوظ');
-      state = state.copyWith(isLoadingLocation: false);
-      await syncAdhkarTimes();
-      return;
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        state = state.copyWith(
+          isLoadingLocation: false,
+          locationError:
+              'خدمة الموقع مغلقة على الجهاز. شغّلها من إعدادات الهاتف، أو اختر مدينتك من القائمة.',
+        );
+        return;
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        state = state.copyWith(
+          isLoadingLocation: false,
+          locationError:
+              'لم يُسمح بالوصول إلى الموقع. يمكنك اختيار مدينتك من القائمة.',
+        );
+        return;
+      }
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.low,
+        timeLimit: const Duration(seconds: 25),
+      );
+      await _savePlace(
+        position.latitude,
+        position.longitude,
+        nearestCityName(position.latitude, position.longitude),
+      );
+    } catch (_) {
+      state = state.copyWith(
+        isLoadingLocation: false,
+        locationError:
+            'تعذّر تحديد الموقع الآن. جرّب مرة أخرى، أو اختر مدينتك من القائمة.',
+      );
     }
-    state = state.copyWith(
-      isLoadingLocation: false,
-      locationError:
-          'تحديد الموقع عبر GPS سيُفعَّل بعد استقرار حزمة geolocator. حالياً: القاهرة.',
-    );
+  }
+
+  /// Sets the city by hand, for anyone who would rather not share a GPS fix.
+  Future<void> useCity(PrayerCity city) async {
+    await _savePlace(city.latitude, city.longitude, city.name);
+  }
+
+  Future<void> _savePlace(double lat, double lng, String name) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setDouble('lat', lat);
+    await p.setDouble('lng', lng);
+    await p.setString('place', name);
+    if (!mounted) return;
+    setLocation(lat, lng, name);
+    state = state.copyWith(isLoadingLocation: false, clearError: true);
+    await syncAdhkarTimes();
   }
 
   void syncFromSettings(AppSettingsState settings) {
@@ -166,49 +212,49 @@ final prayerTimesProvider =
 });
 
 class PrayerTimesScreen extends ConsumerWidget {
-  const PrayerTimesScreen({super.key});
+  const PrayerTimesScreen({super.key, this.qiblaOnly = false});
+  final bool qiblaOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(prayerTimesProvider);
     final notifier = ref.read(prayerTimesProvider.notifier);
-    final times = state.times;
-    final now = DateTime.now();
-
-    if (times == null) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+    if (qiblaOnly) {
+      final bearing = Qibla(state.coordinates).direction;
+      return Scaffold(
+        appBar: AppBar(title: const Text('القبلة')),
+        body: Center(
+            child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Transform.rotate(
+                angle: bearing * 3.141592653589793 / 180,
+                child: Icon(Icons.navigation_outlined,
+                    size: 80, color: AppColors.mutedGold)),
+            const SizedBox(height: 18),
+            Text(formatDegreesArabic(bearing),
+                style: Theme.of(context).textTheme.headlineMedium),
+            const Text('اتجاه الكعبة من الشمال مع عقارب الساعة',
+                textAlign: TextAlign.center),
+            const SizedBox(height: 6),
+            Text(state.cityName),
+            const SizedBox(height: 18),
+            TextButton(
+                onPressed: () => _pickCity(context, notifier),
+                child: const Text('اختيار مدينة')),
+          ]),
+        )),
       );
     }
-
-    final prayers = [
-      _PrayerInfo('Fajr', 'الفجر', times.fajr),
-      _PrayerInfo('Sunrise', 'الشروق', times.sunrise),
-      _PrayerInfo('Dhuhr', 'الظهر', times.dhuhr),
-      _PrayerInfo('Asr', 'العصر', times.asr),
-      _PrayerInfo('Maghrib', 'المغرب', times.maghrib),
-      _PrayerInfo('Isha', 'العشاء', times.isha),
-    ];
-
-    _PrayerInfo? nextPrayer;
-    for (final p in prayers) {
-      if (p.time.isAfter(now)) {
-        nextPrayer = p;
-        break;
-      }
+    final times = state.times;
+    if (times == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-
-    nextPrayer ??= _PrayerInfo(
-      'Fajr',
-      'الفجر',
-      PrayerTimes(
+    final date = state.date;
+    final tomorrow = PrayerTimes(
         state.coordinates,
-        DateComponents.from(now.add(const Duration(days: 1))),
-        state.method.getParameters()..madhab = state.madhab,
-      ).fajr,
-    );
-
-    final timeFormat = DateFormat.jm();
+        DateComponents.from(DateTime(date.year, date.month, date.day + 1)),
+        state.method.getParameters()..madhab = state.madhab);
 
     return Scaffold(
       appBar: AppBar(
@@ -232,147 +278,53 @@ class PrayerTimesScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 34),
         children: [
-          Card(
-            color: AppColors.glass,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.location_on, color: AppColors.mutedGold),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          state.cityName,
-                          style: const TextStyle(
-                            color: AppColors.warmIvory,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    DateFormat.yMMMEd().format(state.date),
-                    style: TextStyle(
-                      color: AppColors.warmIvory.withOpacity(0.8),
-                      fontSize: 13,
-                    ),
-                  ),
-                  if (state.locationError != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      state.locationError!,
-                      style: const TextStyle(
-                          color: Colors.orangeAccent, fontSize: 12),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: state.isLoadingLocation
-                        ? null
-                        : () => notifier.useCurrentLocation(),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.mutedGold,
-                      side: const BorderSide(color: AppColors.mutedGold),
-                    ),
-                    icon: const Icon(Icons.gps_fixed, size: 18),
-                    label: const Text('تحديد موقعي الحالي'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (nextPrayer != null) ...[
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading:
-                    const Icon(Icons.access_time, color: AppColors.mutedGold),
-                title: Text('التالي: ${nextPrayer.nameAr}'),
-                subtitle: Text(timeFormat.format(nextPrayer.time)),
-                trailing: Text(
-                  _countdown(nextPrayer.time, now),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.mutedGoldLight,
-                  ),
-                ),
-              ),
-            ),
-          ],
+          PrayerDayPanel(
+              today: times,
+              tomorrow: tomorrow,
+              date: state.date,
+              city: state.cityName,
+              onDateChange: notifier.setDate),
           const SizedBox(height: 12),
-          ...prayers.map((p) {
-            final isNext = nextPrayer?.name == p.name;
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              color: isNext
-                  ? AppColors.mutedGoldLight.withOpacity(0.08)
-                  : AppColors.glass,
-              child: ListTile(
-                title: Text(
-                  p.nameAr,
-                  style: TextStyle(
-                    fontWeight: isNext ? FontWeight.w700 : FontWeight.w500,
-                    color: AppColors.mutedGoldLight,
-                  ),
-                ),
-                subtitle: Text(p.name),
-                trailing: Text(
-                  timeFormat.format(p.time),
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color:
-                        isNext ? AppColors.mutedGold : AppColors.textOnDark,
-                  ),
-                ),
-              ),
-            );
-          }),
           Card(
-            child: ListTile(
-              leading: Transform.rotate(
-                angle: Qibla(state.coordinates).direction *
-                    3.141592653589793 /
-                    180,
-                child: const Icon(Icons.navigation, color: AppColors.mutedGold),
-              ),
-              title: const Text('اتجاه القبلة'),
-              subtitle: Text(
-                  '${Qibla(state.coordinates).direction.toStringAsFixed(1)}° من الشمال مع عقارب الساعة'),
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'طريقة الحساب والإعدادات من شاشة الإعدادات',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-          ),
+              color: AppColors.glass,
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                leading: Icon(Icons.location_on_outlined,
+                    color: AppColors.mutedGold),
+                title: Text(state.cityName),
+                subtitle: state.locationError == null
+                    ? null
+                    : Text(state.locationError!),
+                trailing: TextButton(
+                    onPressed: () => _pickCity(context, notifier),
+                    child: const Text('تغيير المدينة')),
+              )),
         ],
       ),
     );
   }
-
-  String _countdown(DateTime target, DateTime now) {
-    final d = target.difference(now);
-    if (d.isNegative) return '';
-    final h = d.inHours;
-    final m = d.inMinutes % 60;
-    if (h > 0) return '${h}س ${m}د';
-    return '${m}د';
-  }
 }
 
-class _PrayerInfo {
-  final String name;
-  final String nameAr;
-  final DateTime time;
-  const _PrayerInfo(this.name, this.nameAr, this.time);
+Future<void> _pickCity(BuildContext context, PrayerTimesNotifier notifier) {
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: AppColors.cardDark,
+    builder: (sheetContext) => ListView.builder(
+      itemCount: prayerCities.length,
+      itemBuilder: (_, index) {
+        final city = prayerCities[index];
+        return ListTile(
+          title: Text(city.name,
+              style: TextStyle(color: AppColors.textOnDark)),
+          onTap: () {
+            Navigator.of(sheetContext).pop();
+            notifier.useCity(city);
+          },
+        );
+      },
+    ),
+  );
 }

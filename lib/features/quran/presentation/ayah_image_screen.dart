@@ -1,0 +1,396 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../core/format/arabic_numbers.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_typography.dart';
+import '../data/quran_text.dart';
+import '../data/tafsir_repository.dart';
+import '../data/surah_metadata.dart';
+
+/// The ayah as a picture, in the app's own colours, with the reference on it.
+/// Made to be shared: nothing but the ayah, its reference, and the app's mark.
+class AyahImageScreen extends StatefulWidget {
+  const AyahImageScreen({super.key});
+
+  @override
+  State<AyahImageScreen> createState() => _AyahImageScreenState();
+}
+
+class _AyahImageScreenState extends State<AyahImageScreen> {
+  final GlobalKey _card = GlobalKey();
+  bool _busy = false;
+
+  /// The ayah on the card. Empty until one is passed in or chosen here, which
+  /// is what stops the screen from quietly showing the same line every time.
+  String _text = '';
+  String _reference = '';
+
+  /// Which ayah this is, when it is known, so its tafsir can be shown under it.
+  int? _surah;
+  int? _ayah;
+  String? _tafsir;
+
+  /// The whole mushaf, flattened once, so the picker can list a surah's ayat.
+  List<(int, int, String)>? _all;
+  int? _pickingSurah;
+  bool _resolved = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_resolved) return;
+    _resolved = true;
+    final q = GoRouterState.of(context).uri.queryParameters;
+    final text = q['t'];
+    final reference = q['r'];
+    if (text != null && text.trim().isNotEmpty) {
+      _text = text;
+      _reference = reference ?? '';
+      final s = int.tryParse(q['s'] ?? '');
+      final a = int.tryParse(q['a'] ?? '');
+      if (s != null && a != null) {
+        _surah = s;
+        _ayah = a;
+        _loadTafsir(s, a);
+      }
+      return;
+    }
+    // Opened without an ayah: let him pick one instead of inventing a default.
+    _loadMushaf();
+  }
+
+  Future<void> _loadMushaf() async {
+    final raw = jsonDecode(await rootBundle.loadString('assets/quran/quran.json'))
+        as List<dynamic>;
+    final flat = <(int, int, String)>[];
+    for (final page in raw) {
+      for (final a in page as List<dynamic>) {
+        final ayah = a as List<dynamic>;
+        flat.add((ayah[0] as int, ayah[1] as int, joinBrokenWords(ayah[2] as String)));
+      }
+    }
+    if (!mounted) return;
+    setState(() => _all = flat);
+  }
+
+  void _choose(int surah, int ayah, String text) {
+    setState(() {
+      _text = text;
+      _reference = '${surahByNumber(surah).nameArabic} ${arabicDigits(ayah)}';
+      _pickingSurah = null;
+      _surah = surah;
+      _ayah = ayah;
+      _tafsir = null;
+    });
+    _loadTafsir(surah, ayah);
+  }
+
+  /// The tafsir is bundled, so this is a local read and never a network call.
+  Future<void> _loadTafsir(int surah, int ayah) async {
+    try {
+      final text =
+          await TafsirRepository().forAyah(surah, ayah, TafsirSource.muyassar);
+      if (!mounted || _surah != surah || _ayah != ayah) return;
+      setState(() => _tafsir = text);
+    } catch (_) {}
+  }
+
+  /// Drawn at 3x so the text stays sharp once it lands in a chat app.
+  Future<File?> _capture() async {
+    final boundary = _card.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary) return null;
+    final image = await boundary.toImage(pixelRatio: 3);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    if (bytes == null) return null;
+    final dir = await getExternalStorageDirectory() ??
+        await getApplicationDocumentsDirectory();
+    final file = File(
+        '${dir.path}/adhkar-ayah-${DateTime.now().millisecondsSinceEpoch}.png');
+    await file.writeAsBytes(bytes.buffer.asUint8List());
+    return file;
+  }
+
+  Future<void> _share() async {
+    setState(() => _busy = true);
+    try {
+      final file = await _capture();
+      if (file == null) throw StateError('no image');
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('مقدرتش أجهّز الصورة')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _save() async {
+    setState(() => _busy = true);
+    try {
+      final file = await _capture();
+      if (file == null) throw StateError('no image');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('اتحفظت: ${file.path.split('/').last}')));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('مقدرتش أحفظ الصورة')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_text.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('الآية كصورة'),
+          leading: _pickingSurah == null
+              ? null
+              : BackButton(onPressed: () => setState(() => _pickingSurah = null)),
+        ),
+        body: _picker(),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('الآية كصورة'),
+        actions: [
+          TextButton(
+            onPressed: () => setState(() {
+              _text = '';
+              _reference = '';
+              _pickingSurah = null;
+              if (_all == null) _loadMushaf();
+            }),
+            child: const Text('تغيير الآية'),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: RepaintBoundary(key: _card, child: _cardView()),
+              ),
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: _busy ? null : _share,
+                      icon: const Icon(Icons.ios_share, size: 18),
+                      label: const Text('شارك'),
+                      style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.deepEmerald,
+                          foregroundColor: AppColors.cream,
+                          padding: const EdgeInsets.symmetric(vertical: 14)),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _busy ? null : _save,
+                      icon: const Icon(Icons.download_outlined, size: 18),
+                      label: const Text('احفظ'),
+                      style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          padding: const EdgeInsets.symmetric(vertical: 14)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _picker() {
+    final all = _all;
+    if (all == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_pickingSurah == null) {
+      return ListView.builder(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        itemCount: allSurahs.length,
+        itemBuilder: (context, i) {
+          final surah = allSurahs[i];
+          return ListTile(
+            leading: Text(arabicDigits(surah.number)),
+            title: Text(surah.nameArabic),
+            subtitle: Text('${arabicDigits(surah.ayahCount)} آية'),
+            onTap: () => setState(() => _pickingSurah = surah.number),
+          );
+        },
+      );
+    }
+    final ayat = all.where((a) => a.$1 == _pickingSurah).toList();
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: ayat.length,
+      itemBuilder: (context, i) {
+        final ayah = ayat[i];
+        return ListTile(
+          leading: Text(arabicDigits(ayah.$2)),
+          title: Text(
+            ayah.$3,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontFamily: 'ScheherazadeNew', fontSize: 20),
+          ),
+          onTap: () => _choose(ayah.$1, ayah.$2, ayah.$3),
+        );
+      },
+    );
+  }
+
+  /// The picture itself: fixed 4:5 so it looks the same in every chat app.
+  Widget _cardView() => AspectRatio(
+        aspectRatio: 4 / 5,
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [Color(0xFF1B2A20), Color(0xFF0C120E)],
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                left: -40,
+                top: -40,
+                child: _star(150, AppColors.mutedGold.withOpacity(0.10)),
+              ),
+              Positioned(
+                right: -30,
+                bottom: -50,
+                child: _star(120, AppColors.mutedGold.withOpacity(0.07)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 40, 28, 26),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Spacer(),
+                    Text(
+                      _text,
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'ScheherazadeNew',
+                        fontSize: 27,
+                        height: 2.0,
+                        color: Color(0xFFEFEBE0),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      width: 46,
+                      height: 1,
+                      color: AppColors.mutedGold.withOpacity(0.7),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(_reference,
+                        style: AppTypography.ui(AppTypography.labelSize,
+                            color: const Color(0xFFD9B569))),
+                    if (_tafsir != null && _tafsir!.trim().isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        _tafsir!,
+                        textDirection: TextDirection.rtl,
+                        textAlign: TextAlign.center,
+                        maxLines: 6,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'IBMPlexSansArabic',
+                          fontSize: 13,
+                          height: 1.9,
+                          color: Color(0xFFC9C6BA),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text('التفسير الميسر',
+                          style: AppTypography.ui(AppTypography.captionSize,
+                              color: const Color(0xFF8B927F))),
+                    ],
+                    const Spacer(),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AppIconView(AppIcon.star,
+                            size: 11, color: AppColors.mutedGold),
+                        const SizedBox(width: 6),
+                        Text('أذكار',
+                            style: AppTypography.ui(AppTypography.captionSize,
+                                color: const Color(0xFF8B927F))),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _star(double size, Color color) => CustomPaint(
+        size: Size(size, size),
+        painter: _StarPainter(color),
+      );
+}
+
+class _StarPainter extends CustomPainter {
+  _StarPainter(this.color);
+  final Color color;
+
+  /// The eight-pointed star of the app's background, drawn as two squares:
+  /// cheap, exact, and it never shows a stray spike at the edges.
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = color;
+    final center = Offset(size.width / 2, size.height / 2);
+    final side = size.width * 0.62;
+    for (final turn in [0.0, math.pi / 4]) {
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.rotate(turn);
+      canvas.drawRect(
+          Rect.fromCenter(center: Offset.zero, width: side, height: side),
+          paint);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StarPainter old) => old.color != color;
+}

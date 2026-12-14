@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/format/arabic_numbers.dart';
+import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../progress/data/streak_store.dart';
 import '../data/tasbeeh_prefs.dart';
 
 class TasbeehState {
@@ -67,6 +71,11 @@ class TasbeehNotifier extends StateNotifier<TasbeehState> {
     HapticFeedback.lightImpact();
     state = state.copyWith(count: state.count + 1);
     _persist();
+    // The day counts once the chosen count is reached, which is the only
+    // moment the user has actually finished what they set out to do.
+    if (state.target > 0 && state.count >= state.target) {
+      StreakStore.mark(StreakKind.tasbeeh, DateTime.now(), DayState.done);
+    }
   }
 
   void reset() {
@@ -90,24 +99,26 @@ class TasbeehScreen extends ConsumerWidget {
     final progress = state.target > 0 ? (state.count == 0 ? 0 : (state.count - 1) % state.target + 1) / state.target : 0.0;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('التسبيح'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: AppIconView(AppIcon.reset,
+                size: 22, color: AppColors.textPrimary, strokeWidth: 1.6),
             onPressed: () {
               showDialog(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Reset counter?'),
+                  title: const Text('تصفير العدّاد؟'),
                   actions: [
-                    TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('No')),
+                    TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('لا')),
                     TextButton(
                       onPressed: () {
                         notifier.reset();
                         Navigator.pop(ctx);
                       },
-                      child: const Text('Yes'),
+                      child: const Text('نعم'),
                     ),
                   ],
                 ),
@@ -149,22 +160,25 @@ class TasbeehScreen extends ConsumerWidget {
               ),
             ),
             const Spacer(),
+            // Before the first tap the circle itself carries the dhikr, so the
+            // line above it would say the same thing twice. It comes back as
+            // soon as there is a count to show.
+            // Kept in the layout even when it is invisible, so the circle does
+            // not jump up and down as the counter starts and resets.
             Text(
               state.nameArabic,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'ScheherazadeNew',
-                fontSize: 32,
-                color: AppColors.mutedGoldLight,
+                fontSize: 34,
+                color: state.count > 0
+                    ? AppColors.textPrimary
+                    : Colors.transparent,
                 height: 1.6,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            Text(
-              state.name,
-              style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 36),
             GestureDetector(
               onTap: notifier.increment,
               child: Container(
@@ -172,11 +186,11 @@ class TasbeehScreen extends ConsumerWidget {
                 height: 220,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.glass,
-                  border: Border.all(color: AppColors.mutedGold.withOpacity(0.5), width: 3),
+                  color: AppColors.cardDark,
+                  border: Border.all(color: AppColors.sand, width: 2),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.mutedGoldLight.withOpacity(0.12),
+                      color: AppColors.deepEmerald.withOpacity(0.10),
                       blurRadius: 24,
                       offset: const Offset(0, 8),
                     ),
@@ -191,24 +205,47 @@ class TasbeehScreen extends ConsumerWidget {
                       child: CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 6,
-                        backgroundColor: AppColors.borderLight,
-                        valueColor: const AlwaysStoppedAnimation(AppColors.mutedGold),
+                        backgroundColor: AppColors.sand,
+                        valueColor:
+                            AlwaysStoppedAnimation(AppColors.deepEmerald),
                       ),
                     ),
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          '${state.count}',
-                          style: const TextStyle(
-                            fontSize: 56,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.mutedGoldLight,
+                        // Zero shows as a single dot in Arabic-Indic digits, so
+                        // an empty counter puts the dhikr in the middle instead
+                        // of a mark that reads as a bullet.
+                        if (state.count == 0)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 22),
+                            child: Text(
+                              state.nameArabic,
+                              style: TextStyle(
+                                fontFamily: 'ScheherazadeNew',
+                                fontSize: 26,
+                                height: 1.5,
+                                color: AppColors.deepEmerald,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          )
+                        else
+                          Text(
+                            arabicDigits(state.count),
+                            style: TextStyle(
+                              fontFamily: 'NotoNaskhArabic',
+                              fontSize: 64,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.deepEmerald,
+                            ),
                           ),
-                        ),
                         Text(
-                          '/ ${state.target}',
-                          style: const TextStyle(fontSize: 16, color: AppColors.textMuted),
+                          '${arabicDigits(state.count)} من ${arabicDigits(state.target)}',
+                          style: TextStyle(
+                              fontSize: 15, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -218,8 +255,9 @@ class TasbeehScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'Tap the circle to count',
-              style: TextStyle(color: AppColors.textMuted.withOpacity(0.8), fontSize: 13),
+              'اضغط الدائرة للتسبيح',
+              style: TextStyle(
+                  color: AppColors.textSecondary.withOpacity(0.75), fontSize: 13),
             ),
             const Spacer(flex: 2),
           ],
@@ -243,11 +281,11 @@ class _DhikrChip extends StatelessWidget {
         label: Text(label, style: const TextStyle(fontFamily: 'NotoNaskhArabic', fontSize: 14)),
         selected: selected,
         onSelected: (_) => onTap(),
-        selectedColor: AppColors.mutedGoldLight.withOpacity(0.15),
-        checkmarkColor: AppColors.mutedGoldLight,
-        backgroundColor: AppColors.glass,
+        selectedColor: AppColors.deepEmerald.withOpacity(0.12),
+        checkmarkColor: AppColors.deepEmerald,
+        backgroundColor: AppColors.cardDark,
         side: BorderSide(
-          color: selected ? AppColors.mutedGoldLight : AppColors.borderLight,
+          color: selected ? AppColors.deepEmerald : AppColors.sand,
         ),
       ),
     );

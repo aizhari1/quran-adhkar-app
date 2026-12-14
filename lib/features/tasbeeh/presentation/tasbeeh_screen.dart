@@ -1,44 +1,91 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/format/arabic_numbers.dart';
+
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../progress/data/streak_store.dart';
 import '../data/tasbeeh_prefs.dart';
+
+/// The bundled adhkar, with the count each is usually said to.
+const List<({String text, int target})> kBundledDhikr = [
+  (text: 'سُبْحَانَ ٱللَّهِ', target: 33),
+  (text: 'ٱلْحَمْدُ لِلَّهِ', target: 33),
+  (text: 'ٱللَّهُ أَكْبَرُ', target: 33),
+  (text: 'لَا إِلَٰهَ إِلَّا ٱللَّهُ', target: 100),
+  (text: 'أَسْتَغْفِرُ ٱللَّهَ', target: 100),
+  (text: 'سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِ', target: 100),
+];
+
+/// 0 means no limit: the counter keeps counting and nothing is marked complete.
+const List<int> kTargetPresets = [33, 100, 1000, 0];
+
+String _todayKey(DateTime now) =>
+    '${now.year.toString().padLeft(4, '0')}-'
+    '${now.month.toString().padLeft(2, '0')}-'
+    '${now.day.toString().padLeft(2, '0')}';
 
 class TasbeehState {
   final String name;
   final String nameArabic;
   final int count;
   final int target;
+  final int total;
+  final String dayKey;
+  final int dayCount;
+  final int streakDays;
+  final List<CustomDhikr> custom;
 
   const TasbeehState({
     required this.name,
     required this.nameArabic,
     this.count = 0,
     this.target = 33,
+    this.total = 0,
+    this.dayKey = '',
+    this.dayCount = 0,
+    this.streakDays = 0,
+    this.custom = const [],
   });
 
-  TasbeehState copyWith({int? count, int? target}) {
+  bool get unlimited => target == 0;
+
+  TasbeehState copyWith({
+    String? name,
+    String? nameArabic,
+    int? count,
+    int? target,
+    int? total,
+    String? dayKey,
+    int? dayCount,
+    int? streakDays,
+    List<CustomDhikr>? custom,
+  }) {
     return TasbeehState(
-      name: name,
-      nameArabic: nameArabic,
+      name: name ?? this.name,
+      nameArabic: nameArabic ?? this.nameArabic,
       count: count ?? this.count,
       target: target ?? this.target,
+      total: total ?? this.total,
+      dayKey: dayKey ?? this.dayKey,
+      dayCount: dayCount ?? this.dayCount,
+      streakDays: streakDays ?? this.streakDays,
+      custom: custom ?? this.custom,
     );
   }
 }
 
-final tasbeehProvider = StateNotifierProvider<TasbeehNotifier, TasbeehState>((ref) {
+final tasbeehProvider =
+    StateNotifierProvider<TasbeehNotifier, TasbeehState>((ref) {
   return TasbeehNotifier(ref.watch(tasbeehPrefsProvider));
 });
 
 class TasbeehNotifier extends StateNotifier<TasbeehState> {
   TasbeehNotifier(this._prefs)
       : super(const TasbeehState(
-          name: 'Subhan Allah',
+          name: 'سبحان الله',
           nameArabic: 'سُبْحَانَ ٱللَّهِ',
         )) {
     _load();
@@ -48,13 +95,21 @@ class TasbeehNotifier extends StateNotifier<TasbeehState> {
 
   Future<void> _load() async {
     final s = await _prefs.load();
+    final streak = await StreakStore.currentStreak(StreakKind.tasbeeh);
     if (s != null) {
       state = TasbeehState(
         name: s.name,
         nameArabic: s.nameArabic,
         count: s.count,
         target: s.target,
+        total: s.total,
+        dayKey: s.dayKey,
+        dayCount: s.dayCount,
+        streakDays: streak,
+        custom: s.custom,
       );
+    } else {
+      state = state.copyWith(streakDays: streak);
     }
   }
 
@@ -64,27 +119,81 @@ class TasbeehNotifier extends StateNotifier<TasbeehState> {
       nameArabic: state.nameArabic,
       count: state.count,
       target: state.target,
+      total: state.total,
+      dayKey: state.dayKey,
+      dayCount: state.dayCount,
+      custom: state.custom,
     ));
   }
 
   void increment() {
     HapticFeedback.lightImpact();
-    state = state.copyWith(count: state.count + 1);
+    final today = _todayKey(DateTime.now());
+    final sameDay = state.dayKey == today;
+    final dayCount = (sameDay ? state.dayCount : 0) + 1;
+    final count = state.count + 1;
+    state = state.copyWith(
+      count: count,
+      total: state.total + 1,
+      dayKey: today,
+      dayCount: dayCount,
+    );
     _persist();
-    // The day counts once the chosen count is reached, which is the only
-    // moment the user has actually finished what they set out to do.
-    if (state.target > 0 && state.count >= state.target) {
-      StreakStore.mark(StreakKind.tasbeeh, DateTime.now(), DayState.done);
+
+    // A target marks the day once it is reached. With no limit there is nothing
+    // to reach, so the first tap of the day is what keeps the chain alive.
+    final reached = state.unlimited ? dayCount == 1 : count >= state.target;
+    if (reached) {
+      StreakStore.mark(StreakKind.tasbeeh, DateTime.now(), DayState.done)
+          .then((_) async {
+        final streak = await StreakStore.currentStreak(StreakKind.tasbeeh);
+        if (mounted) state = state.copyWith(streakDays: streak);
+      });
     }
   }
 
+  /// Clears the counter, never the record: today's count and the running total
+  /// survive a reset, because they are a record of what was said, not a
+  /// progress bar to start over.
   void reset() {
     state = state.copyWith(count: 0);
     _persist();
   }
 
-  void setDhikr(String name, String arabic, {int target = 33}) {
-    state = TasbeehState(name: name, nameArabic: arabic, target: target);
+  void setTarget(int target) {
+    state = state.copyWith(target: target);
+    _persist();
+  }
+
+  void select({required String name, required String arabic, int? target}) {
+    state = TasbeehState(
+      name: name,
+      nameArabic: arabic,
+      target: target ?? state.target,
+      total: state.total,
+      dayKey: state.dayKey,
+      dayCount: state.dayCount,
+      streakDays: state.streakDays,
+      custom: state.custom,
+    );
+    _persist();
+  }
+
+  void addCustom(String text, {int target = 33}) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+    final custom = [...state.custom, CustomDhikr(text: trimmed, target: target)];
+    state = state.copyWith(custom: custom);
+    _persist();
+    select(name: trimmed, arabic: trimmed, target: target);
+  }
+
+  void removeCustom(CustomDhikr item) {
+    state = state.copyWith(
+        custom: [
+      for (final c in state.custom)
+        if (c.text != item.text) c,
+    ]);
     _persist();
   }
 }
@@ -96,94 +205,60 @@ class TasbeehScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(tasbeehProvider);
     final notifier = ref.read(tasbeehProvider.notifier);
-    final progress = state.target > 0 ? (state.count == 0 ? 0 : (state.count - 1) % state.target + 1) / state.target : 0.0;
+    final progress = state.unlimited || state.target == 0
+        ? null
+        : (state.count % state.target) / state.target;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('التسبيح'),
+        title: const Text('السَّبحة'),
         actions: [
           IconButton(
+            tooltip: 'تصفير العدّاد',
             icon: AppIconView(AppIcon.reset,
                 size: 22, color: AppColors.textPrimary, strokeWidth: 1.6),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  title: const Text('تصفير العدّاد؟'),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('لا')),
-                    TextButton(
-                      onPressed: () {
-                        notifier.reset();
-                        Navigator.pop(ctx);
-                      },
-                      child: const Text('نعم'),
-                    ),
-                  ],
-                ),
-              );
-            },
+            onPressed: () => _confirmReset(context, notifier),
           ),
         ],
       ),
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 24),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 44,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
-                  _DhikrChip(
-                    label: 'سبحان الله',
-                    selected: state.nameArabic.contains('سُبْحَان'),
-                    onTap: () => notifier.setDhikr('Subhan Allah', 'سُبْحَانَ ٱللَّهِ'),
-                  ),
-                  _DhikrChip(
-                    label: 'الحمد لله',
-                    selected: state.nameArabic.contains('ٱلْحَمْد'),
-                    onTap: () => notifier.setDhikr('Alhamdulillah', 'ٱلْحَمْدُ لِلَّهِ'),
-                  ),
-                  _DhikrChip(
-                    label: 'الله أكبر',
-                    selected: state.nameArabic.contains('أَكْبَر'),
-                    onTap: () => notifier.setDhikr('Allahu Akbar', 'ٱللَّهُ أَكْبَرُ'),
-                  ),
-                  _DhikrChip(
-                    label: 'أستغفر الله',
-                    selected: state.nameArabic.contains('أَسْتَغْفِر'),
-                    onTap: () => notifier.setDhikr('Astaghfirullah', 'أَسْتَغْفِرُ ٱللَّهَ', target: 100),
-                  ),
+                  for (final d in kBundledDhikr)
+                    _DhikrChip(
+                      label: d.text,
+                      selected: state.nameArabic == d.text,
+                      onTap: () => notifier.select(
+                          name: d.text, arabic: d.text, target: d.target),
+                    ),
+                  for (final c in state.custom)
+                    _DhikrChip(
+                      label: c.text,
+                      selected: state.nameArabic == c.text,
+                      onTap: () => notifier.select(
+                          name: c.text, arabic: c.text, target: c.target),
+                      onLongPress: () => notifier.removeCustom(c),
+                    ),
+                  _AddChip(
+                      onTap: () => _addDhikr(context, notifier, state.target)),
                 ],
               ),
             ),
-            const Spacer(),
-            // Before the first tap the circle itself carries the dhikr, so the
-            // line above it would say the same thing twice. It comes back as
-            // soon as there is a count to show.
-            // Kept in the layout even when it is invisible, so the circle does
-            // not jump up and down as the counter starts and resets.
-            Text(
-              state.nameArabic,
-              style: TextStyle(
-                fontFamily: 'ScheherazadeNew',
-                fontSize: 34,
-                color: state.count > 0
-                    ? AppColors.textPrimary
-                    : Colors.transparent,
-                height: 1.6,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            const SizedBox(height: 36),
-            GestureDetector(
+            Expanded(
+              child: Center(
+                child: GestureDetector(
               onTap: notifier.increment,
               child: Container(
-                width: 220,
-                height: 220,
+                width: 230,
+                height: 230,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.cardDark,
@@ -200,8 +275,8 @@ class TasbeehScreen extends ConsumerWidget {
                   alignment: Alignment.center,
                   children: [
                     SizedBox(
-                      width: 200,
-                      height: 200,
+                      width: 208,
+                      height: 208,
                       child: CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 6,
@@ -210,84 +285,308 @@ class TasbeehScreen extends ConsumerWidget {
                             AlwaysStoppedAnimation(AppColors.deepEmerald),
                       ),
                     ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Zero shows as a single dot in Arabic-Indic digits, so
-                        // an empty counter puts the dhikr in the middle instead
-                        // of a mark that reads as a bullet.
-                        if (state.count == 0)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 22),
-                            child: Text(
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 26),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (state.count == 0)
+                            Text(
                               state.nameArabic,
                               style: TextStyle(
-                                fontFamily: 'ScheherazadeNew',
-                                fontSize: 26,
+                                fontFamily: AppTypography.quranFontFamily,
+                                fontSize: 25,
                                 height: 1.5,
                                 color: AppColors.deepEmerald,
                               ),
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
+                            )
+                          else
+                            Text(
+                              arabicDigits(state.count),
+                              style: TextStyle(
+                                fontFamily: AppTypography.arabicUiFontFamily,
+                                fontSize: 62,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.deepEmerald,
+                              ),
                             ),
-                          )
-                        else
+                          const SizedBox(height: 2),
                           Text(
-                            arabicDigits(state.count),
+                            state.unlimited
+                                ? 'بلا حدّ'
+                                : 'من \u2066${arabicDigits(state.target)}\u2069',
                             style: TextStyle(
-                              fontFamily: 'NotoNaskhArabic',
-                              fontSize: 64,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.deepEmerald,
-                            ),
+                                fontFamily: AppTypography.arabicUiFontFamily,
+                                fontSize: 13,
+                                color: AppColors.textSecondary),
                           ),
-                        Text(
-                          '${arabicDigits(state.count)} من ${arabicDigits(state.target)}',
-                          style: TextStyle(
-                              fontSize: 15, color: AppColors.textSecondary),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+                ),
+              ),
+            const SizedBox(height: 14),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final t in kTargetPresets)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: _TargetPill(
+                        label: t == 0 ? '∞' : arabicDigits(t),
+                        selected: state.target == t,
+                        onTap: () => notifier.setTarget(t),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Expanded(
+                      child: _Stat(
+                          label: 'اليوم', value: arabicDigits(state.dayCount))),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child:
+                          _Stat(label: 'الإجمالي', value: arabicDigits(state.total))),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child: _Stat(
+                          label: 'أيام المداومة',
+                          value: arabicDigits(state.streakDays))),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
             Text(
               'اضغط الدائرة للتسبيح',
               style: TextStyle(
-                  color: AppColors.textSecondary.withOpacity(0.75), fontSize: 13),
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  color: AppColors.textSecondary.withOpacity(0.75),
+                  fontSize: 12),
             ),
-            const Spacer(flex: 2),
+            const SizedBox(height: 10),
           ],
         ),
       ),
     );
   }
+
+  Future<void> _addDhikr(
+      BuildContext context, TasbeehNotifier notifier, int target) async {
+    final controller = TextEditingController();
+    final text = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('أضف ذكرًا'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
+          decoration: const InputDecoration(hintText: 'اكتب الذكر'),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, controller.text),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+    if (text != null && text.trim().isNotEmpty) {
+      notifier.addCustom(text, target: target == 0 ? 33 : target);
+    }
+    controller.dispose();
+  }
+
+  Future<void> _confirmReset(
+      BuildContext context, TasbeehNotifier notifier) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('تصفير العدّاد؟'),
+        content: const Text('العدّ الحالي يبدأ من صفر، ويومك والإجمالي يفضلوا كما هم.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('لا')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('نعم')),
+        ],
+      ),
+    );
+    if (yes == true) notifier.reset();
+  }
 }
 
 class _DhikrChip extends StatelessWidget {
-  const _DhikrChip({required this.label, required this.selected, required this.onTap});
+  const _DhikrChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.onLongPress,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(left: 8),
+        child: Material(
+          color: selected
+              ? AppColors.deepEmerald.withOpacity(0.12)
+              : AppColors.cardDark,
+          borderRadius: BorderRadius.circular(22),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: onTap,
+            onLongPress: onLongPress,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                    color: selected ? AppColors.deepEmerald : AppColors.sand),
+              ),
+              child: Center(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                      fontFamily: AppTypography.classicArabic,
+                      fontSize: 16,
+                      color: selected
+                          ? AppColors.deepEmerald
+                          : AppColors.textPrimary),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _AddChip extends StatelessWidget {
+  const _AddChip({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(left: 8),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(22),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppColors.mutedGold),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add, size: 16, color: AppColors.mutedGold),
+                  const SizedBox(width: 4),
+                  Text('أضف ذكرًا',
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 13,
+                          color: AppColors.mutedGold)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _TargetPill extends StatelessWidget {
+  const _TargetPill(
+      {required this.label, required this.selected, required this.onTap});
+
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: FilterChip(
-        label: Text(label, style: const TextStyle(fontFamily: 'NotoNaskhArabic', fontSize: 14)),
-        selected: selected,
-        onSelected: (_) => onTap(),
-        selectedColor: AppColors.deepEmerald.withOpacity(0.12),
-        checkmarkColor: AppColors.deepEmerald,
-        backgroundColor: AppColors.cardDark,
-        side: BorderSide(
-          color: selected ? AppColors.deepEmerald : AppColors.sand,
+  Widget build(BuildContext context) => Material(
+        color: selected ? AppColors.deepEmerald : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Container(
+            width: 58,
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                  color: selected ? AppColors.deepEmerald : AppColors.sand),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: selected ? AppColors.cream : AppColors.textPrimary),
+            ),
+          ),
         ),
-      ),
-    );
-  }
+      );
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.glassFill,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.glassBorder),
+        ),
+        child: Column(
+          children: [
+            Text(value,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary)),
+            const SizedBox(height: 3),
+            Text(label,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 11,
+                    color: AppColors.textSecondary)),
+          ],
+        ),
+      );
 }

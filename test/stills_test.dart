@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
@@ -18,6 +19,7 @@ import 'package:quran_adhkar_app/features/hadith/data/hadith_repository.dart';
 import 'package:quran_adhkar_app/features/hadith/presentation/hadith_screen.dart';
 import 'package:quran_adhkar_app/features/hadith/presentation/hadith_detail_screen.dart';
 import 'package:quran_adhkar_app/features/sections/presentation/sections_screen.dart';
+import 'package:quran_adhkar_app/features/tasbeeh/presentation/tasbeeh_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
   final loader = FontLoader(family);
@@ -79,9 +81,10 @@ void main() {
   Future<void> shoot(
     WidgetTester tester,
     Widget screen,
-    String name,
-  ) async {
-    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    String name, {
+    Size logical = const Size(390, 844),
+  }) async {
+    tester.view.physicalSize = Size(logical.width * 2, logical.height * 2);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_wrap(screen));
@@ -106,5 +109,18 @@ void main() {
 
   testWidgets('hadith detail', (tester) async {
     await shoot(tester, const HadithDetailScreen(number: 1), 'hadith_detail');
+  });
+
+  // The detail screen is the one a reader judges hardest, and it carries fully
+  // vocalised text, so it is also rendered at a small phone size where a line
+  // has the least room and a clipped harakah would show.
+  testWidgets('hadith detail on a small phone', (tester) async {
+    await shoot(tester, const HadithDetailScreen(number: 1), 'hadith_detail_small',
+        logical: const Size(360, 640));
+  });
+
+  testWidgets('sebha', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await shoot(tester, const TasbeehScreen(), 'sebha');
   });
 }

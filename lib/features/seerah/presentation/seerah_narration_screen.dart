@@ -115,7 +115,7 @@ class SeerahNarrationScreen extends ConsumerWidget {
                         child: OutlinedButton.icon(
                           onPressed: () => context.pushReplacement(
                               '/seerah/$book/${current.narrations[position - 1].number}'),
-                          icon: const Icon(Icons.chevron_right, size: 18),
+                          icon: const Icon(Icons.chevron_left, size: 18),
                           label: const Text('السابق'),
                         ),
                       ),

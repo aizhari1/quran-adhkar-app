@@ -76,6 +76,15 @@ void main() {
     }
   });
 
+  test('a card previews the end of the narration, not the chain', () {
+    final book = _collection.books[1];
+    final long = book.narrations.first;
+    expect(long.preview.startsWith('…'), isTrue);
+    expect(long.text.endsWith(long.preview.substring(1)), isTrue);
+    // The head of a narration is its isnad; the preview must not be that.
+    expect(long.preview.startsWith('حدثنا'), isFalse);
+  });
+
   testWidgets('the path, a book, and one narration at 390', (tester) async {
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2.0;
@@ -100,7 +109,22 @@ void main() {
         builder: (_) => SeerahNarrationScreen(
             book: 61, number: _collection.books[1].narrations.first.number)));
     await settle(tester);
+    // The first narration has nothing before it, so only التالي shows.
+    expect(find.text('التالي'), findsOneWidget);
+    expect(find.text('السابق'), findsNothing);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/seerah_narration_390.png'));
+
+    // A narration in the middle of the book has both.
+    nav.pop();
+    await settle(tester);
+    nav.push(MaterialPageRoute<void>(
+        builder: (_) => SeerahNarrationScreen(
+            book: 61, number: _collection.books[1].narrations[1].number)));
+    await settle(tester);
+    expect(find.text('السابق'), findsOneWidget);
+    expect(find.text('التالي'), findsOneWidget);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/seerah_narration_mid_390.png'));
   });
 }

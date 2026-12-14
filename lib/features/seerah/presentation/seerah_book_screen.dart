@@ -110,7 +110,7 @@ class _NarrationCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    narration.text,
+                    narration.preview,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

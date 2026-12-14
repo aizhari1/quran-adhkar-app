@@ -9,6 +9,24 @@ class SeerahNarration {
 
   final int number;
   final String text;
+
+  /// The end of the narration, for a list card.
+  ///
+  /// The matn sits at the end of a narration and the isnad at the start, so a
+  /// preview that starts at the beginning shows a reader nothing but a chain of
+  /// names. The tail is the content, so the tail is what a card carries, with a
+  /// leading ellipsis to say it is the end of something longer. Short texts are
+  /// shown whole.
+  String get preview {
+    const window = 150;
+    if (text.length <= window) return text;
+    final tail = text.substring(text.length - window);
+    final firstSpace = tail.indexOf(' ');
+    final cut = firstSpace >= 0 && firstSpace < tail.length - 1
+        ? tail.substring(firstSpace + 1)
+        : tail;
+    return '…$cut';
+  }
 }
 
 /// One of Bukhari's books, in his own order and with its own numbering.

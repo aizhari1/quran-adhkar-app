@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/format/arabic_numbers.dart';
+import '../../../core/format/arabic_search.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../data/surah_metadata.dart';
@@ -80,31 +81,9 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
     if (_pending != null) _search(_pending!);
   }
 
-  /// Diacritics and the letter shapes people leave out when typing are dropped
-  /// before comparing, so «الرحمن» finds «ٱلرَّحۡمَٰنِ».
-  static String _norm(String input) {
-    var out = input;
-    const marks = [
-      '\u064B', '\u064C', '\u064D', '\u064E', '\u064F', '\u0650', '\u0651',
-      '\u0652', '\u0653', '\u0654', '\u0655', '\u0656', '\u0657', '\u0658',
-      '\u0670', '\u06D6', '\u06D7', '\u06D8', '\u06D9', '\u06DA', '\u06DB',
-      '\u06DC', '\u06DF', '\u06E0', '\u06E1', '\u06E2', '\u06E3', '\u06E4',
-      '\u06E7', '\u06E8', '\u06EA', '\u06EB', '\u06EC', '\u06ED', '\u0640',
-    ];
-    for (final mark in marks) {
-      out = out.replaceAll(mark, '');
-    }
-    return out
-        .replaceAll('ٱ', 'ا')
-        .replaceAll('أ', 'ا')
-        .replaceAll('إ', 'ا')
-        .replaceAll('آ', 'ا')
-        .replaceAll('ى', 'ي')
-        .replaceAll('ة', 'ه')
-        .replaceAll('ؤ', 'و')
-        .replaceAll('ئ', 'ي')
-        .replaceAll('\u0621', '');
-  }
+  /// The same normalisation the hadith search uses, so a query written one way
+  /// finds both the verse and the narration.
+  static String _norm(String input) => plainArabic(input);
 
   void _search(String raw) {
     final q = _norm(raw.trim());

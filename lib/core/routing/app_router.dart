@@ -35,6 +35,9 @@ import '../../features/seerah/presentation/seerah_screen.dart';
 import '../../features/city_prayers/presentation/city_prayers_screen.dart';
 import '../../features/hadith/presentation/hadith_screen.dart';
 import '../../features/hadith/presentation/hadith_detail_screen.dart';
+import '../../features/kutub/presentation/kutub_screen.dart';
+import '../../features/kutub/presentation/kutub_book_screen.dart';
+import '../../features/kutub/presentation/kutub_hadith_screen.dart';
 import '../../features/qibla/presentation/qibla_screen.dart';
 import '../../features/adhkar/presentation/adhkar_screen.dart';
 import '../../features/tasbeeh/presentation/tasbeeh_screen.dart';
@@ -278,6 +281,22 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/hadith/:n',
         builder: (context, state) => HadithDetailScreen(
           number: int.tryParse(state.pathParameters['n'] ?? '') ?? 1,
+        ),
+      ),
+      GoRoute(
+        path: '/kutub',
+        builder: (context, state) => const KutubScreen(),
+      ),
+      GoRoute(
+        path: '/kutub/:book',
+        builder: (context, state) =>
+            KutubBookScreen(book: state.pathParameters['book'] ?? 'bukhari'),
+      ),
+      GoRoute(
+        path: '/kutub/:book/:i',
+        builder: (context, state) => KutubHadithScreen(
+          book: state.pathParameters['book'] ?? 'bukhari',
+          index: int.tryParse(state.pathParameters['i'] ?? '') ?? 0,
         ),
       ),
       GoRoute(

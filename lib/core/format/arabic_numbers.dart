@@ -22,6 +22,18 @@ String arabicDigits(Object? value) {
   return buffer.toString();
 }
 
+/// ٣٤٬٥٣٢ — a count with the Arabic thousands separator, so a total of six
+/// books reads as a number instead of a run of digits.
+String arabicThousands(int value) {
+  final digits = value.abs().toString();
+  final buffer = StringBuffer(value < 0 ? '-' : '');
+  for (var i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) buffer.write('٬');
+    buffer.write(digits[i]);
+  }
+  return arabicDigits(buffer.toString());
+}
+
 /// Turns Arabic-Indic digits back into Latin ones, for parsing what a reader
 /// typed into a number field. Anything that is not an Arabic-Indic digit is
 /// left alone.

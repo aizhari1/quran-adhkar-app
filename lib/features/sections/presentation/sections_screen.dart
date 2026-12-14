@@ -109,6 +109,13 @@ class SectionsScreen extends ConsumerWidget {
       '/hadith',
       [Color(0xFF5C5238), Color(0xFF232620)]
     ),
+    (
+      'الكتب الستة',
+      'البخاري ومسلم والسنن الأربعة، كاملة وبلا إنترنت',
+      AppIcon.quran,
+      '/kutub',
+      [Color(0xFF44514A), Color(0xFF1C2622)]
+    ),
   ];
 
   @override

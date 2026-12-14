@@ -19,11 +19,17 @@ class IslamicBackground extends StatelessWidget {
                     Color(0xFF0E120F),
                     Color(0xFF131A12),
                   ]
-                : const [
-                    Color(0xFFFBF9F1),
-                    Color(0xFFF8FAF0),
-                    Color(0xFFEFEDE2),
-                  ],
+                : AppColors.season != null
+                    ? [
+                        AppColors.season!.paperTop,
+                        AppColors.season!.paperMid,
+                        AppColors.season!.paperBottom,
+                      ]
+                    : const [
+                        Color(0xFFFBF9F1),
+                        Color(0xFFF8FAF0),
+                        Color(0xFFEFEDE2),
+                      ],
           ),
         ),
         child: CustomPaint(painter: _Stars(), child: child),
@@ -37,7 +43,7 @@ class _Stars extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..color = AppColors.isDark
           ? const Color(0x1AD9B569)
-          : const Color(0x14415A36);
+          : (AppColors.season?.motif ?? const Color(0x14415A36));
     for (var x = 0.0; x < size.width + 90; x += 90) {
       for (var y = 0.0; y < size.height + 90; y += 90) {
         final path = Path();

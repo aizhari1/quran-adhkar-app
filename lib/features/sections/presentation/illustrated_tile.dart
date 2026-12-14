@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_colors.dart';
 
 /// Native vector artwork, not a borrowed photo. The icon and caption remain
 /// readable on the same surface in both app themes.
@@ -21,9 +22,21 @@ class IllustratedTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool hero;
 
+  /// A season pulls every tile towards its own accent, so the hub reads as one
+  /// occasion rather than the usual colours with a different background. Each
+  /// tile keeps its own light and shade; only the hue moves.
+  List<Color> get _painted {
+    final season = AppColors.season;
+    if (season == null) return colors;
+    return [
+      Color.lerp(colors.first, season.accent, 0.55)!,
+      Color.lerp(colors.last, season.accentDark, 0.65)!,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) => Material(
-        color: colors.last,
+        color: _painted.last,
         borderRadius: BorderRadius.circular(22),
         clipBehavior: Clip.antiAlias,
         child: Ink(
@@ -31,7 +44,7 @@ class IllustratedTile extends StatelessWidget {
             gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: colors),
+                colors: _painted),
             borderRadius: BorderRadius.circular(22),
             border: Border.all(color: const Color(0x55D6B47B)),
           ),

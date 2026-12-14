@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/theme/app_colors.dart';
+import 'core/seasonal/season.dart';
 import 'core/theme/islamic_background.dart';
 import 'core/notifications/adhkar_times.dart';
 import 'core/routing/app_router.dart';
@@ -133,12 +135,16 @@ class _QuranAdhkarAppState extends ConsumerState<QuranAdhkarApp>
             Brightness.dark;
     final isDark = settings.themeMode == ThemeMode.dark ||
         (settings.themeMode == ThemeMode.system && platformDark);
+    // The season is decided once here and read by every token that carries it,
+    // so the whole app changes together rather than screen by screen.
+    final season = settings.seasonalTheming ? seasonFor(DateTime.now()) : null;
+    AppColors.setSeason(season?.palette);
 
     return MaterialApp.router(
       // The palette is read by const subtrees, which Flutter will not rebuild on
       // its own. Keying the app to the theme rebuilds the whole tree when it
       // changes, so no part of the interface is left in the other theme.
-      key: ValueKey('theme-$isDark'),
+      key: ValueKey('theme-$isDark-${season?.kind}'),
       title: 'Quran & Adhkar',
       debugShowCheckedModeBanner: false,
       theme: isDark ? AppTheme.dark : AppTheme.light,

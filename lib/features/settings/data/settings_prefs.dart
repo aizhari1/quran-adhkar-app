@@ -20,6 +20,7 @@ class SettingsPrefs {
       morningAdhkarEnabled: p.getBool('${_prefix}morning') ?? true,
       eveningAdhkarEnabled: p.getBool('${_prefix}evening') ?? true,
       widgetAutoProgress: p.getBool('${_prefix}widget') ?? true,
+      seasonalTheming: p.getBool('${_prefix}season') ?? true,
     );
   }
 
@@ -34,6 +35,7 @@ class SettingsPrefs {
     await p.setBool('${_prefix}morning', s.morningAdhkarEnabled);
     await p.setBool('${_prefix}evening', s.eveningAdhkarEnabled);
     await p.setBool('${_prefix}widget', s.widgetAutoProgress);
+    await p.setBool('${_prefix}season', s.seasonalTheming);
   }
 
   ThemeMode _parseTheme(String v) {

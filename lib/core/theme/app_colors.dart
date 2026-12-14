@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../seasonal/season.dart';
+
 /// Sanctuary Editorial palette: a warm paper ground, olive as the working
 /// colour, gold kept for accents and rules only, and ink for text.
 ///
@@ -13,19 +15,37 @@ class AppColors {
   static bool get isDark => _dark;
   static void setDark(bool value) => _dark = value;
 
+  /// The season currently being worn, if any. A season repaints a handful of
+  /// tokens and leaves the rest alone: it is a coat of paint over the same
+  /// palette, never a second theme. Only the light palette moves, because the
+  /// dark ground is near-black and a seasonal paper there would fight the
+  /// contrast the dark theme exists to provide.
+  static SeasonPalette? _season;
+  static SeasonPalette? get season => _season;
+  static void setSeason(SeasonPalette? value) => _season = value;
+
   static Color _pick(int light, int dark) =>
       Color(_dark ? dark : light);
 
   // Olive family
-  static Color get deepEmerald => _pick(0xFF415A36, 0xFF7B9A5E);
-  static Color get deepEmeraldDark => _pick(0xFF33472B, 0xFF3E5533);
+  static Color get deepEmerald =>
+      (!_dark && _season != null) ? _season!.accent : _pick(0xFF415A36, 0xFF7B9A5E);
+  static Color get deepEmeraldDark => (!_dark && _season != null)
+      ? _season!.accentDark
+      : _pick(0xFF33472B, 0xFF3E5533);
   static Color get mutedGreen => _pick(0xFF899A5A, 0xFFA7B98A);
   static Color get softEmerald => _pick(0xFFB8BFA0, 0xFF4A5A3E);
 
   // Paper: in the dark theme these are the deep ground and the cards on it.
-  static Color get warmIvory => _pick(0xFFF8FAF0, 0xFF0E120F);
-  static Color get warmIvoryDark => _pick(0xFFEFEDE2, 0xFF151B16);
-  static Color get parchment => _pick(0xFFFBF9F1, 0xFF121814);
+  static Color get warmIvory => (!_dark && _season != null)
+      ? _season!.paperMid
+      : _pick(0xFFF8FAF0, 0xFF0E120F);
+  static Color get warmIvoryDark => (!_dark && _season != null)
+      ? _season!.paperBottom
+      : _pick(0xFFEFEDE2, 0xFF151B16);
+  static Color get parchment => (!_dark && _season != null)
+      ? _season!.paperTop
+      : _pick(0xFFFBF9F1, 0xFF121814);
   static Color get surfaceDark => _pick(0xFFF8FAF0, 0xFF0E120F);
   static Color get cardDark => _pick(0xFFFFFDF6, 0xFF1A211A);
 
@@ -46,13 +66,17 @@ class AppColors {
   static Color get badgeBorder => _pick(0x00000000, 0x26D9B569);
 
   // Gold: the pale swatch is a wash, the deep one is for ink-level contrast.
-  static Color get mutedGold => _pick(0xFFA8842C, 0xFFD9B569);
-  static Color get mutedGoldLight => _pick(0xFFC39A3E, 0xFFE7C77E);
+  static Color get mutedGold =>
+      (!_dark && _season != null) ? _season!.gold : _pick(0xFFA8842C, 0xFFD9B569);
+  static Color get mutedGoldLight => (!_dark && _season != null)
+      ? _season!.goldLight
+      : _pick(0xFFC39A3E, 0xFFE7C77E);
   static Color get goldPale => _pick(0xFFF4EFB1, 0xFFF4EFB1);
   static Color get goldGlow => _pick(0x33A8842C, 0x33D9B569);
 
   // Sand
-  static Color get sand => _pick(0xFFD9D1BD, 0xFF2E382C);
+  static Color get sand =>
+      (!_dark && _season != null) ? _season!.sand : _pick(0xFFD9D1BD, 0xFF2E382C);
   static Color get bergamot => _pick(0xFF3F2A2D, 0xFFD9C7BE);
 
   // Ink

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/seasonal/season.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/notifications/notification_service.dart';
@@ -27,6 +28,10 @@ class AppSettingsState {
   final bool eveningAdhkarEnabled;
   final bool widgetAutoProgress;
 
+  /// Seasons are on by default: the app should mark Ramadan without being asked
+  /// to, and one row in settings turns the whole thing off.
+  final bool seasonalTheming;
+
   const AppSettingsState({
     this.languageCode = 'ar',
     this.themeMode = ThemeMode.system,
@@ -37,6 +42,7 @@ class AppSettingsState {
     this.morningAdhkarEnabled = true,
     this.eveningAdhkarEnabled = true,
     this.widgetAutoProgress = true,
+    this.seasonalTheming = true,
   });
 
   AppSettingsState copyWith({
@@ -49,6 +55,7 @@ class AppSettingsState {
     bool? morningAdhkarEnabled,
     bool? eveningAdhkarEnabled,
     bool? widgetAutoProgress,
+    bool? seasonalTheming,
   }) {
     return AppSettingsState(
       languageCode: languageCode ?? this.languageCode,
@@ -60,6 +67,7 @@ class AppSettingsState {
       morningAdhkarEnabled: morningAdhkarEnabled ?? this.morningAdhkarEnabled,
       eveningAdhkarEnabled: eveningAdhkarEnabled ?? this.eveningAdhkarEnabled,
       widgetAutoProgress: widgetAutoProgress ?? this.widgetAutoProgress,
+      seasonalTheming: seasonalTheming ?? this.seasonalTheming,
     );
   }
 }
@@ -97,6 +105,11 @@ class AppSettingsNotifier extends StateNotifier<AppSettingsState> {
 
   void setLanguage(String code) {
     state = state.copyWith(languageCode: code);
+    _persist();
+  }
+
+  void setSeasonalTheming(bool value) {
+    state = state.copyWith(seasonalTheming: value);
     _persist();
   }
 
@@ -230,6 +243,13 @@ class SettingsScreen extends ConsumerWidget {
           _AppearanceTiles(
             mode: s.themeMode,
             onPick: n.setThemeMode,
+          ),
+          SwitchListTile(
+            title: const Text('المظهر الموسمي'),
+            subtitle: Text(_seasonCaption(s.seasonalTheming)),
+            value: s.seasonalTheming,
+            activeColor: AppColors.mutedGoldLight,
+            onChanged: n.setSeasonalTheming,
           ),
           const SizedBox(height: 6),
           _SectionHeader('الإشعارات والأذكار'),
@@ -1183,4 +1203,13 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
       ],
     );
   }
+}
+
+/// What the seasonal row says under its title: the occasion it is showing, or
+/// plainly that nothing is on and the usual look is in force.
+String _seasonCaption(bool enabled) {
+  if (!enabled) return 'مقفول — التطبيق بمظهره المعتاد';
+  final season = seasonFor(DateTime.now());
+  if (season == null) return 'مفيش مناسبة دلوقتي — المظهر المعتاد شغال';
+  return 'شغّال دلوقتي: ${season.caption}';
 }

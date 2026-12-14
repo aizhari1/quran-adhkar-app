@@ -14,6 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
+import 'package:quran_adhkar_app/core/theme/app_colors.dart';
+import 'package:quran_adhkar_app/core/seasonal/season.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/features/hadith/data/hadith_repository.dart';
 import 'package:quran_adhkar_app/features/hadith/presentation/hadith_screen.dart';
@@ -117,6 +119,18 @@ void main() {
   testWidgets('hadith detail on a small phone', (tester) async {
     await shoot(tester, const HadithDetailScreen(number: 1), 'hadith_detail_small',
         logical: const Size(360, 640));
+  });
+
+  testWidgets('sections in Ramadan', (tester) async {
+    AppColors.setSeason(seasonFor(DateTime(2026, 2, 20))!.palette);
+    await shoot(tester, const SectionsScreen(), 'sections_ramadan');
+    AppColors.setSeason(null);
+  });
+
+  testWidgets('sections on Eid al-Fitr', (tester) async {
+    AppColors.setSeason(seasonFor(DateTime(2026, 3, 20))!.palette);
+    await shoot(tester, const SectionsScreen(), 'sections_eid');
+    AppColors.setSeason(null);
   });
 
   testWidgets('sebha', (tester) async {

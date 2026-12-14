@@ -82,6 +82,8 @@ void main() {
       tafsir: tafsir,
     )));
     await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.takeException(), isNull,
+        reason: 'the card must not overflow: $name');
     await expectLater(
         find.byType(AyahShareCard), matchesGoldenFile('goldens/$name.png'));
   }
@@ -90,14 +92,39 @@ void main() {
     await shoot(tester, _tafsirAt(0), 'ayah_card_full_390');
   });
 
-  /// The longest prefix of a real tafsir that still fits at the floor size,
-  /// so the still shows the card at its smallest allowed setting.
+  /// The room the card leaves for the tafsir, computed the same way the card
+  /// computes it, so the still lands on the smallest allowed size.
+  double _room(double cardWidth, double cardHeight) {
+    final width = cardWidth - 56;
+    double h(String v, TextStyle st) {
+      final p = TextPainter(
+        text: TextSpan(text: v, style: st),
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.center,
+      )..layout(maxWidth: width);
+      return p.height;
+    }
+
+    return cardHeight -
+        40 -
+        26 -
+        h(_verses[0]['text'] as String, AyahShareCard.ayahStyle) -
+        14 -
+        1 -
+        12 -
+        h('يونس ١', const TextStyle(fontFamily: 'IBMPlexSansArabic', fontSize: 12)) -
+        14 -
+        12 -
+        (14 + 4 + 16);
+  }
+
   String _atFloor() {
     final full = '${_tafsirAt(1)} ${_tafsirAt(2)}';
+    final room = _room(358, 358 * 5 / 4);
     String best = '';
     for (var n = 20; n <= full.length; n += 5) {
       final candidate = full.substring(0, n);
-      if (AyahShareCard.tafsirSizeFor(candidate, 302, 111.9) ==
+      if (AyahShareCard.tafsirSizeFor(candidate, 302, room) ==
           AyahShareCard.tafsirFloor) {
         best = candidate;
       }

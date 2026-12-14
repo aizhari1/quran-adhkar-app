@@ -321,6 +321,30 @@ class AyahShareCard extends StatelessWidget {
     return null;
   }
 
+  /// The height [value] takes when laid out at [style] across [width], measured
+  /// the way the renderer measures it.
+  static double _heightOf(String value, TextStyle style, double width) {
+    final painter = TextPainter(
+      text: TextSpan(text: value, style: style),
+      textDirection: TextDirection.rtl,
+      textAlign: TextAlign.center,
+    )..layout(maxWidth: width);
+    return painter.height;
+  }
+
+  static const TextStyle ayahStyle = TextStyle(
+    fontFamily: 'ScheherazadeNew',
+    fontSize: 27,
+    height: 2.0,
+    color: Color(0xFFEFEBE0),
+  );
+
+  static const double _padTop = 40;
+  static const double _padBottom = 26;
+  static const double _padSide = 28;
+  static const double _footerHeight = 14;
+  static const double _tafsirChrome = 14 + 4 + 16; // gap, gap, label
+
   @override
   Widget build(BuildContext context) => AspectRatio(
         aspectRatio: 4 / 5,
@@ -333,13 +357,29 @@ class AyahShareCard extends StatelessWidget {
             ),
           ),
           child: LayoutBuilder(builder: (context, constraints) {
-            const horizontal = 28.0;
-            final width = constraints.maxWidth - horizontal * 2;
-            // A quarter of the card is the most the commentary may take before
-            // the ayah stops being the thing the picture is about.
-            final budget = constraints.maxHeight * 0.25;
+            final width = constraints.maxWidth - _padSide * 2;
+            // What the card actually has left for the tafsir, measured, not
+            // budgeted: everything else on the card is laid out first, and the
+            // remainder is the room. A share of the card would have been a guess
+            // and would clip on a long ayah.
+            final ayahHeight = _heightOf(text, ayahStyle, width);
+            final referenceHeight = _heightOf(reference,
+                AppTypography.ui(AppTypography.labelSize,
+                    color: const Color(0xFFD9B569)), width);
+            final room = constraints.maxHeight -
+                _padTop -
+                _padBottom -
+                ayahHeight -
+                14 - // gap
+                1 - // rule
+                12 - // gap
+                referenceHeight -
+                _footerHeight -
+                12; // gap above the footer
             final shown = (tafsir ?? '').trim();
-            final size = shown.isEmpty ? null : tafsirSizeFor(shown, width, budget);
+            final size = shown.isEmpty
+                ? null
+                : tafsirSizeFor(shown, width, room - _tafsirChrome);
             return Stack(
               children: [
                 Positioned(
@@ -360,7 +400,7 @@ class AyahShareCard extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
-                      horizontal, 40, horizontal, 26),
+                      _padSide, _padTop, _padSide, _padBottom),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -369,12 +409,7 @@ class AyahShareCard extends StatelessWidget {
                         text,
                         textDirection: TextDirection.rtl,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: 'ScheherazadeNew',
-                          fontSize: 27,
-                          height: 2.0,
-                          color: Color(0xFFEFEBE0),
-                        ),
+                        style: ayahStyle,
                       ),
                       const SizedBox(height: 14),
                       Container(

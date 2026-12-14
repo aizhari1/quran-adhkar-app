@@ -75,6 +75,13 @@ class SectionsScreen extends ConsumerWidget {
   /// as "coming soon".
   static const _learn = [
     (
+      'أسماء الله الحسنى',
+      'التسعة والتسعون كما وردت في رواية الترمذي',
+      AppIcon.star,
+      '/asma',
+      [Color(0xFF4B4E6B), Color(0xFF212231)]
+    ),
+    (
       'الأحاديث',
       'الأربعون النووية، نصها كما ورد',
       AppIcon.mushafOpen,

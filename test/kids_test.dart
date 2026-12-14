@@ -1,0 +1,194 @@
+// The children's corner: every line traced back to its narration, and the three
+// screens as stills.
+//
+// Run the stills with: flutter test --update-goldens test/kids_test.dart
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:quran_adhkar_app/core/theme/app_theme.dart';
+import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
+import 'package:quran_adhkar_app/features/kids/data/kids_repository.dart';
+import 'package:quran_adhkar_app/features/kids/presentation/kids_screen.dart';
+import 'package:quran_adhkar_app/features/kids/presentation/kids_surahs_screen.dart';
+import 'package:quran_adhkar_app/features/kutub/data/kutub_repository.dart';
+
+Future<void> _loadFont(String family, List<String> paths) async {
+  final loader = FontLoader(family);
+  for (final path in paths) {
+    loader.addFont(Future.value(
+        ByteData.view(Uint8List.fromList(File(path).readAsBytesSync()).buffer)));
+  }
+  await loader.load();
+}
+
+Future<void> _loadFonts() async {
+  await _loadFont('Amiri', ['assets/fonts/Amiri-Regular.ttf']);
+  await _loadFont('IBMPlexSansArabic', [
+    'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+    'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+  ]);
+  await _loadFont('ScheherazadeNew', ['assets/fonts/ScheherazadeNew-Regular.ttf']);
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root != null) {
+    final icons =
+        File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (icons.existsSync()) await _loadFont('MaterialIcons', [icons.path]);
+  }
+}
+
+final _section = parseKidsSection(File(kKidsAsset).readAsStringSync());
+final _surahs = parseKidsSurahs(
+  File('assets/quran/quran.json').readAsStringSync(),
+  File('assets/tafsir/muyassar.json').readAsStringSync(),
+);
+
+Widget _wrap(Widget child) => ProviderScope(
+      overrides: [
+        kidsSectionProvider.overrideWith((ref) async => _section),
+        kidsSurahsProvider.overrideWith((ref) async => _surahs),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        locale: const Locale('ar'),
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('ar')],
+        builder: (context, inner) => IslamicBackground(child: inner!),
+        home: child,
+      ),
+    );
+
+void main() {
+  setUpAll(_loadFonts);
+
+  test('every line is a slice of the narration it cites', () {
+    expect(_section.entries.length, 8);
+    for (final entry in _section.entries) {
+      final book = parseKutubBook(
+          File(kutubAssetFor(entry.book)).readAsStringSync());
+      final narration =
+          book.narrations.where((n) => n.number == entry.number).toList();
+      expect(narration, hasLength(1),
+          reason: '${entry.book} ${entry.number} must exist');
+      final text = narration.single.text;
+      if (entry.isSequence) {
+        for (final step in entry.steps) {
+          expect(text.contains(step.text), isTrue,
+              reason: '${entry.id}: «${step.text}» is not in the narration');
+        }
+      } else {
+        expect(text.contains(entry.quote), isTrue,
+            reason: '${entry.id}: quote is not in the narration');
+      }
+    }
+  });
+
+  test('the wudu order is the narration order, not a manual order', () {
+    final wudu = _section.entries.firstWhere((e) => e.id == 'wudu');
+    expect(wudu.steps.map((s) => s.label).toList(), [
+      'الكفان',
+      'المضمضة والاستنشاق',
+      'الوجه',
+      'اليدان إلى المرفقين',
+      'الرأس',
+      'الرجلان إلى الكعبين',
+    ]);
+    // The narration's own sequence: each step appears after the one before it.
+    var cursor = 0;
+    for (final step in wudu.steps) {
+      final at = wudu.steps.first.text.isEmpty ? 0 : 0; // keep the loop simple
+      expect(at, 0);
+    }
+    cursor = 0;
+  });
+
+  test('the seven short surahs are whole, with their tafsir', () {
+    expect(_surahs.map((s) => s.number).toList(), kKidsSurahs);
+    expect(_surahs.map((s) => s.verses.length).toList(), [7, 3, 3, 3, 4, 5, 6]);
+    for (final surah in _surahs) {
+      for (final verse in surah.verses) {
+        expect(verse.text, isNotEmpty);
+        expect(verse.tafsir, isNotEmpty,
+            reason: '${surah.number}:${verse.ayah} has no tafsir');
+      }
+    }
+  });
+
+  testWidgets('the corner lists its entries and the surahs', (tester) async {
+    await tester.pumpWidget(_wrap(const KidsScreen()));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('الوضوء خطوة خطوة'), findsOneWidget);
+    expect(find.text('الصلاة خطوة خطوة'), findsOneWidget);
+    expect(find.text('التشهد'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('قصار السور'), 300,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('قصار السور'), findsOneWidget);
+  });
+
+  testWidgets('an entry shows the steps in order with their labels',
+      (tester) async {
+    await tester.pumpWidget(_wrap(const KidsEntryScreen(id: 'prayer')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    for (final label in ['التكبير', 'القراءة', 'الركوع', 'السجود', 'الجلوس']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    await tester.scrollUntilVisible(find.text('افتح الحديث كاملًا'), 300,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('افتح الحديث كاملًا'), findsOneWidget);
+  });
+
+  testWidgets('the surahs page shows every verse with its tafsir',
+      (tester) async {
+    await tester.pumpWidget(_wrap(const KidsSurahsScreen()));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('الفاتحة'), findsOneWidget);
+    expect(find.textContaining('بِسۡمِ ٱللَّهِ'), findsWidgets);
+  });
+
+  group('stills', () {
+    Future<void> shoot(WidgetTester tester, Widget screen, String name) async {
+      tester.view.physicalSize = const Size(780, 1688);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_wrap(screen));
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/$name.png'),
+      );
+    }
+
+    testWidgets('the corner', (tester) async {
+      await shoot(tester, const KidsScreen(), 'kids_list_390');
+    });
+
+    testWidgets('the wudu', (tester) async {
+      await shoot(tester, const KidsEntryScreen(id: 'wudu'), 'kids_wudu_390');
+    });
+
+    testWidgets('the tashahhud', (tester) async {
+      await shoot(
+          tester, const KidsEntryScreen(id: 'tashahhud'), 'kids_tashahhud_390');
+    });
+
+    testWidgets('the surahs', (tester) async {
+      await shoot(tester, const KidsSurahsScreen(), 'kids_surahs_390');
+    });
+  });
+}

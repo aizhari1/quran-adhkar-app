@@ -38,6 +38,8 @@ import '../../features/hadith/presentation/hadith_detail_screen.dart';
 import '../../features/kutub/presentation/kutub_screen.dart';
 import '../../features/kutub/presentation/kutub_book_screen.dart';
 import '../../features/kutub/presentation/kutub_hadith_screen.dart';
+import '../../features/kids/presentation/kids_screen.dart';
+import '../../features/kids/presentation/kids_surahs_screen.dart';
 import '../../features/qibla/presentation/qibla_screen.dart';
 import '../../features/adhkar/presentation/adhkar_screen.dart';
 import '../../features/tasbeeh/presentation/tasbeeh_screen.dart';
@@ -291,6 +293,26 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/kutub/:book',
         builder: (context, state) =>
             KutubBookScreen(book: state.pathParameters['book'] ?? 'bukhari'),
+      ),
+      GoRoute(
+        path: '/kutub/:book/by/:n',
+        builder: (context, state) => KutubHadithScreen(
+          book: state.pathParameters['book'] ?? 'bukhari',
+          number: state.pathParameters['n'],
+        ),
+      ),
+      GoRoute(
+        path: '/kids',
+        builder: (context, state) => const KidsScreen(),
+      ),
+      GoRoute(
+        path: '/kids/entry/:id',
+        builder: (context, state) =>
+            KidsEntryScreen(id: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: '/kids/surahs',
+        builder: (context, state) => const KidsSurahsScreen(),
       ),
       GoRoute(
         path: '/kutub/:book/:i',

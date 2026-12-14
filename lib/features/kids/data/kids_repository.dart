@@ -1,0 +1,152 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// The children's corner.
+///
+/// Every line here is a slice of a narration that already ships in the app, cut
+/// from the vocalised text by `tool/build_kids.py` and asserted to be present in
+/// that narration. The app adds no sentence about the religion: it orders the
+/// Prophet's own words and, on the card, opens the narration whole.
+const String kKidsAsset = 'assets/kids/kids.json';
+
+class KidsStep {
+  const KidsStep({required this.label, required this.text});
+
+  /// The position's name, taken from the narration's own word for it.
+  final String label;
+
+  /// The narration's words for this step, verbatim.
+  final String text;
+}
+
+class KidsEntry {
+  const KidsEntry({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.book,
+    required this.number,
+    required this.steps,
+    required this.quote,
+  });
+
+  final String id;
+  final String title;
+  final String subtitle;
+
+  /// The collection the words come from, and the number it gives them.
+  final String book;
+  final String number;
+
+  final List<KidsStep> steps;
+
+  /// A single passage, when the entry is one sentence rather than a sequence.
+  final String quote;
+
+  bool get isSequence => steps.isNotEmpty;
+}
+
+class KidsSection {
+  const KidsSection({
+    required this.title,
+    required this.note,
+    required this.entries,
+  });
+
+  final String title;
+  final String note;
+  final List<KidsEntry> entries;
+}
+
+KidsSection parseKidsSection(String raw) {
+  final map = jsonDecode(raw) as Map<String, dynamic>;
+  return KidsSection(
+    title: map['title'] as String,
+    note: (map['note'] as String?) ?? '',
+    entries: [
+      for (final e in (map['entries'] as List<dynamic>))
+        KidsEntry(
+          id: (e as Map<String, dynamic>)['id'] as String,
+          title: e['title'] as String,
+          subtitle: (e['subtitle'] as String?) ?? '',
+          book: e['book'] as String,
+          number: '${e['number']}',
+          quote: (e['quote'] as String?) ?? '',
+          steps: [
+            for (final s in ((e['steps'] as List<dynamic>?) ?? const []))
+              KidsStep(
+                label: (s as Map<String, dynamic>)['label'] as String,
+                text: s['text'] as String,
+              ),
+          ],
+        ),
+    ],
+  );
+}
+
+/// One short surah, read from the app's own mushaf with its الميسر tafsir.
+class KidsSurah {
+  const KidsSurah({required this.number, required this.name, required this.verses});
+
+  final int number;
+  final String name;
+  final List<KidsVerse> verses;
+}
+
+class KidsVerse {
+  const KidsVerse({required this.ayah, required this.text, required this.tafsir});
+
+  final int ayah;
+  final String text;
+  final String tafsir;
+}
+
+/// The surahs a child learns first, in mushaf order.
+const List<int> kKidsSurahs = [1, 103, 108, 110, 112, 113, 114];
+
+const Map<int, String> _surahNames = {
+  1: 'الفاتحة',
+  103: 'العصر',
+  108: 'الكوثر',
+  110: 'النصر',
+  112: 'الإخلاص',
+  113: 'الفلق',
+  114: 'الناس',
+};
+
+List<KidsSurah> parseKidsSurahs(String quranRaw, String tafsirRaw) {
+  final pages = jsonDecode(quranRaw) as List<dynamic>;
+  final tafsir = jsonDecode(tafsirRaw) as Map<String, dynamic>;
+  final bySurah = <int, List<KidsVerse>>{};
+  for (final page in pages) {
+    for (final row in page as List<dynamic>) {
+      final surah = (row as List<dynamic>)[0] as int;
+      if (!kKidsSurahs.contains(surah)) continue;
+      final ayah = row[1] as int;
+      bySurah.putIfAbsent(surah, () => []).add(KidsVerse(
+            ayah: ayah,
+            text: row[2] as String,
+            tafsir: (tafsir['$surah:$ayah'] as String?) ?? '',
+          ));
+    }
+  }
+  return [
+    for (final n in kKidsSurahs)
+      KidsSurah(
+        number: n,
+        name: _surahNames[n]!,
+        verses: bySurah[n] ?? const [],
+      ),
+  ];
+}
+
+final kidsSectionProvider = FutureProvider<KidsSection>((ref) async =>
+    parseKidsSection(await rootBundle.loadString(kKidsAsset)));
+
+final kidsSurahsProvider = FutureProvider<List<KidsSurah>>((ref) async {
+  final quran = await rootBundle.loadString('assets/quran/quran.json');
+  final tafsir = await rootBundle.loadString('assets/tafsir/muyassar.json');
+  return parseKidsSurahs(quran, tafsir);
+});

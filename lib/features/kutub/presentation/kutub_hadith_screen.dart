@@ -18,11 +18,19 @@ class KutubHadithScreen extends ConsumerWidget {
   const KutubHadithScreen({
     super.key,
     required this.book,
-    required this.index,
+    this.index,
+    this.number,
   });
 
   final String book;
-  final int index;
+
+  /// The narration's position in its book, when the reader came from the book's
+  /// list or a search result.
+  final int? index;
+
+  /// The collection's own number, when the reader came from a citation (the
+  /// children's corner cites by number, not by position).
+  final String? number;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,13 +40,19 @@ class KutubHadithScreen extends ConsumerWidget {
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => const Scaffold(body: Center(child: Text('تعذّر التحميل'))),
       data: (data) {
-        if (index < 0 || index >= data.narrations.length) {
+        var at = index;
+        if (at == null && number != null) {
+          final found = data.narrations.indexWhere((n) => n.number == number);
+          at = found < 0 ? null : found;
+        }
+        if (at == null || at < 0 || at >= data.narrations.length) {
           return Scaffold(
             appBar: AppBar(title: Text(data.info.nameAr)),
             body: const Center(child: Text('لا نص في هذا الموضع')),
           );
         }
-        final narration = data.narrations[index];
+        final position = at;
+        final narration = data.narrations[position];
         return Scaffold(
           appBar: AppBar(
             title: Text(
@@ -97,22 +111,22 @@ class KutubHadithScreen extends ConsumerWidget {
                 const SizedBox(height: 18),
                 Row(
                   children: [
-                    if (index > 0)
+                    if (position > 0)
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () => context
-                              .pushReplacement('/kutub/$book/${index - 1}'),
+                              .pushReplacement('/kutub/$book/${position - 1}'),
                           icon: const Icon(Icons.chevron_left, size: 18),
                           label: const Text('السابق'),
                         ),
                       ),
-                    if (index > 0 && index < data.narrations.length - 1)
+                    if (position > 0 && position < data.narrations.length - 1)
                       const SizedBox(width: 10),
-                    if (index < data.narrations.length - 1)
+                    if (position < data.narrations.length - 1)
                       Expanded(
                         child: FilledButton.icon(
                           onPressed: () => context
-                              .pushReplacement('/kutub/$book/${index + 1}'),
+                              .pushReplacement('/kutub/$book/${position + 1}'),
                           icon: const Icon(Icons.chevron_right, size: 18),
                           label: const Text('التالي'),
                         ),

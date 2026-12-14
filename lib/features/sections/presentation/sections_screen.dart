@@ -110,6 +110,13 @@ class SectionsScreen extends ConsumerWidget {
       [Color(0xFF5C5238), Color(0xFF232620)]
     ),
     (
+      'ركن الأطفال',
+      'الصلاة والوضوء والتشهد، بكلمات الحديث نفسه',
+      AppIcon.heart,
+      '/kids',
+      [Color(0xFF4E4459), Color(0xFF232029)]
+    ),
+    (
       'الكتب الستة',
       'البخاري ومسلم والسنن الأربعة، كاملة وبلا إنترنت',
       AppIcon.quran,

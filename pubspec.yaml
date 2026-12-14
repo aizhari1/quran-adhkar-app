@@ -46,6 +46,7 @@ flutter:
     - assets/adhan/
     - assets/hadith/
     - assets/asma/
+    - assets/seerah/
     - assets/images/
 
   # The mushaf text carries Uthmani marks (U+06E1 and friends). Without these

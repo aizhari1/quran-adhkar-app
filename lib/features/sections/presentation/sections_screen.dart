@@ -89,6 +89,13 @@ class SectionsScreen extends ConsumerWidget {
       [Color(0xFF4B4E6B), Color(0xFF212231)]
     ),
     (
+      'السيرة النبوية',
+      'بدء الوحي والمناقب والمغازي، بترتيب البخاري',
+      AppIcon.kaaba,
+      '/seerah',
+      [Color(0xFF4E4A38), Color(0xFF232520)]
+    ),
+    (
       'الأحاديث',
       'الأربعون النووية، نصها كما ورد',
       AppIcon.mushafOpen,

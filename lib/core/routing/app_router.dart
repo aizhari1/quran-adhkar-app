@@ -26,6 +26,7 @@ import '../../features/qibla/data/compass.dart';
 import '../../features/qibla/presentation/place_picker.dart';
 import '../../features/radio/presentation/radio_screen.dart';
 import '../../features/asma/presentation/asma_screen.dart';
+import '../../features/city_prayers/presentation/city_prayers_screen.dart';
 import '../../features/hadith/presentation/hadith_screen.dart';
 import '../../features/hadith/presentation/hadith_detail_screen.dart';
 import '../../features/qibla/presentation/qibla_screen.dart';
@@ -217,6 +218,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             ),
           );
         },
+      ),
+      GoRoute(
+        path: '/cities-prayers',
+        builder: (context, state) => const CityPrayersScreen(),
       ),
       GoRoute(
         path: '/asma',

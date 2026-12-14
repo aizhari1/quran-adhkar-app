@@ -48,6 +48,13 @@ class SectionsScreen extends ConsumerWidget {
       [Color(0xFF3F4E65), Color(0xFF15272A)]
     ),
     (
+      'صلوات المدن',
+      'شهر كامل لكل مدينة تحفظها',
+      AppIcon.calendar,
+      '/cities-prayers',
+      [Color(0xFF3C5A56), Color(0xFF15292A)]
+    ),
+    (
       'الختمة',
       'خطّط لختمتك وتابع تقدّمك',
       AppIcon.mushafOpen,

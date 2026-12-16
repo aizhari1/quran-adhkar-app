@@ -421,6 +421,12 @@ class _AyahScreenState extends State<AyahScreen> {
                       onPickReciter: _pickReciter,
                     ),
                     const SizedBox(height: 8),
+                    _Pill(
+                      icon: AppIcon.mic,
+                      label: 'القارئ: ${_reciter.name}',
+                      onTap: _pickReciter,
+                    ),
+                    const SizedBox(height: 8),
                     _AyahActionsRow(
                       tafsirOpen: _tafsirOpen,
                       onTafsir: () =>
@@ -456,7 +462,7 @@ class _TopBar extends StatelessWidget {
       child: Row(
         children: [
           _CircleButton(
-            icon: AppIcon.back,
+            icon: AppIcon.next,
             onTap: () => context.canPop() ? context.pop() : context.go('/home'),
           ),
           const Spacer(),
@@ -653,7 +659,9 @@ class _Controls extends StatelessWidget {
     return Row(
       children: [
         _Pill(
-          icon: AppIcon.back,
+          // Back is to the right in Arabic; AppIcon.next is the one drawn
+          // pointing right.
+          icon: AppIcon.next,
           label: 'السابقة',
           onTap: canPrev ? onPrev : null,
         ),
@@ -667,14 +675,9 @@ class _Controls extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        _Pill(
-          icon: AppIcon.mic,
-          label: 'القارئ',
-          onTap: onPickReciter,
-        ),
         const SizedBox(width: 8),
         _Pill(
-          icon: AppIcon.next,
+          icon: AppIcon.back,
           label: 'التالية',
           onTap: canNext ? onNext : null,
         ),
@@ -725,7 +728,7 @@ class _AyahActionsRow extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: _Pill(
-                icon: AppIcon.next,
+                icon: AppIcon.back,
                 label: deferred > 0 ? 'بعدين ($deferred)' : 'بعدين',
                 onTap: onDefer,
               ),

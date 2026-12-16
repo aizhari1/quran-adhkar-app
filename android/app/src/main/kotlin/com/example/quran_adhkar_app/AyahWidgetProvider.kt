@@ -51,6 +51,9 @@ class AyahWidgetProvider : AppWidgetProvider() {
         private const val KEY_TEXT = "flutter.ayah_overlay_text"
         private const val KEY_REF = "flutter.ayah_overlay_ref"
         const val ACTION_NEXT = "com.example.quran_adhkar_app.NEXT_AYAH_WIDGET"
+        const val ACTION_PREV = "com.example.quran_adhkar_app.PREV_AYAH_WIDGET"
+        const val ACTION_READ = "com.example.quran_adhkar_app.READ_AYAH_WIDGET"
+        const val ACTION_LATER = "com.example.quran_adhkar_app.LATER_AYAH_WIDGET"
 
         /// The ayah the widget is currently showing, as an in-app route.
         fun routeOf(context: Context): String? {
@@ -114,6 +117,61 @@ class AyahWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.ayahref, pending)
+
+            val reference = items.getOrNull(
+                Math.floorMod(prefs.getInt(KEY_INDEX, 0), items.size)
+            )?.second
+
+            views.setOnClickPendingIntent(R.id.ayahprev, broadcast(context, ACTION_PREV, 5))
+            views.setOnClickPendingIntent(R.id.ayahnext, broadcast(context, ACTION_NEXT, 6))
+            views.setOnClickPendingIntent(R.id.ayahread, broadcast(context, ACTION_READ, 7))
+            views.setOnClickPendingIntent(R.id.ayahlater, broadcast(context, ACTION_LATER, 8))
+
+            views.setOnClickPendingIntent(
+                R.id.ayahlisten,
+                broadcast(context, ACTION_LISTEN, 9)
+            )
+
+            val tafsirIntent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                reference?.let {
+                    val parts = it.split(":")
+                    if (parts.size == 2) {
+                        putExtra("route", "/ayah?surah=${parts[0].trim()}&ayah=${parts[1].trim()}&tafsir=1")
+                    }
+                }
+            }
+            views.setOnClickPendingIntent(
+                R.id.ayahtafsir,
+                PendingIntent.getActivity(
+                    context,
+                    10,
+                    tafsirIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+
+            // Sizes the launcher hands out: the small square keeps the four that
+            // move, the taller cards get the rest.
+            val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
+            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+            val showRead = minWidth >= 250 && minHeight >= 150
+            val showTafsir = minWidth >= 250
+            views.setViewVisibility(
+                R.id.ayahread,
+                if (showRead) android.view.View.VISIBLE else android.view.View.GONE
+            )
+            views.setViewVisibility(
+                R.id.ayahtafsir,
+                if (showTafsir) android.view.View.VISIBLE else android.view.View.GONE
+            )
+            val read = reference != null &&
+                prefs.getString("flutter.ayah_read_$reference", null) != null
+            views.setTextViewText(
+                R.id.ayahread,
+                if (read) "✓ قريتها" else "صح قريت"
+            )
 
             // Listening needs the app: Android cannot start the recitation from
             // a widget, so this opens the ayah with play=1 and the screen

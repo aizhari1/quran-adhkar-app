@@ -159,6 +159,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           surah: int.tryParse(state.uri.queryParameters['surah'] ?? ''),
           ayah: int.tryParse(state.uri.queryParameters['ayah'] ?? ''),
           autoplay: state.uri.queryParameters['play'] == '1',
+          openTafsir: state.uri.queryParameters['tafsir'] == '1',
         ),
       ),
       GoRoute(

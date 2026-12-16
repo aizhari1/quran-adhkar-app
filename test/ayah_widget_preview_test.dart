@@ -29,29 +29,61 @@ Widget _frame({required double width, required double height, required Widget ch
   );
 }
 
-Widget _ayahWidget({required double width, required double height, required double fontSize, bool compact = false}) {
+Widget _control(String label, {double size = 10, bool bold = false, double pad = 6}) => Padding(
+      padding: EdgeInsets.symmetric(horizontal: pad, vertical: 6),
+      child: Text(label,
+          style: TextStyle(
+              fontFamily: 'ScheherazadeNew',
+              fontSize: size,
+              fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
+              color: _green)),
+    );
+
+Widget _ayahWidget({
+  required double width,
+  required double height,
+  required double fontSize,
+  bool showRead = true,
+  bool showTafsir = true,
+}) {
   return _frame(
     width: width,
     height: height,
-    padding: EdgeInsets.fromLTRB(14, compact ? 8 : 12, 14, compact ? 6 : 10),
+    padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
     child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Expanded(
           child: Center(
             child: Text(
               'وَقُل رَّبِّ زِدْنِي عِلْمًا',
               textAlign: TextAlign.center,
-              maxLines: compact ? 2 : 4,
+              maxLines: 6,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'ScheherazadeNew', fontSize: fontSize, height: 1.55, color: _ink),
+              style: TextStyle(
+                  fontFamily: 'ScheherazadeNew',
+                  fontSize: fontSize,
+                  height: 1.55,
+                  color: _ink),
             ),
           ),
         ),
-        Container(width: 18, height: 1, color: _gold.withOpacity(0.4)),
-        SizedBox(height: compact ? 3 : 5),
         Text('طه ١١٤',
-            style: TextStyle(fontFamily: 'ScheherazadeNew', fontSize: compact ? 10 : 11, color: _gold)),
+            style: TextStyle(fontFamily: 'ScheherazadeNew', fontSize: 11, color: _gold)),
+        Container(
+            width: 18,
+            height: 1,
+            margin: const EdgeInsets.only(top: 6, bottom: 4),
+            color: _gold.withOpacity(0.25)),
+        Row(
+          children: [
+            _control('›', size: 15),
+            Expanded(child: Center(child: _control('استماع'))),
+            if (showTafsir) Expanded(child: Center(child: _control('التفسير'))),
+            if (showRead) Expanded(child: Center(child: _control('صح قريت'))),
+            Expanded(child: Center(child: _control('بعدين'))),
+            _control('‹', size: 15),
+          ],
+        ),
       ],
     ),
   );
@@ -171,9 +203,12 @@ void main() {
     await expectLater(find.byKey(const Key('root')), matchesGoldenFile('goldens/$name.png'));
   }
 
-  testWidgets('ayah widget 4x2', (t) => shoot(t, 'ayah_widget_4x2', _ayahWidget(width: 264, height: 134, fontSize: 19)));
-  testWidgets('ayah widget 4x1', (t) => shoot(t, 'ayah_widget_4x1', _ayahWidget(width: 264, height: 64, fontSize: 15, compact: true)));
-  testWidgets('ayah widget 2x2', (t) => shoot(t, 'ayah_widget_2x2', _ayahWidget(width: 124, height: 124, fontSize: 15)));
+  testWidgets('ayah widget 4x2', (t) => shoot(t, 'ayah_widget_4x2',
+      _ayahWidget(width: 264, height: 150, fontSize: 18)));
+  testWidgets('ayah widget 4x4', (t) => shoot(t, 'ayah_widget_4x4',
+      _ayahWidget(width: 264, height: 300, fontSize: 26)));
+  testWidgets('ayah widget 2x2', (t) => shoot(t, 'ayah_widget_2x2',
+      _ayahWidget(width: 124, height: 124, fontSize: 14, showRead: false, showTafsir: false)));
   testWidgets('dhikr widget 3x3', (t) => shoot(t, 'dhikr_widget_3x3', _dhikrWidget(width: 190, height: 190)));
   testWidgets('dhikr widget 2x2', (t) => shoot(t, 'dhikr_widget_2x2', _dhikrWidget(width: 124, height: 124, ring: 80, count: 17, compact: true)));
 }

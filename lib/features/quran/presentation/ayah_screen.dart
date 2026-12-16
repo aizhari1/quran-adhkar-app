@@ -23,7 +23,13 @@ import '../data/surah_metadata.dart';
 /// under it as one quiet line, the tafsir follows, and the controls are pills at
 /// the bottom with a single accent action.
 class AyahScreen extends StatefulWidget {
-  const AyahScreen({super.key, this.surah, this.ayah, this.autoplay = false});
+  const AyahScreen({
+    super.key,
+    this.surah,
+    this.ayah,
+    this.autoplay = false,
+    this.openTafsir = false,
+  });
 
   /// Which ayah to open on. Both null means the screen picks one itself.
   final int? surah;
@@ -31,6 +37,9 @@ class AyahScreen extends StatefulWidget {
 
   /// Set when the widget's «استماع» was tapped: start the recitation here.
   final bool autoplay;
+
+  /// Set when the widget's «التفسير» was tapped: open with the tafsir showing.
+  final bool openTafsir;
 
   @override
   State<AyahScreen> createState() => _AyahScreenState();
@@ -46,7 +55,7 @@ class _AyahScreenState extends State<AyahScreen> {
   bool _resolving = false;
   final _actions = AyahActions();
   bool _read = false;
-  bool _tafsirOpen = false;
+  late bool _tafsirOpen = widget.openTafsir;
   int _deferred = 0;
 
   @override
@@ -190,6 +199,7 @@ class _AyahScreenState extends State<AyahScreen> {
   Future<void> _refreshState() async {
     if (_loading || _ayahs.isEmpty) return;
     final ayah = _ayahs[_index];
+    _cacheClip(ayah.$1, ayah.$2);
     final read = await _actions.isRead(ayah.$1, ayah.$2);
     final deferred = await _actions.deferredCount();
     if (!mounted) return;
@@ -197,6 +207,21 @@ class _AyahScreenState extends State<AyahScreen> {
       _read = read;
       _deferred = deferred;
     });
+  }
+
+  /// The widget can start playback on its own, but it must not do network
+  /// lookups, so the clip for the ayah on screen is kept where it can read it.
+  Future<void> _cacheClip(int surah, int ayah) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final key = 'ayah_audio_$surah:$ayah';
+      if (prefs.getString(key) != null) return;
+      final url = await RecitationRepository().urlFor(_reciter.id, surah, ayah);
+      if (url == null) return;
+      await prefs.setString(key, url);
+    } catch (_) {
+      // No network now; the widget falls back to opening the app.
+    }
   }
 
   Future<void> _markRead() async {

@@ -129,6 +129,11 @@
                 android:resource="@xml/dhikr_widget_info" />
         </receiver>
 
+        <service
+            android:name=".AyahAudioService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
 </application>
     <queries>
         <intent>

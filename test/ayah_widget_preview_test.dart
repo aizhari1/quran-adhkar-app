@@ -57,7 +57,7 @@ Widget _ayahWidget({required double width, required double height, required doub
   );
 }
 
-Widget _dhikrWidget({required double width, required double height, double ring = 112, double count = 28}) {
+Widget _dhikrWidget({required double width, required double height, double ring = 112, double count = 28, bool compact = false}) {
   return _frame(
     width: width,
     height: height,
@@ -71,9 +71,10 @@ Widget _dhikrWidget({required double width, required double height, double ring 
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontFamily: 'ScheherazadeNew', fontSize: 15, height: 1.35, color: _ink)),
             ),
-            Text('من الأول',
-                style: TextStyle(
-                    fontFamily: 'ScheherazadeNew', fontSize: 11, color: _green)),
+            if (!compact)
+              Text('من الأول',
+                  style: TextStyle(
+                      fontFamily: 'ScheherazadeNew', fontSize: 11, color: _green)),
           ],
         ),
         Expanded(
@@ -94,7 +95,11 @@ Widget _dhikrWidget({required double width, required double height, double ring 
                               fontWeight: FontWeight.w700,
                               color: _ink)),
                       Text('من ١٠٠',
-                          style: TextStyle(fontFamily: 'ScheherazadeNew', fontSize: 11, color: const Color(0xFF6B6355))),
+                          style: TextStyle(
+                              fontFamily: 'ScheherazadeNew',
+                              fontSize: compact ? 9 : 11,
+                              height: 1.0,
+                              color: const Color(0xFF6B6355))),
                     ],
                   ),
                 ),
@@ -170,5 +175,5 @@ void main() {
   testWidgets('ayah widget 4x1', (t) => shoot(t, 'ayah_widget_4x1', _ayahWidget(width: 264, height: 64, fontSize: 15, compact: true)));
   testWidgets('ayah widget 2x2', (t) => shoot(t, 'ayah_widget_2x2', _ayahWidget(width: 124, height: 124, fontSize: 15)));
   testWidgets('dhikr widget 3x3', (t) => shoot(t, 'dhikr_widget_3x3', _dhikrWidget(width: 190, height: 190)));
-  testWidgets('dhikr widget 2x2', (t) => shoot(t, 'dhikr_widget_2x2', _dhikrWidget(width: 124, height: 124, ring: 74, count: 20)));
+  testWidgets('dhikr widget 2x2', (t) => shoot(t, 'dhikr_widget_2x2', _dhikrWidget(width: 124, height: 124, ring: 80, count: 17, compact: true)));
 }

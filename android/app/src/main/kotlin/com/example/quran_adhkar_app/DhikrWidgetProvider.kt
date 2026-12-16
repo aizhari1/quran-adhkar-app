@@ -44,7 +44,7 @@ class DhikrWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        for (id in ids) manager.updateAppWidget(id, build(context))
+        for (id in ids) manager.updateAppWidget(id, build(context, id))
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -53,7 +53,7 @@ class DhikrWidgetProvider : AppWidgetProvider() {
         id: Int,
         options: Bundle
     ) {
-        manager.updateAppWidget(id, build(context))
+        manager.updateAppWidget(id, build(context, id))
     }
 
     companion object {
@@ -72,7 +72,7 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(
                 ComponentName(context, DhikrWidgetProvider::class.java)
             )
-            for (id in ids) manager.updateAppWidget(id, build(context))
+            for (id in ids) manager.updateAppWidget(id, build(context, id))
         }
 
         private fun rolloverIfNewDay(prefs: android.content.SharedPreferences) {
@@ -125,7 +125,7 @@ class DhikrWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-        private fun build(context: Context): RemoteViews {
+        private fun build(context: Context, id: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.dhikr_widget)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             rolloverIfNewDay(prefs)
@@ -144,8 +144,25 @@ class DhikrWidgetProvider : AppWidgetProvider() {
                 if (target > 0) "من ${arabic(target)}" else ""
             )
 
+            // The card is resized by the launcher; the ring has to fit whatever
+            // height is left after the text row, and the reset label has no room
+            // in the small square.
+            val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
+            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 190)
+            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
+            val compact = minWidth < 180 || minHeight < 180
+            views.setViewVisibility(
+                R.id.dhikrReset,
+                if (compact) android.view.View.GONE else android.view.View.VISIBLE
+            )
+            views.setTextViewTextSize(
+                R.id.dhikrOf,
+                android.util.TypedValue.COMPLEX_UNIT_SP,
+                if (compact) 9f else 11f
+            )
+            val ringDp = if (compact) 80 else 112
             val density = context.resources.displayMetrics.density
-            val sizePx = (112 * density).toInt()
+            val sizePx = (ringDp * density).toInt()
             views.setImageViewBitmap(R.id.dhikrRing, ring(count, target, sizePx, 9 * density))
 
             views.setOnClickPendingIntent(R.id.dhikrTap, pending(context, ACTION_COUNT))

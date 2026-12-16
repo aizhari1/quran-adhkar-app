@@ -158,6 +158,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => AyahScreen(
           surah: int.tryParse(state.uri.queryParameters['surah'] ?? ''),
           ayah: int.tryParse(state.uri.queryParameters['ayah'] ?? ''),
+          autoplay: state.uri.queryParameters['play'] == '1',
         ),
       ),
       GoRoute(

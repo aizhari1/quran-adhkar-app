@@ -12,6 +12,7 @@ import '../../../core/theme/glass.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/ayah_actions.dart';
 import '../data/quran_text.dart';
 import '../data/recitation_repository.dart';
 import '../data/tafsir_repository.dart';
@@ -22,11 +23,14 @@ import '../data/surah_metadata.dart';
 /// under it as one quiet line, the tafsir follows, and the controls are pills at
 /// the bottom with a single accent action.
 class AyahScreen extends StatefulWidget {
-  const AyahScreen({super.key, this.surah, this.ayah});
+  const AyahScreen({super.key, this.surah, this.ayah, this.autoplay = false});
 
   /// Which ayah to open on. Both null means the screen picks one itself.
   final int? surah;
   final int? ayah;
+
+  /// Set when the widget's «استماع» was tapped: start the recitation here.
+  final bool autoplay;
 
   @override
   State<AyahScreen> createState() => _AyahScreenState();
@@ -40,6 +44,10 @@ class _AyahScreenState extends State<AyahScreen> {
   Reciter _reciter = reciters.first;
   bool _playing = false;
   bool _resolving = false;
+  final _actions = AyahActions();
+  bool _read = false;
+  bool _tafsirOpen = false;
+  int _deferred = 0;
 
   @override
   void dispose() {
@@ -157,6 +165,15 @@ class _AyahScreenState extends State<AyahScreen> {
     if (wantSurah != null && wantAyah != null) {
       start = flat.indexWhere((a) => a.$1 == wantSurah && a.$2 == wantAyah);
     }
+    // An ayah he put off comes back before anything else, so «بعدين» is a
+    // postponement and not a quiet delete.
+    if (start < 0) {
+      final deferred = await _actions.nextDeferred();
+      if (deferred != null) {
+        start = flat.indexWhere(
+            (a) => a.$1 == deferred.$1 && a.$2 == deferred.$2);
+      }
+    }
     // فَاذْكُرُونِي أَذْكُرْكُمْ opens the screen: short, and it is a dhikr.
     if (start < 0) start = flat.indexWhere((a) => a.$1 == 2 && a.$2 == 152);
     if (start < 0) start = 0;
@@ -166,18 +183,55 @@ class _AyahScreenState extends State<AyahScreen> {
       _index = start;
       _loading = false;
     });
+    _refreshState();
+    if (widget.autoplay) await _togglePlay();
+  }
+
+  Future<void> _refreshState() async {
+    if (_loading || _ayahs.isEmpty) return;
+    final ayah = _ayahs[_index];
+    final read = await _actions.isRead(ayah.$1, ayah.$2);
+    final deferred = await _actions.deferredCount();
+    if (!mounted) return;
+    setState(() {
+      _read = read;
+      _deferred = deferred;
+    });
+  }
+
+  Future<void> _markRead() async {
+    final ayah = _ayahs[_index];
+    await _actions.markRead(ayah.$1, ayah.$2);
+    await _refreshState();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('تم، الآية اتسجلت إنك قريتها'),
+        duration: Duration(seconds: 2)));
+  }
+
+  Future<void> _defer() async {
+    final ayah = _ayahs[_index];
+    await _actions.defer(ayah.$1, ayah.$2);
+    await _refreshState();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('هترجع لك تاني لما تفتح الشاشة'),
+        duration: Duration(seconds: 2)));
+    _move(1);
   }
 
   void _move(int delta) {
     final next = _index + delta;
     if (next < 0 || next >= _ayahs.length) return;
     setState(() => _index = next);
+    _refreshState();
   }
 
   /// Letters only: the diacritics and the small marks are not letters, and the
   /// spaces are not either. Saying which rule is used matters, because a count
   /// that silently includes harakat would be double.
   int get _letters {
+    if (_loading || _ayahs.isEmpty) return 0;
     final text = _ayahs[_index].$3;
     var count = 0;
     for (final rune in text.runes) {
@@ -200,6 +254,19 @@ class _AyahScreenState extends State<AyahScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_loading && _ayahs.isEmpty) {
+      // The text never loaded: say so instead of indexing an empty list.
+      return Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Center(
+            child: Text('مش قادر أقرا الآيات دلوقتي',
+                style: AppTypography.ui(AppTypography.bodySize,
+                    color: AppColors.textSecondary)),
+          ),
+        ),
+      );
+    }
     final ayah = _loading ? null : _ayahs[_index];
     final surahName = ayah == null ? '' : surahByNumber(ayah.$1).nameArabic;
     return Scaffold(
@@ -331,11 +398,13 @@ class _AyahScreenState extends State<AyahScreen> {
                               Expanded(child: _rule()),
                             ],
                           ),
-                          const SizedBox(height: 16),
-                          _TafsirBlock(
-                            surah: ayah?.$1 ?? 1,
-                            ayah: ayah?.$2 ?? 1,
-                          ),
+                          if (_tafsirOpen) ...[
+                            const SizedBox(height: 16),
+                            _TafsirBlock(
+                              surah: ayah?.$1 ?? 1,
+                              ayah: ayah?.$2 ?? 1,
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -350,6 +419,16 @@ class _AyahScreenState extends State<AyahScreen> {
                       reciter: _reciter,
                       onPlay: _togglePlay,
                       onPickReciter: _pickReciter,
+                    ),
+                    const SizedBox(height: 8),
+                    _AyahActionsRow(
+                      tafsirOpen: _tafsirOpen,
+                      onTafsir: () =>
+                          setState(() => _tafsirOpen = !_tafsirOpen),
+                      read: _read,
+                      onRead: _read ? null : _markRead,
+                      onDefer: _defer,
+                      deferred: _deferred,
                     ),
                   ],
                   ),
@@ -582,7 +661,7 @@ class _Controls extends StatelessWidget {
         Expanded(
           child: _Pill(
             icon: playing ? AppIcon.stop : AppIcon.play,
-            label: busy ? '…' : 'تلاوة ${reciter.name.split(' ').first}',
+            label: busy ? '…' : 'تلاوة',
             accent: true,
             onTap: busy ? null : onPlay,
           ),
@@ -598,6 +677,60 @@ class _Controls extends StatelessWidget {
           icon: AppIcon.next,
           label: 'التالية',
           onTap: canNext ? onNext : null,
+        ),
+      ],
+    );
+  }
+}
+
+/// The three things he asked for by name, under the ayah: the tafsir, the
+/// confirmation that he read it, and putting it off to come back to.
+class _AyahActionsRow extends StatelessWidget {
+  const _AyahActionsRow({
+    required this.tafsirOpen,
+    required this.onTafsir,
+    required this.read,
+    required this.onRead,
+    required this.onDefer,
+    required this.deferred,
+  });
+
+  final bool tafsirOpen;
+  final VoidCallback onTafsir;
+  final bool read;
+  final VoidCallback? onRead;
+  final VoidCallback onDefer;
+  final int deferred;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _Pill(
+          icon: AppIcon.quran,
+          label: tafsirOpen ? 'إخفاء التفسير' : 'إظهار التفسير',
+          onTap: onTafsir,
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _Pill(
+                icon: AppIcon.flag,
+                label: read ? 'قريتها' : 'صح قريت الآية',
+                accent: read,
+                onTap: onRead,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _Pill(
+                icon: AppIcon.next,
+                label: deferred > 0 ? 'بعدين ($deferred)' : 'بعدين',
+                onTap: onDefer,
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -642,9 +775,13 @@ class _Pill extends StatelessWidget {
               children: [
                 AppIconView(icon, size: 16, color: ink),
                 const SizedBox(width: 7),
-                Text(label,
-                    style: AppTypography.ui(AppTypography.labelSize,
-                        weight: FontWeight.w600, color: ink)),
+                Flexible(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.ui(AppTypography.labelSize,
+                          weight: FontWeight.w600, color: ink)),
+                ),
               ],
             ),
           ),

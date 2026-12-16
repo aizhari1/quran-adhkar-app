@@ -114,6 +114,23 @@ class AyahWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.ayahref, pending)
+
+            // Listening needs the app: Android cannot start the recitation from
+            // a widget, so this opens the ayah with play=1 and the screen
+            // starts it there. A control that did nothing would be worse.
+            val listen = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                routeOf(context)?.let { putExtra("route", "$it&play=1") }
+            }
+            views.setOnClickPendingIntent(
+                R.id.ayahlisten,
+                PendingIntent.getActivity(
+                    context,
+                    4,
+                    listen,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
             return views
         }
 

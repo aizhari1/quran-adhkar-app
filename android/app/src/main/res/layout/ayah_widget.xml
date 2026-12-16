@@ -35,14 +35,35 @@
         android:layout_marginBottom="5dp"
         android:background="#66A8842C" />
 
-    <TextView
-        android:id="@+id/ayahref"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:textColor="#A8842C"
-        android:textSize="11sp"
-        android:letterSpacing="0.02"
-        android:text="طه ١١٤" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/ayahref"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:textColor="#A8842C"
+            android:textSize="11sp"
+            android:letterSpacing="0.02"
+            android:text="طه ١١٤" />
+
+        <TextView
+            android:id="@+id/ayahlisten"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="8dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
+            android:text="استماع"
+            android:textColor="#415A36"
+            android:textSize="11sp"
+            android:contentDescription="استماع للآية" />
+    </LinearLayout>
 </LinearLayout>

@@ -1,0 +1,76 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="@drawable/dhikr_widget_bg"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/dhikrText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="3"
+            android:ellipsize="end"
+            android:textSize="15sp"
+            android:lineSpacingExtra="3dp"
+            android:textColor="#1F2B22"
+            android:text="أَسْتَغْفِرُ اللَّهَ" />
+
+        <TextView
+            android:id="@+id/dhikrReset"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:gravity="center"
+            android:text="↺"
+            android:textSize="18sp"
+            android:textColor="#2F5D3A"
+            android:contentDescription="من الأول" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/dhikrTap"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:minHeight="112dp">
+
+        <ImageView
+            android:id="@+id/dhikrRing"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:layout_gravity="center"
+            android:contentDescription="عدد الاستغفار" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/dhikrCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="28sp"
+                android:textColor="#1F2B22"
+                android:text="٠" />
+
+            <TextView
+                android:id="@+id/dhikrOf"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="11sp"
+                android:textColor="#6B6355"
+                android:text="من ١٠٠" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

@@ -3,4 +3,5 @@
     <string name="ayah_widget_description">آية من القرآن، وكل لمسة تجيب الآية اللي بعدها</string>
     <string name="wird_widget_description">الصلاة القادمة، ووردك، وآية قصيرة</string>
     <string name="prayer_widget_description">مواقيت الصلاة الخمسة لليوم</string>
+    <string name="dhikr_widget_description">عدّاد الاستغفار</string>
 </resources>

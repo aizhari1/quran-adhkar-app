@@ -24,6 +24,7 @@ import '../../features/quran/presentation/quran_library_screen.dart';
 import '../../features/quran/mushaf/presentation/mushaf_reader_screen.dart';
 import '../../features/qibla/data/compass.dart';
 import '../../features/qibla/presentation/place_picker.dart';
+import '../../features/dhikr/presentation/dhikr_screen.dart';
 import '../../features/radio/presentation/radio_screen.dart';
 import '../../features/asma/presentation/asma_screen.dart';
 import '../../features/qasas/presentation/qasas_anbiya_screen.dart';
@@ -189,6 +190,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               initialPage: page,
               khatmaId: query['khatma']);
         },
+      ),
+      GoRoute(
+        path: '/dhikr',
+        builder: (context, state) => const DhikrScreen(),
       ),
       GoRoute(
         path: '/radio',

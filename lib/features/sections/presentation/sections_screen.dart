@@ -165,6 +165,20 @@ class SectionsScreen extends ConsumerWidget {
                       onTap: () => context.push('/radio')),
                 )),
             SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                sliver: SliverToBoxAdapter(
+                  child: IllustratedTile(
+                      title: 'الاستغفار والذكر',
+                      subtitle: 'عدّاد بالدايرة · الذكر نفسه من الحديث',
+                      icon: AppIcon.heart,
+                      colors: const [
+                        Color(0xFF5A6B5E),
+                        Color(0xFF2C3B33),
+                        Color(0xFF16201B)
+                      ],
+                      onTap: () => context.push('/dhikr')),
+                )),
+            SliverPadding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 9),
                 sliver: SliverToBoxAdapter(
                   child: Text('تعلّم واقرأ',

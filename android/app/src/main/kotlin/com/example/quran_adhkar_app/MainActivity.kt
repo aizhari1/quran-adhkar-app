@@ -93,6 +93,17 @@ class MainActivity : FlutterActivity() {
         // The qibla screen needs the live magnetometer, not a one-off reading.
         EventChannel(engine.dartExecutor.binaryMessenger, "athkar/compass")
             .setStreamHandler(CompassChannel(this))
+        // The dhikr counter also lives on the home screen; keep the two in step.
+        MethodChannel(engine.dartExecutor.binaryMessenger, "athkar/dhikr_widget")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "refresh" -> {
+                        DhikrWidgetProvider.refreshAll(this)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(engine.dartExecutor.binaryMessenger, "athkar/overlay")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

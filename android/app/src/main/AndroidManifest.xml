@@ -24,7 +24,8 @@
     <application
         android:label="Quran &amp; Adhkar"
         android:name="${applicationName}"
-        android:icon="@android:drawable/ic_menu_compass">
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -115,7 +116,20 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-    </application>
+            <receiver
+            android:name=".DhikrWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.example.quran_adhkar_app.DHIKR_COUNT" />
+                <action android:name="com.example.quran_adhkar_app.DHIKR_RESET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/dhikr_widget_info" />
+        </receiver>
+
+</application>
     <queries>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>

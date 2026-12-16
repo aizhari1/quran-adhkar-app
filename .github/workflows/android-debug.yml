@@ -27,8 +27,19 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # Maven Central answers 429 to shared runner IPs often enough that a
+      # single attempt is a coin toss; the project itself builds fine.
       - name: Build debug APK
-        run: flutter build apk --debug
+        run: |
+          for attempt in 1 2 3 4; do
+            if flutter build apk --debug; then
+              exit 0
+            fi
+            echo "::warning::attempt $attempt failed, retrying in 45s"
+            sleep 45
+          done
+          echo "::error::debug APK build failed after four attempts"
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

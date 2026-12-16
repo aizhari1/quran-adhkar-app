@@ -167,9 +167,11 @@ class SectionsScreen extends ConsumerWidget {
             SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 sliver: SliverToBoxAdapter(
-                  child: IllustratedTile(
+                  child: SizedBox(
+                    height: 112,
+                    child: IllustratedTile(
                       title: 'الاستغفار والذكر',
-                      subtitle: 'عدّاد بالدايرة · الذكر نفسه من الحديث',
+                      subtitle: 'عدّاد بالدايرة، والذكر من الحديث',
                       icon: AppIcon.heart,
                       colors: const [
                         Color(0xFF5A6B5E),
@@ -177,7 +179,9 @@ class SectionsScreen extends ConsumerWidget {
                         Color(0xFF16201B)
                       ],
                       onTap: () => context.push('/dhikr')),
-                )),
+                    ),
+                  ),
+                ),
             SliverPadding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 9),
                 sliver: SliverToBoxAdapter(

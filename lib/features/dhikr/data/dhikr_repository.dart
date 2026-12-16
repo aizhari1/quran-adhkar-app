@@ -120,23 +120,22 @@ class DhikrStore {
     final p = await SharedPreferences.getInstance();
     final next = (state.count + by).clamp(0, state.target);
     await p.setInt(kCount, next);
-    await syncWidget();
+    syncWidget();
     return state.copyWith(count: next);
   }
 
   /// The home-screen card draws from the same store; ask it to redraw.
-  Future<void> syncWidget() async {
-    try {
-      await const MethodChannel('athkar/dhikr_widget').invokeMethod('refresh');
-    } catch (_) {
-      // No home screen to redraw here (tests, other platforms).
-    }
+  /// Fire and forget: a redraw request must never hold up the counter.
+  void syncWidget() {
+    const MethodChannel('athkar/dhikr_widget')
+        .invokeMethod<void>('refresh')
+        .then((_) {}, onError: (_) {});
   }
 
   Future<DhikrState> reset(DhikrState state) async {
     final p = await SharedPreferences.getInstance();
     await p.setInt(kCount, 0);
-    await syncWidget();
+    syncWidget();
     return state.copyWith(count: 0);
   }
 
@@ -146,7 +145,7 @@ class DhikrStore {
     await p.setString(kText, entry.text);
     await p.setInt(kCount, count);
     await p.setString(kDay, today());
-    await syncWidget();
+    syncWidget();
   }
 }
 

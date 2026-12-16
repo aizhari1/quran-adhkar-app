@@ -158,6 +158,15 @@ class AyahWidgetProvider : AppWidgetProvider() {
             val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
             val showRead = minWidth >= 250 && minHeight >= 150
             val showTafsir = minWidth >= 250
+            val showLater = minWidth >= 250 && minHeight >= 140
+            views.setViewVisibility(
+                R.id.ayahlisten,
+                if (minWidth >= 180) android.view.View.VISIBLE else android.view.View.GONE
+            )
+            views.setViewVisibility(
+                R.id.ayahlater,
+                if (showLater) android.view.View.VISIBLE else android.view.View.GONE
+            )
             views.setViewVisibility(
                 R.id.ayahread,
                 if (showRead) android.view.View.VISIBLE else android.view.View.GONE

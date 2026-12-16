@@ -29,14 +29,26 @@ Widget _frame({required double width, required double height, required Widget ch
   );
 }
 
-Widget _control(String label, {double size = 10, bool bold = false, double pad = 6}) => Padding(
-      padding: EdgeInsets.symmetric(horizontal: pad, vertical: 6),
-      child: Text(label,
-          style: TextStyle(
-              fontFamily: 'ScheherazadeNew',
-              fontSize: size,
-              fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-              color: _green)),
+/// One chip. Every chip is 32 high and shares the same corner radius; the two
+/// arrows are compact squares holding only the chevron.
+Widget _chip(String label, {bool arrow = false, bool wide = false}) => Container(
+      height: 36,
+      width: arrow ? 36 : null,
+      margin: const EdgeInsets.symmetric(horizontal: 2),
+      padding: arrow ? null : EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F4EA),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: _green.withOpacity(0.3)),
+      ),
+      child: Center(
+        child: Text(label,
+            maxLines: 1,
+            style: TextStyle(
+                fontFamily: 'ScheherazadeNew',
+                fontSize: arrow ? 14 : 9,
+                color: _green)),
+      ),
     );
 
 Widget _ayahWidget({
@@ -45,43 +57,52 @@ Widget _ayahWidget({
   required double fontSize,
   bool showRead = true,
   bool showTafsir = true,
+  bool showLater = true,
+  bool showListen = true,
 }) {
   return _frame(
     width: width,
     height: height,
-    padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
     child: Column(
       children: [
         Expanded(
-          child: Center(
-            child: Text(
-              'وَقُل رَّبِّ زِدْنِي عِلْمًا',
-              textAlign: TextAlign.center,
-              maxLines: 6,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontFamily: 'ScheherazadeNew',
-                  fontSize: fontSize,
-                  height: 1.55,
-                  color: _ink),
-            ),
+          child: Column(
+            children: [
+              const Spacer(flex: 2),
+              Text(
+                'وَقُل رَّبِّ زِدْنِي عِلْمًا',
+                textAlign: TextAlign.center,
+                maxLines: 6,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontFamily: 'ScheherazadeNew',
+                    fontSize: fontSize,
+                    height: 1.4,
+                    color: _ink),
+              ),
+              SizedBox(height: height < 160 ? 4 : 8),
+              Text('طه ١١٤',
+                  style: TextStyle(
+                      fontFamily: 'ScheherazadeNew', fontSize: 11, color: _gold)),
+              const Spacer(flex: 1),
+            ],
           ),
         ),
-        Text('طه ١١٤',
-            style: TextStyle(fontFamily: 'ScheherazadeNew', fontSize: 11, color: _gold)),
         Container(
             width: 18,
             height: 1,
-            margin: const EdgeInsets.only(top: 6, bottom: 4),
+            margin: const EdgeInsets.only(top: 4, bottom: 6),
             color: _gold.withOpacity(0.25)),
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _control('›', size: 15),
-            Expanded(child: Center(child: _control('استماع'))),
-            if (showTafsir) Expanded(child: Center(child: _control('التفسير'))),
-            if (showRead) Expanded(child: Center(child: _control('صح قريت'))),
-            Expanded(child: Center(child: _control('بعدين'))),
-            _control('‹', size: 15),
+            _chip('‹', arrow: true),
+            if (showLater) _chip('بعدين'),
+            if (showRead) _chip('صح قريت'),
+            if (showTafsir) _chip('التفسير'),
+            if (showListen) _chip('استماع'),
+            _chip('›', arrow: true),
           ],
         ),
       ],
@@ -204,11 +225,11 @@ void main() {
   }
 
   testWidgets('ayah widget 4x2', (t) => shoot(t, 'ayah_widget_4x2',
-      _ayahWidget(width: 264, height: 150, fontSize: 18)));
+      _ayahWidget(width: 264, height: 150, fontSize: 16)));
   testWidgets('ayah widget 4x4', (t) => shoot(t, 'ayah_widget_4x4',
-      _ayahWidget(width: 264, height: 300, fontSize: 26)));
+      _ayahWidget(width: 264, height: 300, fontSize: 24)));
   testWidgets('ayah widget 2x2', (t) => shoot(t, 'ayah_widget_2x2',
-      _ayahWidget(width: 124, height: 124, fontSize: 14, showRead: false, showTafsir: false)));
+      _ayahWidget(width: 124, height: 124, fontSize: 11, showRead: false, showTafsir: false, showLater: false, showListen: false)));
   testWidgets('dhikr widget 3x3', (t) => shoot(t, 'dhikr_widget_3x3', _dhikrWidget(width: 190, height: 190)));
   testWidgets('dhikr widget 2x2', (t) => shoot(t, 'dhikr_widget_2x2', _dhikrWidget(width: 124, height: 124, ring: 80, count: 17, compact: true)));
 }

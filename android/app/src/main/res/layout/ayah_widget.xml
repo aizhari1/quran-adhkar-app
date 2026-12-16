@@ -3,135 +3,167 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingStart="14dp"
-    android:paddingEnd="14dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
     android:paddingTop="10dp"
     android:paddingBottom="8dp"
-    android:gravity="center"
     android:layoutDirection="rtl"
     android:background="@drawable/ayah_widget_bg">
 
-    <TextView
-        android:id="@+id/ayah"
+    <!-- The ayah and its reference are one block. Two spacers bias it below
+         centre so a tall card is filled rather than split in the middle. -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:textColor="#23261E"
-        android:lineSpacingExtra="4dp"
-        android:maxLines="6"
-        android:ellipsize="end"
-        android:autoSizeTextType="uniform"
-        android:autoSizeMinTextSize="11sp"
-        android:autoSizeMaxTextSize="26sp"
-        android:fontFamily="serif"
-        android:text="وَقُل رَّبِّ زِدْنِي عِلْمًا" />
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/ayahref"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:textColor="#A8842C"
-        android:textSize="11sp"
-        android:letterSpacing="0.02"
-        android:text="طه ١١٤" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="2" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/ayah"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:textColor="#23261E"
+                android:lineSpacingExtra="4dp"
+                android:maxLines="8"
+                android:ellipsize="end"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeMaxTextSize="34sp"
+                android:fontFamily="serif"
+                android:text="وَقُل رَّبِّ زِدْنِي عِلْمًا" />
+
+            <TextView
+                android:id="@+id/ayahref"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:textColor="#A8842C"
+                android:textSize="11sp"
+                android:letterSpacing="0.02"
+                android:text="طه ١١٤" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
 
     <View
         android:layout_width="18dp"
         android:layout_height="1dp"
+        android:layout_gravity="center_horizontal"
         android:layout_marginTop="6dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginBottom="8dp"
         android:background="#40A8842C" />
 
-    <!-- The six actions, all of them tappable from the home screen. The card
-         hides the ones a small size cannot hold. -->
+    <!-- Six chips, one row, one shape. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical"
+        android:gravity="center"
         android:baselineAligned="false">
 
         <TextView
-            android:id="@+id/ayahprev"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:text="›"
-            android:textColor="#415A36"
-            android:textSize="15sp"
-            android:contentDescription="الآية السابقة" />
-
-        <TextView
-            android:id="@+id/ayahlisten"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:id="@+id/ayahnext"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
             android:gravity="center"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:text="استماع"
+            android:background="@drawable/ayah_widget_chip"
+            android:text="‹"
             android:textColor="#415A36"
-            android:textSize="10sp"
-            android:contentDescription="استماع للآية" />
-
-        <TextView
-            android:id="@+id/ayahtafsir"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:text="التفسير"
-            android:textColor="#415A36"
-            android:textSize="10sp"
-            android:contentDescription="إظهار التفسير" />
-
-        <TextView
-            android:id="@+id/ayahread"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:text="صح قريت"
-            android:textColor="#415A36"
-            android:textSize="10sp"
-            android:contentDescription="صح قريت الآية" />
+            android:textSize="14sp"
+            android:contentDescription="الآية التالية" />
 
         <TextView
             android:id="@+id/ayahlater"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
             android:gravity="center"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
+            android:background="@drawable/ayah_widget_chip"
             android:text="بعدين"
             android:textColor="#415A36"
-            android:textSize="10sp"
+            android:textSize="9sp"
             android:contentDescription="بعدين" />
 
         <TextView
-            android:id="@+id/ayahnext"
+            android:id="@+id/ayahread"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:text="‹"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:gravity="center"
+            android:background="@drawable/ayah_widget_chip"
+            android:text="صح قريت"
             android:textColor="#415A36"
-            android:textSize="15sp"
-            android:contentDescription="الآية التالية" />
+            android:textSize="9sp"
+            android:contentDescription="صح قريت" />
+
+        <TextView
+            android:id="@+id/ayahtafsir"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:gravity="center"
+            android:background="@drawable/ayah_widget_chip"
+            android:text="التفسير"
+            android:textColor="#415A36"
+            android:textSize="9sp"
+            android:contentDescription="التفسير" />
+
+        <TextView
+            android:id="@+id/ayahlisten"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:gravity="center"
+            android:background="@drawable/ayah_widget_chip"
+            android:text="استماع"
+            android:textColor="#415A36"
+            android:textSize="9sp"
+            android:contentDescription="استماع" />
+
+        <TextView
+            android:id="@+id/ayahprev"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:gravity="center"
+            android:background="@drawable/ayah_widget_chip"
+            android:text="›"
+            android:textColor="#415A36"
+            android:textSize="14sp"
+            android:contentDescription="الآية السابقة" />
+
     </LinearLayout>
 </LinearLayout>

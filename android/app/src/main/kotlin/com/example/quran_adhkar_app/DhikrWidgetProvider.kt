@@ -100,7 +100,8 @@ class DhikrWidgetProvider : AppWidgetProvider() {
                 strokeCap = Paint.Cap.ROUND
             }
             val progress = if (target <= 0) 0f else min(1f, count.toFloat() / target)
-            val sweep = 360f * progress
+            // Same geometry as the screen's GapRing: one break, ahead of the fill.
+            val sweep = if (progress > 0f) maxOf(360f * progress, 10f) else 0f
             val gap = 26f
 
             if (progress > 0f) {
@@ -108,8 +109,7 @@ class DhikrWidgetProvider : AppWidgetProvider() {
                 canvas.drawArc(rect, -90f, sweep, false, paint)
             }
             val trackStart = -90f + sweep + if (progress > 0f) gap else 0f
-            val trackSweep = 360f - sweep - (if (progress > 0f) gap else 0f) -
-                (if (progress < 1f) gap else 0f)
+            val trackSweep = 360f - sweep - (if (progress > 0f) gap else 0f)
             if (trackSweep > 1f) {
                 paint.color = 0x55C5A46D.toInt()
                 canvas.drawArc(rect, trackStart, trackSweep, false, paint)

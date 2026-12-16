@@ -78,16 +78,22 @@ class _GapRingPainter extends CustomPainter {
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
 
-    final sweep = 2 * math.pi * progress;
+    // A single tap must read as a head on the ring, not a stray mark.
+    const minSweep = 10 * math.pi / 180;
+    final sweep = progress > 0
+        ? math.max(2 * math.pi * progress, minSweep)
+        : 0.0;
 
     // The fill first, so the track can stand off its end.
     if (progress > 0) {
       canvas.drawArc(rect, _start, sweep, false, paint..color = fill);
     }
-    // The track runs from just after the fill to just before the start again,
-    // leaving the break he asked for at both ends of the fill.
+    // One break, at the fill's leading end: the track runs from just after the
+    // fill all the way round to where the fill began, the way the bar in his
+    // screenshot leaves a hollow only in front of its fill. A second break
+    // behind the fill would make a short fill look like a detached blob.
     final trackStart = _start + sweep + (progress > 0 ? gap : 0);
-    final trackSweep = 2 * math.pi - sweep - (progress > 0 ? gap : 0) - (progress < 1 ? gap : 0);
+    final trackSweep = 2 * math.pi - sweep - (progress > 0 ? gap : 0);
     if (trackSweep > 0.01) {
       canvas.drawArc(rect, trackStart, trackSweep, false, paint..color = track);
     }

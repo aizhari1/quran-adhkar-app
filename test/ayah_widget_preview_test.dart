@@ -29,6 +29,103 @@ Widget _frame({required double width, required double height, required Widget ch
   );
 }
 
+
+enum _WIcon { prev, next, listen, tafsir, read, later }
+
+class _WIconPainter extends CustomPainter {
+  _WIconPainter(this.icon, this.color);
+  final _WIcon icon;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 24.0;
+    canvas.save();
+    canvas.scale(scale);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = color;
+    switch (icon) {
+      case _WIcon.prev:
+        canvas.drawPath(_poly([[9, 5], [16, 12], [9, 19]]), paint);
+        break;
+      case _WIcon.next:
+        canvas.drawPath(_poly([[15, 5], [8, 12], [15, 19]]), paint);
+        break;
+      case _WIcon.listen:
+        final band = Path()
+          ..moveTo(5.2, 15.4)
+          ..quadraticBezierTo(5.2, 5.6, 12, 5.6)
+          ..quadraticBezierTo(18.8, 5.6, 18.8, 15.4);
+        canvas.drawPath(band, paint);
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                const Rect.fromLTWH(3.6, 13.4, 3.6, 6.2), const Radius.circular(1.8)),
+            paint);
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                const Rect.fromLTWH(16.8, 13.4, 3.6, 6.2), const Radius.circular(1.8)),
+            paint);
+        break;
+      case _WIcon.tafsir:
+        // The app's own open-book mark, the same one الأقسام uses.
+        final book = Path()
+          ..moveTo(12, 7.4)
+          ..cubicTo(10, 5.9, 7.5, 5.5, 4.6, 5.7)
+          ..lineTo(4.6, 17.4)
+          ..cubicTo(7.5, 17.2, 10, 17.6, 12, 18.9)
+          ..cubicTo(14, 17.6, 16.5, 17.2, 19.4, 17.4)
+          ..lineTo(19.4, 5.7)
+          ..cubicTo(16.5, 5.5, 14, 5.9, 12, 7.4)
+          ..moveTo(12, 7.4)
+          ..lineTo(12, 18.9);
+        canvas.drawPath(book, paint);
+        break;
+      case _WIcon.read:
+        canvas.drawPath(_poly([[5, 13], [9.5, 17.5], [19, 7]]), paint);
+        break;
+      case _WIcon.later:
+        canvas.drawCircle(const Offset(12, 12), 7.5, paint);
+        canvas.drawPath(_poly([[12, 8], [12, 12.5], [15.5, 14.5]]), paint);
+        break;
+    }
+    canvas.restore();
+  }
+
+  Path _poly(List<List<double>> points) {
+    final path = Path()..moveTo(points.first[0], points.first[1]);
+    for (final p in points.skip(1)) {
+      path.lineTo(p[0], p[1]);
+    }
+    return path;
+  }
+
+  @override
+  bool shouldRepaint(_WIconPainter old) => old.icon != icon || old.color != color;
+}
+
+Widget _iconChip(_WIcon icon, {bool done = false}) => Container(
+      height: 36,
+      margin: const EdgeInsets.symmetric(horizontal: 3),
+      decoration: BoxDecoration(
+        color: done ? _green : const Color(0xFFF1F4EA),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: done ? _green : _green.withOpacity(0.3)),
+      ),
+      child: Center(
+        child: SizedBox(
+          width: 18,
+          height: 18,
+          child: CustomPaint(
+            painter: _WIconPainter(icon, done ? _cream : _green),
+          ),
+        ),
+      ),
+    );
+
 /// One chip. Every chip is 32 high and shares the same corner radius; the two
 /// arrows are compact squares holding only the chevron.
 Widget _chip(String label, {bool arrow = false, bool wide = false}) => Container(
@@ -59,6 +156,7 @@ Widget _ayahWidget({
   bool showTafsir = true,
   bool showLater = true,
   bool showListen = true,
+  bool read = false,
 }) {
   return _frame(
     width: width,
@@ -95,14 +193,13 @@ Widget _ayahWidget({
             margin: const EdgeInsets.only(top: 4, bottom: 6),
             color: _gold.withOpacity(0.25)),
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _chip('‹', arrow: true),
-            if (showLater) _chip('بعدين'),
-            if (showRead) _chip('صح قريت'),
-            if (showTafsir) _chip('التفسير'),
-            if (showListen) _chip('استماع'),
-            _chip('›', arrow: true),
+            Expanded(child: _iconChip(_WIcon.next)),
+            if (showLater) Expanded(child: _iconChip(_WIcon.later)),
+            if (showRead) Expanded(child: _iconChip(_WIcon.read, done: read)),
+            if (showTafsir) Expanded(child: _iconChip(_WIcon.tafsir)),
+            if (showListen) Expanded(child: _iconChip(_WIcon.listen)),
+            Expanded(child: _iconChip(_WIcon.prev)),
           ],
         ),
       ],
@@ -227,7 +324,7 @@ void main() {
   testWidgets('ayah widget 4x2', (t) => shoot(t, 'ayah_widget_4x2',
       _ayahWidget(width: 264, height: 150, fontSize: 16)));
   testWidgets('ayah widget 4x4', (t) => shoot(t, 'ayah_widget_4x4',
-      _ayahWidget(width: 264, height: 300, fontSize: 24)));
+      _ayahWidget(width: 264, height: 300, fontSize: 24, read: true)));
   testWidgets('ayah widget 2x2', (t) => shoot(t, 'ayah_widget_2x2',
       _ayahWidget(width: 124, height: 124, fontSize: 11, showRead: false, showTafsir: false, showLater: false, showListen: false)));
   testWidgets('dhikr widget 3x3', (t) => shoot(t, 'dhikr_widget_3x3', _dhikrWidget(width: 190, height: 190)));

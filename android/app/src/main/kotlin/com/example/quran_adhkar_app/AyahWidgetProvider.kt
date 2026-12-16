@@ -177,9 +177,20 @@ class AyahWidgetProvider : AppWidgetProvider() {
             )
             val read = reference != null &&
                 prefs.getString("flutter.ayah_read_$reference", null) != null
-            views.setTextViewText(
+            // The word that said «قريتها» is gone, so the chip itself carries the
+            // state: filled green with a light check once it is read.
+            views.setImageViewResource(
                 R.id.ayahread,
-                if (read) "✓ قريتها" else "صح قريت"
+                if (read) R.drawable.ic_w_readdone else R.drawable.ic_w_read
+            )
+            views.setInt(
+                R.id.ayahread,
+                "setBackgroundResource",
+                if (read) R.drawable.ayah_widget_chip_done else R.drawable.ayah_widget_chip
+            )
+            views.setContentDescription(
+                R.id.ayahread,
+                if (read) "قريتها" else "صح قريت الآية"
             )
 
             // Listening needs the app: Android cannot start the recitation from

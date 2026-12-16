@@ -26,11 +26,12 @@
 
         <TextView
             android:id="@+id/dhikrReset"
-            android:layout_width="34dp"
+            android:layout_width="wrap_content"
             android:layout_height="34dp"
+            android:paddingStart="6dp"
             android:gravity="center"
-            android:text="↺"
-            android:textSize="18sp"
+            android:text="من الأول"
+            android:textSize="11sp"
             android:textColor="#2F5D3A"
             android:contentDescription="من الأول" />
     </LinearLayout>

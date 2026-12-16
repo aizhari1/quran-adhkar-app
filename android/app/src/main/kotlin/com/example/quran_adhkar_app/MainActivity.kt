@@ -93,6 +93,18 @@ class MainActivity : FlutterActivity() {
         // The qibla screen needs the live magnetometer, not a one-off reading.
         EventChannel(engine.dartExecutor.binaryMessenger, "athkar/compass")
             .setStreamHandler(CompassChannel(this))
+        // The ayah card on the home screen is drawn by Android; this lets the
+        // app hand it an ayah and ask for a redraw.
+        MethodChannel(engine.dartExecutor.binaryMessenger, "athkar/ayah_widget")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "refresh" -> {
+                        AyahWidgetProvider.refreshAll(this)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         // The dhikr counter also lives on the home screen; keep the two in step.
         MethodChannel(engine.dartExecutor.binaryMessenger, "athkar/dhikr_widget")
             .setMethodCallHandler { call, result ->

@@ -27,6 +27,24 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # Every APK the user already has on his phone was signed with the debug
+      # key that lives on the build box. A runner-generated debug key would be
+      # a different certificate, and Android refuses to install over a copy
+      # signed by another key, so the real keystore is restored here from a
+      # secret. It is a debug key (storepass and keypass are the standard
+      # "android"), not a private release key.
+      - name: Restore the project's debug signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ATHKAR_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::ATHKAR_DEBUG_KEYSTORE_B64 is missing; the APK would be signed with a different key and would not install over the user's copy"
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep -E "SHA256|Alias name"
+
       # Maven Central answers 429 to shared runner IPs often enough that a
       # single attempt is a coin toss; the project itself builds fine.
       - name: Build debug APK
@@ -40,6 +58,15 @@ jobs:
           done
           echo "::error::debug APK build failed after four attempts"
           exit 1
+
+      # The fingerprint is printed in the log so the signing can be checked
+      # without downloading anything.
+      - name: Show the signing certificate
+        run: |
+          APK=build/app/outputs/flutter-apk/app-debug.apk
+          ls -l "$APK"
+          BUILD_TOOLS=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | tail -1)
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

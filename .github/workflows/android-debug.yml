@@ -28,11 +28,12 @@ jobs:
         run: flutter pub get
 
       # Every APK the user already has on his phone was signed with the debug
-      # key that lives on the build box. A runner-generated debug key would be
-      # a different certificate, and Android refuses to install over a copy
-      # signed by another key, so the real keystore is restored here from a
-      # secret. It is a debug key (storepass and keypass are the standard
-      # "android"), not a private release key.
+      # key that lives on the build box. A runner-generated debug key is a
+      # different certificate, and Android refuses to install over a copy
+      # signed by another key, so the keystore is restored here from a secret
+      # and the built APK is signed with it explicitly (AGP kept picking its
+      # own key, so the signing below does not rely on that). It is a debug key
+      # (storepass and keypass are the standard "android").
       - name: Restore the project's debug signing key
         env:
           KEYSTORE_B64: ${{ secrets.ATHKAR_DEBUG_KEYSTORE_B64 }}
@@ -41,9 +42,10 @@ jobs:
             echo "::error::ATHKAR_DEBUG_KEYSTORE_B64 is missing; the APK would be signed with a different key and would not install over the user's copy"
             exit 1
           fi
-          mkdir -p "$HOME/.android"
-          printf '%s' "$KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
-          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep -E "SHA256|Alias name"
+          mkdir -p "$RUNNER_TEMP/signing"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/signing/debug.keystore"
+          keytool -list -v -keystore "$RUNNER_TEMP/signing/debug.keystore" -storepass android -alias androiddebugkey | grep -E "SHA256|Alias name"
+          echo "ANDROID_SDK_HOME=${ANDROID_SDK_HOME:-unset} ANDROID_PREFS_ROOT=${ANDROID_PREFS_ROOT:-unset} ANDROID_USER_HOME=${ANDROID_USER_HOME:-unset} HOME=$HOME"
 
       # Maven Central answers 429 to shared runner IPs often enough that a
       # single attempt is a coin toss; the project itself builds fine.
@@ -59,14 +61,28 @@ jobs:
           echo "::error::debug APK build failed after four attempts"
           exit 1
 
-      # The fingerprint is printed in the log so the signing can be checked
-      # without downloading anything.
-      - name: Show the signing certificate
+      # Signed here with the project's own key, so the certificate does not
+      # depend on which keystore AGP decided to use, and the build fails loudly
+      # if the fingerprint is not the one the phone's copy carries.
+      - name: Sign with the project's key and check the fingerprint
         run: |
           APK=build/app/outputs/flutter-apk/app-debug.apk
-          ls -l "$APK"
           BUILD_TOOLS=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | tail -1)
+          KS="$RUNNER_TEMP/signing/debug.keystore"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KS" --ks-pass pass:android --key-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --out build/app/outputs/flutter-apk/app-debug-signed.apk "$APK"
+          mv build/app/outputs/flutter-apk/app-debug-signed.apk "$APK"
+          ls -l "$APK"
           "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
+          FPR=$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | grep -m1 -i "SHA-256 digest" | awk '{print $NF}')
+          WANT=bb238e14fefed77f62ba9c0f0788ac267bc92af0a0d9b55b79cf9d0965b9f41a
+          if [ "$FPR" != "$WANT" ]; then
+            echo "::error::APK signed with $FPR, expected $WANT - it would not install over the copy on the phone"
+            exit 1
+          fi
+          echo "signing key matches the phone's copy: $FPR"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

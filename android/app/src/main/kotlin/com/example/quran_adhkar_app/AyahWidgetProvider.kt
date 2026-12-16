@@ -6,33 +6,54 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.RemoteViews
 import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
- * The ayah widget on its own: one ayah, its reference, and a tap for the next
- * one. The combined card (prayer + wird + ayah) hides the ayah on small sizes,
- * which left anyone who wanted an ayah widget with nothing, so this one always
- * shows an ayah.
+ * The ayah widget on its own: one ayah, its reference, and the row of controls
+ * under it. The combined card (prayer + wird + ayah) hides the ayah on small
+ * sizes, which left anyone who wanted an ayah widget with nothing, so this one
+ * always shows an ayah.
+ *
+ * The controls act from the widget itself: previous, next, read and later move
+ * through the pool and write the same preferences the app reads, so opening
+ * the app afterwards agrees with what the widget shows. Tafsir and listen need
+ * the app, so they open it on this ayah with the right parameter.
  */
 class AyahWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == ACTION_NEXT) {
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            val size = pool(prefs.getString(KEY_POOL, null)).size
-            if (size > 0) {
-                val next = Math.floorMod(prefs.getInt(KEY_INDEX, 0) + 1, size)
-                prefs.edit().putInt(KEY_INDEX, next).apply()
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        when (intent.action) {
+            ACTION_NEXT -> {
+                step(prefs, 1)
+                refreshAll(context)
             }
-            refreshAll(context)
+            ACTION_PREV -> {
+                step(prefs, -1)
+                refreshAll(context)
+            }
+            ACTION_READ -> {
+                markRead(prefs)
+                refreshAll(context)
+            }
+            ACTION_LATER -> {
+                deferCurrent(prefs)
+                step(prefs, 1)
+                refreshAll(context)
+            }
         }
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        for (id in ids) manager.updateAppWidget(id, build(context))
+        for (id in ids) manager.updateAppWidget(id, build(context, id))
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -41,7 +62,7 @@ class AyahWidgetProvider : AppWidgetProvider() {
         id: Int,
         options: Bundle
     ) {
-        manager.updateAppWidget(id, build(context))
+        manager.updateAppWidget(id, build(context, id))
     }
 
     companion object {
@@ -50,6 +71,9 @@ class AyahWidgetProvider : AppWidgetProvider() {
         private const val KEY_INDEX = "flutter.widget_ayah_index"
         private const val KEY_TEXT = "flutter.ayah_overlay_text"
         private const val KEY_REF = "flutter.ayah_overlay_ref"
+        private const val KEY_DEFERRED = "flutter.ayah_deferred"
+        private const val KEY_READ_PREFIX = "flutter.ayah_read_"
+
         const val ACTION_NEXT = "com.example.quran_adhkar_app.NEXT_AYAH_WIDGET"
         const val ACTION_PREV = "com.example.quran_adhkar_app.PREV_AYAH_WIDGET"
         const val ACTION_READ = "com.example.quran_adhkar_app.READ_AYAH_WIDGET"
@@ -74,10 +98,81 @@ class AyahWidgetProvider : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(
                 ComponentName(context, AyahWidgetProvider::class.java)
             )
-            for (id in ids) manager.updateAppWidget(id, build(context))
+            for (id in ids) manager.updateAppWidget(id, build(context, id))
         }
 
-        private fun build(context: Context): RemoteViews {
+        /// Moves through the pool. The pool is the app's own queue of ayahs, so
+        /// the widget and the app walk the same list in the same order.
+        private fun step(prefs: SharedPreferences, delta: Int) {
+            val size = pool(prefs.getString(KEY_POOL, null)).size
+            if (size <= 0) return
+            val next = Math.floorMod(prefs.getInt(KEY_INDEX, 0) + delta, size)
+            prefs.edit().putInt(KEY_INDEX, next).apply()
+        }
+
+        /// The reference ("20:114") of the ayah on screen, or null.
+        private fun currentReference(prefs: SharedPreferences): String? {
+            val items = pool(prefs.getString(KEY_POOL, null))
+            if (items.isEmpty()) return null
+            return items[Math.floorMod(prefs.getInt(KEY_INDEX, 0), items.size)].second
+        }
+
+        /// «صح قريت»: writes the same key the app writes, and takes the ayah off
+        /// the deferred list, because a read ayah is no longer owed.
+        private fun markRead(prefs: SharedPreferences) {
+            val ref = currentReference(prefs) ?: return
+            prefs.edit()
+                .putString(KEY_READ_PREFIX + ref, isoNow())
+                .putString(KEY_DEFERRED, deferredJson(prefs, drop = ref))
+                .apply()
+        }
+
+        /// «بعدين»: appends the ayah to the deferred list in the app's shape,
+        /// {s, a, at}, then shows the next one so the tap moves forward.
+        private fun deferCurrent(prefs: SharedPreferences) {
+            val ref = currentReference(prefs) ?: return
+            val parts = ref.split(":")
+            if (parts.size != 2) return
+            val surah = parts[0].trim().toIntOrNull() ?: return
+            val ayah = parts[1].trim().toIntOrNull() ?: return
+            val list = deferredList(prefs, drop = null)
+            list.add(
+                JSONObject()
+                    .put("s", surah)
+                    .put("a", ayah)
+                    .put("at", isoNow())
+            )
+            prefs.edit().putString(KEY_DEFERRED, JSONArray(list).toString()).apply()
+        }
+
+        /// The deferred list as it stands, minus one entry when asked, and minus
+        /// any older copy of the ayah being added so it is never listed twice.
+        private fun deferredList(prefs: SharedPreferences, drop: String?): ArrayList<JSONObject> {
+            val out = ArrayList<JSONObject>()
+            val raw = prefs.getString(KEY_DEFERRED, null)
+            if (raw.isNullOrBlank()) return out
+            try {
+                val array = JSONArray(raw)
+                for (i in 0 until array.length()) {
+                    val item = array.optJSONObject(i) ?: continue
+                    val s = item.optInt("s", -1)
+                    val a = item.optInt("a", -1)
+                    if (drop != null && "$s:$a" == drop) continue
+                    out.add(item)
+                }
+            } catch (_: Exception) {
+                return ArrayList()
+            }
+            return out
+        }
+
+        private fun deferredJson(prefs: SharedPreferences, drop: String?): String =
+            JSONArray(deferredList(prefs, drop)).toString()
+
+        private fun isoNow(): String =
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).format(Date())
+
+        private fun build(context: Context, id: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.ayah_widget)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val items = pool(prefs.getString(KEY_POOL, null))
@@ -96,106 +191,44 @@ class AyahWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.ayah, text)
             views.setTextViewText(R.id.ayahref, reference)
 
-            val next = PendingIntent.getBroadcast(
-                context,
-                2,
-                Intent(context, AyahWidgetProvider::class.java).apply { action = ACTION_NEXT },
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            views.setOnClickPendingIntent(R.id.ayahroot, next)
-
             val open = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                // Tapping the reference opens that ayah, not the mushaf page and
-                // not Home: the app needs to be told which ayah it is.
+                // Tapping the card opens that ayah, not the mushaf page and not
+                // Home: the app needs to be told which ayah it is.
                 routeOf(context)?.let { putExtra("route", it) }
             }
-            val pending = PendingIntent.getActivity(
-                context,
-                3,
-                open,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            views.setOnClickPendingIntent(
+                R.id.ayahroot,
+                PendingIntent.getActivity(
+                    context,
+                    3,
+                    open,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
             )
-            views.setOnClickPendingIntent(R.id.ayahref, pending)
-
-            val reference = items.getOrNull(
-                Math.floorMod(prefs.getInt(KEY_INDEX, 0), items.size)
-            )?.second
 
             views.setOnClickPendingIntent(R.id.ayahprev, broadcast(context, ACTION_PREV, 5))
             views.setOnClickPendingIntent(R.id.ayahnext, broadcast(context, ACTION_NEXT, 6))
             views.setOnClickPendingIntent(R.id.ayahread, broadcast(context, ACTION_READ, 7))
             views.setOnClickPendingIntent(R.id.ayahlater, broadcast(context, ACTION_LATER, 8))
 
-            views.setOnClickPendingIntent(
-                R.id.ayahlisten,
-                broadcast(context, ACTION_LISTEN, 9)
-            )
-
-            val tafsirIntent = Intent(context, MainActivity::class.java).apply {
+            // التفسير: the ayah screen, with the tafsir section open.
+            val tafsir = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                reference?.let {
-                    val parts = it.split(":")
-                    if (parts.size == 2) {
-                        putExtra("route", "/ayah?surah=${parts[0].trim()}&ayah=${parts[1].trim()}&tafsir=1")
-                    }
-                }
+                routeOf(context)?.let { putExtra("route", "$it&tafsir=1") }
             }
             views.setOnClickPendingIntent(
                 R.id.ayahtafsir,
                 PendingIntent.getActivity(
                     context,
                     10,
-                    tafsirIntent,
+                    tafsir,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
             )
 
-            // Sizes the launcher hands out: the small square keeps the four that
-            // move, the taller cards get the rest.
-            val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
-            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
-            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
-            val showRead = minWidth >= 250 && minHeight >= 150
-            val showTafsir = minWidth >= 250
-            val showLater = minWidth >= 250 && minHeight >= 140
-            views.setViewVisibility(
-                R.id.ayahlisten,
-                if (minWidth >= 180) android.view.View.VISIBLE else android.view.View.GONE
-            )
-            views.setViewVisibility(
-                R.id.ayahlater,
-                if (showLater) android.view.View.VISIBLE else android.view.View.GONE
-            )
-            views.setViewVisibility(
-                R.id.ayahread,
-                if (showRead) android.view.View.VISIBLE else android.view.View.GONE
-            )
-            views.setViewVisibility(
-                R.id.ayahtafsir,
-                if (showTafsir) android.view.View.VISIBLE else android.view.View.GONE
-            )
-            val read = reference != null &&
-                prefs.getString("flutter.ayah_read_$reference", null) != null
-            // The word that said «قريتها» is gone, so the chip itself carries the
-            // state: filled green with a light check once it is read.
-            views.setImageViewResource(
-                R.id.ayahread,
-                if (read) R.drawable.ic_w_readdone else R.drawable.ic_w_read
-            )
-            views.setInt(
-                R.id.ayahread,
-                "setBackgroundResource",
-                if (read) R.drawable.ayah_widget_chip_done else R.drawable.ayah_widget_chip
-            )
-            views.setContentDescription(
-                R.id.ayahread,
-                if (read) "قريتها" else "صح قريت الآية"
-            )
-
-            // Listening needs the app: Android cannot start the recitation from
-            // a widget, so this opens the ayah with play=1 and the screen
-            // starts it there. A control that did nothing would be worse.
+            // تلاوة: starts from the widget when the clip is cached; otherwise it
+            // opens the ayah with play=1 and the screen starts it there.
             val listen = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 routeOf(context)?.let { putExtra("route", "$it&play=1") }
@@ -209,8 +242,57 @@ class AyahWidgetProvider : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
             )
+
+            // Sizes the launcher hands out: the small square keeps the two that
+            // move, the wider and taller cards get the rest.
+            val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
+            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+            views.setViewVisibility(
+                R.id.ayahlisten,
+                if (minWidth >= 180) android.view.View.VISIBLE else android.view.View.GONE
+            )
+            views.setViewVisibility(
+                R.id.ayahlater,
+                if (minWidth >= 250 && minHeight >= 140) android.view.View.VISIBLE
+                else android.view.View.GONE
+            )
+            views.setViewVisibility(
+                R.id.ayahread,
+                if (minWidth >= 250 && minHeight >= 150) android.view.View.VISIBLE
+                else android.view.View.GONE
+            )
+            views.setViewVisibility(
+                R.id.ayahtafsir,
+                if (minWidth >= 250) android.view.View.VISIBLE else android.view.View.GONE
+            )
+
+            // The word that said «قريتها» is gone, so the chip itself carries the
+            // state: filled green with a light check once it is read.
+            val read = prefs.getString(KEY_READ_PREFIX + reference, null) != null
+            views.setImageViewResource(
+                R.id.ayahread,
+                if (read) R.drawable.ic_w_readdone else R.drawable.ic_w_read
+            )
+            views.setInt(
+                R.id.ayahread,
+                "setBackgroundResource",
+                if (read) R.drawable.ayah_widget_chip_done else R.drawable.ayah_widget_chip
+            )
+            views.setContentDescription(
+                R.id.ayahread,
+                if (read) "قريتها" else "صح قريت الآية"
+            )
             return views
         }
+
+        private fun broadcast(context: Context, action: String, code: Int): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                code,
+                Intent(context, AyahWidgetProvider::class.java).apply { this.action = action },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
 
         private fun pool(raw: String?): List<Pair<String, String>> {
             if (raw.isNullOrBlank()) return emptyList()

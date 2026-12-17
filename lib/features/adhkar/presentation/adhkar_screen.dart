@@ -8,6 +8,7 @@ import '../../../core/format/arabic_numbers.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
 import '../data/adhkar_prefs.dart';
 import '../../sections/presentation/illustrated_tile.dart';
 
@@ -34,9 +35,15 @@ class AdhkarSection {
 }
 
 /// 0 = morning, 1 = evening, then the remaining categories.
+/// The bundle read is given a deadline: a read that never answers must end in
+/// something he can act on rather than a spinner that never stops.
+const Duration kAdhkarLoadTimeout = Duration(seconds: 12);
+
 final adhkarSectionsProvider = FutureProvider<List<AdhkarSection>>((ref) async {
-  final j = jsonDecode(await rootBundle.loadString('assets/adhkar/adhkar.json'))
-      as Map<String, dynamic>;
+  final raw = await rootBundle
+      .loadString('assets/adhkar/adhkar.json')
+      .timeout(kAdhkarLoadTimeout);
+  final j = jsonDecode(raw) as Map<String, dynamic>;
   AdhkarSection section(int n, String title, List<dynamic> raw) =>
       AdhkarSection(title, [
         for (var i = 0; i < raw.length; i++)
@@ -162,8 +169,9 @@ class AdhkarScreen extends ConsumerWidget {
       child: sections.when(
         loading: () =>
             const Scaffold(body: Center(child: CircularProgressIndicator())),
-        error: (_, __) =>
-            const Scaffold(body: Center(child: Text('تعذّر تحميل الأذكار'))),
+        error: (_, __) => Scaffold(
+            body: _AdhkarLoadFailed(
+                onRetry: () => ref.invalidate(adhkarSectionsProvider))),
         data: (list) {
           final i = switch (requestedSet) {
             'morning' => 0,
@@ -311,7 +319,8 @@ class AdhkarItemScreen extends ConsumerWidget {
         ),
         body: ref.watch(adhkarSectionsProvider).when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => const Center(child: Text('تعذر تحميل الأذكار')),
+              error: (_, __) => _AdhkarLoadFailed(
+                  onRetry: () => ref.invalidate(adhkarSectionsProvider)),
               data: (sections) {
                 for (final section in sections) {
                   for (final item in section.items) {
@@ -443,4 +452,50 @@ class _AdhkarCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Shown when the adhkar cannot be read: what happened, and the one action that
+/// can fix it. Never a spinner that never stops.
+class _AdhkarLoadFailed extends StatelessWidget {
+  const _AdhkarLoadFailed({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'مقدرتش أفتح الأذكار',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 16,
+                    color: AppColors.textPrimary),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'جرّب تفتحها تاني. لو المشكلة فضلت، اقفل التطبيق وافتحه من الأول.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 12.5,
+                    height: 1.7,
+                    color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: onRetry,
+                style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.deepEmerald,
+                    foregroundColor: AppColors.cream),
+                child: const Text('إعادة المحاولة'),
+              ),
+            ],
+          ),
+        ),
+      );
 }

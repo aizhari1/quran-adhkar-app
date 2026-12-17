@@ -49,8 +49,16 @@ List<DhikrEntry> parseDhikr(String raw) {
   ];
 }
 
-final dhikrEntriesProvider = FutureProvider<List<DhikrEntry>>((ref) async =>
-    parseDhikr(await rootBundle.loadString(kDhikrAsset)));
+/// The bundle read is given a deadline: an asset that cannot be read must fail
+/// the screen with something he can act on, not leave it spinning for ever.
+const Duration kDhikrLoadTimeout = Duration(seconds: 12);
+
+final dhikrEntriesProvider = FutureProvider<List<DhikrEntry>>((ref) async {
+  final raw = await rootBundle
+      .loadString(kDhikrAsset)
+      .timeout(kDhikrLoadTimeout);
+  return parseDhikr(raw);
+});
 
 /// The counter's state, kept in the same store the home-screen widget reads.
 class DhikrState {

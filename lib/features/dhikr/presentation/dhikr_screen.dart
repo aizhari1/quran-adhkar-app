@@ -27,6 +27,10 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
     with WidgetsBindingObserver {
   List<DhikrEntry>? _entries;
   DhikrState? _state;
+
+  /// Set when the words could not be read. The screen says so and offers a
+  /// retry, because a spinner that never stops tells him nothing.
+  bool _failed = false;
   double _pulse = 1;
   late final AppLifecycleListener _lifecycle;
 
@@ -44,14 +48,25 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
   }
 
   Future<void> _load() async {
-    final entries = await ref.read(dhikrEntriesProvider.future);
-    final state = await ref.read(dhikrStoreProvider).load(entries);
-    if (mounted) {
-      setState(() {
-        _entries = entries;
-        _state = state;
-      });
+    try {
+      final entries = await ref.read(dhikrEntriesProvider.future);
+      final state = await ref.read(dhikrStoreProvider).load(entries);
+      if (mounted) {
+        setState(() {
+          _entries = entries;
+          _state = state;
+          _failed = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
     }
+  }
+
+  void _retry() {
+    setState(() => _failed = false);
+    ref.invalidate(dhikrEntriesProvider);
+    _load();
   }
 
   /// The widget can change the count while the app is in the background.
@@ -100,9 +115,11 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
         leading: const BackTextButton(),
         title: const Text('الاستغفار والذكر'),
       ),
-      body: entries == null || state == null
-          ? const Center(child: CircularProgressIndicator())
-          : _body(entries, state),
+      body: _failed
+          ? _LoadFailed(onRetry: _retry)
+          : entries == null || state == null
+              ? const Center(child: CircularProgressIndicator())
+              : _body(entries, state),
     );
   }
 
@@ -247,4 +264,50 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
       ),
     );
   }
+}
+
+/// What the screen shows when the words cannot be read at all. It names the
+/// problem and gives him the one action that can fix it.
+class _LoadFailed extends StatelessWidget {
+  const _LoadFailed({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'مقدرتش أفتح الأذكار',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 16,
+                    color: AppColors.textPrimary),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'جرّب تفتحها تاني. لو المشكلة فضلت، اقفل التطبيق وافتحه من الأول.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 12.5,
+                    height: 1.7,
+                    color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: onRetry,
+                style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.deepEmerald,
+                    foregroundColor: AppColors.cream),
+                child: const Text('إعادة المحاولة'),
+              ),
+            ],
+          ),
+        ),
+      );
 }

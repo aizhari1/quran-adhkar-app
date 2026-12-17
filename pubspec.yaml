@@ -43,6 +43,7 @@ flutter:
     - assets/quran/
     - assets/tafsir/
     - assets/adhkar/
+    - assets/dhikr/
     - assets/adhan/
     - assets/hadith/
     - assets/hadith/books/

@@ -41,9 +41,21 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.getStringExtra("route")?.let { route ->
+        routeFrom(intent)?.let { route ->
             launchChannel?.invokeMethod("navigate", route)
         }
+    }
+
+    /// The route a tap asked for. A widget or a reminder may carry it as an
+    /// extra, and an alarm scheduled with a bare path URI carries it in the
+    /// intent data, so both are read. Without this a prayer reminder opened the
+    /// app on Home instead of the prayer screen it was about.
+    private fun routeFrom(intent: Intent?): String? {
+        intent ?: return null
+        intent.getStringExtra("route")?.takeIf { it.isNotEmpty() }?.let { return it }
+        val data = intent.data ?: return null
+        if (data.scheme != null) return null
+        return data.path?.takeIf { it.startsWith("/") && it.length > 1 }
     }
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
@@ -57,9 +69,10 @@ class MainActivity : FlutterActivity() {
                         launchChannel = MethodChannel(
                             engine.dartExecutor.binaryMessenger, "athkar/launch"
                         )
-                        result.success(intent?.getStringExtra("route"))
+                        result.success(routeFrom(intent))
                         // Consume it, so a later cold start does not reopen it.
                         intent?.removeExtra("route")
+                        intent?.data = null
                     }
                     else -> result.notImplemented()
                 }

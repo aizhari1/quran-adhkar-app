@@ -108,14 +108,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const QuranSearchScreen(),
       ),
       GoRoute(
-        path: '/quransearch',
-        builder: (context, state) => const QuranSearchScreen(),
-      ),
-      GoRoute(
-        path: '/ayahimage',
-        builder: (context, state) => const AyahImageScreen(),
-      ),
-      GoRoute(
         path: '/ayahimage',
         builder: (context, state) => const AyahImageScreen(),
       ),
@@ -128,14 +120,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/adhkarsearch',
         builder: (context, state) => const AdhkarSearchScreen(),
-      ),
-      GoRoute(
-        path: '/adhkarsearch',
-        builder: (context, state) => const AdhkarSearchScreen(),
-      ),
-      GoRoute(
-        path: '/streak',
-        builder: (context, state) => const StreakScreen(),
       ),
       GoRoute(
         path: '/streak',
@@ -169,14 +153,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/widgetpreview',
         builder: (context, state) => const WidgetPreviewScreen(),
-      ),
-      GoRoute(
-        path: '/mushaf',
-        builder: (context, state) {
-          final page =
-              int.tryParse(state.uri.queryParameters['page'] ?? '1') ?? 1;
-          return MushafReaderScreen(initialPage: page);
-        },
       ),
       // The mushaf sits outside the shell on purpose: a printed page needs the
       // full height of the screen for its fifteen lines, so it reads without the

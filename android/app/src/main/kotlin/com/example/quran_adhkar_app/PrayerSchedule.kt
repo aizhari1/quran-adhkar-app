@@ -44,6 +44,9 @@ internal object PrayerSchedule {
         Intent(context, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             data = Uri.parse("/prayer")
+            // The path alone is not enough: the app reads the route from the
+            // extra, and this is what makes the tap land on the prayer screen.
+            putExtra("route", "/prayer")
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 }

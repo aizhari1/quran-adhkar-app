@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/format/arabic_numbers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../data/khatma_prefs.dart';
 
 class KhatmaPlan {
@@ -233,6 +234,8 @@ class KhatmaScreen extends ConsumerWidget {
                     name: state.justFinished!,
                     onClose: notifier.clearJustFinished,
                   ),
+                const _KhatmaReminderCard(),
+                const SizedBox(height: 12),
                 ...state.plans.map((plan) => _KhatmaCard(
                       plan: plan,
                       onAddPages: (pages) =>
@@ -603,5 +606,113 @@ class _PastKhatmas extends ConsumerWidget {
     if (d == null) return '';
     return '${d.year}/${d.month.toString().padLeft(2, '0')}/'
         '${d.day.toString().padLeft(2, '0')}';
+  }
+}
+
+/// «تذكير الورد»: one reminder a day at a time he picks, opening the khatma.
+/// The time lives in the same store the notification service writes, so the
+/// switch and the scheduled alarm can never disagree.
+class _KhatmaReminderCard extends StatefulWidget {
+  const _KhatmaReminderCard();
+
+  @override
+  State<_KhatmaReminderCard> createState() => _KhatmaReminderCardState();
+}
+
+class _KhatmaReminderCardState extends State<_KhatmaReminderCard> {
+  final _service = NotificationService();
+  TimeOfDay? _time;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final time = await _service.khatmaReminderTime();
+    if (mounted) setState(() => _time = time);
+  }
+
+  Future<void> _toggle(bool on) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      if (!on) {
+        await _service.cancelKhatmaDaily();
+        if (mounted) setState(() => _time = null);
+        return;
+      }
+      if (!await _service.requestPermission()) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('الإشعارات مقفولة للتطبيق — افتحها من إعدادات الموبايل')));
+        return;
+      }
+      final picked = await showTimePicker(
+        context: context,
+        initialTime: _time ?? const TimeOfDay(hour: 20, minute: 0),
+        helpText: 'وقت تذكير الورد',
+      );
+      if (picked == null) return;
+      await _service.scheduleKhatmaDaily(
+          hour: picked.hour, minute: picked.minute);
+      if (mounted) setState(() => _time = picked);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final on = _time != null;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.glassFill,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.glassBorder),
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+      child: Row(
+        children: [
+          AppIconView(AppIcon.calendar,
+              size: 20, color: AppColors.mutedGold, strokeWidth: 1.6),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('تذكير الورد',
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary)),
+                Text(
+                  on
+                      ? 'كل يوم الساعة ${_clock(_time!)}'
+                      : 'إشعار واحد في اليوم يفتح الختمة',
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: on,
+            activeColor: AppColors.deepEmerald,
+            onChanged: _busy ? null : _toggle,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 20:00 as «٨:٠٠ م», the way the rest of the app writes a time.
+  static String _clock(TimeOfDay t) {
+    final hour = t.hourOfPeriod == 0 ? 12 : t.hourOfPeriod;
+    final minute = t.minute.toString().padLeft(2, '0');
+    final suffix = t.period == DayPeriod.am ? 'ص' : 'م';
+    return '${arabicDigits(hour)}:${arabicDigits(t.minute).padLeft(2, '٠')} $suffix';
   }
 }

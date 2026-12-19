@@ -18,6 +18,7 @@ class NotificationService {
 
   static const morningId = 1001;
   static const eveningId = 1002;
+  static const khatmaId = 2400;
 
   Future<void>? _initializing;
 
@@ -245,6 +246,51 @@ class NotificationService {
           false;
     }
     return false;
+  }
+
+  /// The daily wird reminder: one repeating alarm at the hour he picked,
+  /// opening the khatma. The body is deliberately not the page range: the
+  /// range moves every day and a scheduled notification would carry
+  /// yesterday's. The screen he lands on shows today's.
+  Future<void> scheduleKhatmaDaily({required int hour, required int minute}) async {
+    await init();
+    final p = await SharedPreferences.getInstance();
+    final now = tz.TZDateTime.now(tz.local);
+    var next = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+    if (!next.isAfter(now)) next = next.add(const Duration(days: 1));
+    await _plugin.zonedSchedule(
+      khatmaId,
+      'ورد الختمة',
+      'ورد النهاردة مستنيك — افتح الختمة واقرأ صفحتك',
+      next,
+      const NotificationDetails(
+        android: AndroidNotificationDetails('khatma_channel', 'تذكير الختمة',
+            importance: Importance.high, priority: Priority.high),
+        iOS: DarwinNotificationDetails(),
+      ),
+      payload: '/quran/khatma',
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+    );
+    await p.setBool('khatma_reminder_on', true);
+    await p.setInt('khatma_reminder_time', hour * 60 + minute);
+  }
+
+  Future<void> cancelKhatmaDaily() async {
+    await init();
+    await _plugin.cancel(khatmaId);
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('khatma_reminder_on', false);
+  }
+
+  /// The hour he chose for the wird reminder, or null when it is off.
+  Future<TimeOfDay?> khatmaReminderTime() async {
+    final p = await SharedPreferences.getInstance();
+    if (p.getBool('khatma_reminder_on') != true) return null;
+    final minutes = p.getInt('khatma_reminder_time') ?? 20 * 60;
+    return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
   }
 
   /// A repeating daily reminder at a time he picked, for one adhkar slot.

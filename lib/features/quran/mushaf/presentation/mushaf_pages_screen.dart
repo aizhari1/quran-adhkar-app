@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -325,149 +324,29 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
       );
 }
 
-/// One printed page inside the frame the app draws: two gold rules with a band
-/// of paper between them and a star at each corner, so the page reads as a page
-/// in a border rather than an image in a box, on both themes.
+/// One printed page, alone on the app's ground: the plate as published, with
+/// nothing drawn around it. He asked for it without a frame and he is right:
+/// the printed page already carries its own border and its own page number.
 class _PageSheet extends StatelessWidget {
   const _PageSheet({required this.page});
   final int page;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 2),
-        child: Column(
-          children: [
-            Expanded(
-              child: _Frame(
-                child: Image.asset(
-                  'assets/mushaf/p$page.png',
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
-                  gaplessPlayback: true,
-                  errorBuilder: (context, error, stack) => Center(
-                    child: Text('الصفحة $page مش موجودة',
-                        style: TextStyle(
-                            fontFamily: AppTypography.arabicUiFontFamily,
-                            color: AppColors.textMuted)),
-                  ),
-                ),
-              ),
+        padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
+        child: Center(
+          child: Image.asset(
+            'assets/mushaf/p$page.webp',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+            gaplessPlayback: true,
+            errorBuilder: (context, error, stack) => Center(
+              child: Text('الصفحة $page مش موجودة',
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      color: AppColors.textMuted)),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4, top: 2),
-              child: Text(
-                'الصفحة ${arabicDigits(page)}',
-                style: TextStyle(
-                    fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11,
-                    color: AppColors.textMuted),
-              ),
-            ),
-          ],
-        ),
-      );
-}
-
-class _Frame extends StatelessWidget {
-  const _Frame({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-        painter: _FramePainter(
-          gold: AppColors.mutedGold,
-          mat: AppColors.isDark
-              ? const Color(0xFF1F251C)
-              : const Color(0xFFEFE5C9),
-          paper: AppColors.isDark ? const Color(0xFF12180F) : Colors.white,
-        ),
-        child: Padding(
-          // The mount the page sits in. Wide enough that the rules and the corner
-          // stars read as a border at phone width instead of a hairline box.
-          padding: const EdgeInsets.all(17),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(2),
-            child: ColoredBox(color: Colors.white, child: child),
           ),
         ),
       );
-}
-
-class _FramePainter extends CustomPainter {
-  _FramePainter({required this.gold, required this.mat, required this.paper});
-
-  final Color gold;
-  final Color mat;
-  final Color paper;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final outer = RRect.fromRectAndRadius(
-        rect.deflate(1), const Radius.circular(13));
-
-    // The mount, in a paper tone of its own so the plate reads as mounted and
-    // not as an image dropped on the app's ground.
-    canvas.drawRRect(outer, Paint()..color = mat);
-
-    // The outer rule: heavy enough to hold the eye at 390.
-    canvas.drawRRect(
-        outer,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.2
-          ..color = gold.withOpacity(0.9));
-
-    // A second, finer rule inside it, the way a printed border is doubled.
-    final innerRect = rect.deflate(7.5);
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(innerRect, const Radius.circular(8)),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2
-          ..color = gold.withOpacity(0.55));
-
-    // A star at each corner of the inner rule, sitting on the mount, and a small
-    // one at the middle of the top and bottom bands: the same eight-point star
-    // the app draws elsewhere, not a borrowed ornament.
-    for (final c in <Offset>[
-      innerRect.topLeft,
-      innerRect.topRight,
-      innerRect.bottomLeft,
-      innerRect.bottomRight,
-    ]) {
-      _star(canvas, c, 9.0);
-    }
-    _star(canvas, Offset(size.width / 2, 5.2), 5.4);
-    _star(canvas, Offset(size.width / 2, size.height - 5.2), 5.4);
-  }
-
-  /// An eight-point star: a square with a second one turned 45° over it.
-  void _star(Canvas canvas, Offset centre, double radius) {
-    final path = Path();
-    for (var i = 0; i < 8; i++) {
-      final angle = -math.pi / 2 + i * math.pi / 4;
-      final r = i.isEven ? radius : radius * 0.52;
-      final point =
-          centre + Offset(math.cos(angle) * r, math.sin(angle) * r);
-      if (i == 0) {
-        path.moveTo(point.dx, point.dy);
-      } else {
-        path.lineTo(point.dx, point.dy);
-      }
-    }
-    path.close();
-    // Paper under the star so it stands off the mount, then the gold itself.
-    canvas.drawPath(
-        path,
-        Paint()
-          ..color = paper
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.4);
-    canvas.drawPath(path, Paint()..color = gold.withOpacity(0.92));
-  }
-
-  @override
-  bool shouldRepaint(_FramePainter old) =>
-      old.gold != gold || old.mat != mat || old.paper != paper;
 }

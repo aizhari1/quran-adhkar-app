@@ -97,7 +97,11 @@ jobs:
       - name: Build release APK
         run: |
           for attempt in 1 2 3; do
-            if flutter build apk --release; then
+            # ARM only: the phone is ARM, and the x86_64 native libraries the
+            # universal APK carried were 20.6 MB of code nothing on his device
+            # runs. Both ARM ABIs stay, so any Android phone still installs it.
+            if flutter build apk --release \
+                --target-platform android-arm,android-arm64; then
               exit 0
             fi
             echo "::warning::release attempt $attempt failed, retrying in 45s"

@@ -222,21 +222,17 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
                 // A row with bounded chips, not a wrapping one: a Wrap let the
                 // two pills and the icons beside them run into each other on a
                 // narrow screen, and a long surah name is enough to trigger it.
-                title: first == null
-                    ? Text('صفحة ${_digits(_page)}')
-                    : Row(mainAxisSize: MainAxisSize.min, children: [
-                        Flexible(
-                            child: _ReaderChip(
-                                label: surahByNumber(first[0] as int).nameArabic,
-                                onTap: () => _pickSurah(pages!))),
-                        Text('·',
-                            style: TextStyle(
-                                color: AppColors.textSecondary, fontSize: 14)),
-                        Flexible(
-                            child: _ReaderChip(
-                                label: 'جزء ${_digits(first[3] as int)}',
-                                onTap: () => _pickJuz(pages!))),
-                      ]),
+                // The page says the surah and the juz itself, the way the
+                // print does, so the bar carries only where he is. Two names
+                // for the same thing on one screen is what he called a mess.
+                title: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  // Named, not inherited: in the light theme the bar's own
+                  // foreground left the title almost invisible on the cream.
+                  child: Text('المصحف · صفحة ${_digits(_page)}',
+                      style: TextStyle(color: AppColors.textPrimary)),
+                ),
+                centerTitle: true,
                 actions: [
                   const SizedBox(width: 6),
                   IconButton(
@@ -278,6 +274,17 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
                             : AppColors.textPrimary),
                     onPressed: () =>
                         ref.read(bookmarksProvider.notifier).toggle(_page),
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: 'خيارات',
+                    onSelected: (value) {
+                      if (value == 'surah' && pages != null) _pickSurah(pages);
+                      if (value == 'juz' && pages != null) _pickJuz(pages);
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'surah', child: Text('اذهب إلى سورة')),
+                      PopupMenuItem(value: 'juz', child: Text('اذهب إلى جزء')),
+                    ],
                   ),
                 ],
               ),
@@ -421,36 +428,29 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
   }
 
   Widget _buildPage(List<dynamic> ayahs, String basmala) {
-    final label = TextStyle(color: AppColors.mutedGold, fontSize: 14);
+    // Paper, in both themes. The print has no night edition, and an inverted
+    // page is not the mushaf: ink on cream is, whatever the app is wearing.
+    const paper = Color(0xFFFBF7E9);
+    const ink = Color(0xFF1B2A20);
+    const gold = Color(0xFFB08B45);
+    final label = TextStyle(color: gold, fontSize: 13);
     return SafeArea(
       child: Transform.scale(
         scale: _zoom,
         child: Container(
-        margin: const EdgeInsets.all(8),
-        padding: const EdgeInsets.all(4),
+        // No frame: he asked for the page without one, and a page in a box is
+        // a card, not a page.
+        margin: const EdgeInsets.fromLTRB(8, 6, 8, 8),
         decoration: BoxDecoration(
-            // Cream paper by day, the deep ground by night: the same page,
-            // printed on different stock.
-            color: AppColors.isDark
-                ? const Color(0xFF12180F)
-                : const Color(0xFFFBF7E9),
-            border: Border.all(color: AppColors.mutedGold, width: 1.4),
-            borderRadius: BorderRadius.circular(18)),
+            color: paper, borderRadius: BorderRadius.circular(10)),
         child: Container(
-          // The frame is a printed border, not a card edge: a gold rule inside
-          // the outer one, so the page reads as a page in both themes.
-          decoration: BoxDecoration(
-              border: Border.all(
-                  color: AppColors.mutedGold.withOpacity(0.35), width: 1),
-              borderRadius: BorderRadius.circular(13)),
           child: Column(children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
               child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // The surah name is the band's job, right below this line.
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Text('سورة ${surahByNumber(ayahs.first[0] as int).nameArabic}',
-                        style: label),
                     Text('الجزء ${_digits(ayahs.first[3] as int)}',
                         style: label),
                   ]),
@@ -464,8 +464,8 @@ class _MushafState extends ConsumerState<MushafReaderScreen> {
                   basmala: basmala,
                   onAyahTap: (surah, ayah) => _openTafsir(ayahs, surah, ayah),
                   // Quran text on paper needs ink, not a tint of the ground.
-                  textColor: AppColors.textPrimary,
-                  accent: AppColors.mutedGold,
+                  textColor: ink,
+                  accent: gold,
                   surahTitleOf: (n) => surahByNumber(n).nameArabic,
                 ),
               ),

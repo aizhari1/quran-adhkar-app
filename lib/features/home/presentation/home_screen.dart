@@ -911,7 +911,11 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
 /// day so it is stable between rebuilds, and tapping it opens that same ayah,
 /// not a page.
 class TodayAyahCard extends StatefulWidget {
-  const TodayAyahCard({super.key});
+  const TodayAyahCard({super.key, this.today});
+
+  /// The day the ayah is picked from. Only tests pass it: the card itself uses
+  /// today, and a still that did not fix the date would change every midnight.
+  final DateTime? today;
 
   static Future<List<(int, int, String)>>? _flat;
 
@@ -945,7 +949,8 @@ class _TodayAyahCardState extends State<TodayAyahCard> {
     super.initState();
     TodayAyahCard._load().then((flat) {
       if (!mounted || flat.isEmpty) return;
-      final day = DateTime.now().difference(DateTime(2000)).inDays;
+      final day =
+          (widget.today ?? DateTime.now()).difference(DateTime(2000)).inDays;
       setState(() => _ayah = flat[day % flat.length]);
     }).catchError((_) {});
   }

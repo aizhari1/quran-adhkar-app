@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/app_version.dart';
+import '../../../core/notifications/reminder_sound.dart';
 import '../../../core/seasonal/season.dart';
 import 'seasonal_theming_tile.dart';
 import '../../../core/theme/app_icons.dart';
@@ -286,14 +288,9 @@ class SettingsScreen extends ConsumerWidget {
           const _WirdReminderTile(),
           const _VoiceTiles(),
           const _AdhanSoundTile(),
+          const _ReminderSoundTile(),
           if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
             _PrayerAdvanceTile(globallyEnabled: s.notificationsEnabled),
-          ListTile(
-            title: const Text('سلسلة الأيام'),
-            subtitle: const Text('الورد والتسبيح، والأيام اللي فاتت'),
-            trailing: const Icon(Icons.chevron_left),
-            onTap: () => context.go('/streak'),
-          ),
           ListTile(
             title: const Text('سلسلة الأيام'),
             subtitle: const Text('الورد والتسبيح، والأيام اللي فاتت'),
@@ -315,13 +312,9 @@ class SettingsScreen extends ConsumerWidget {
           ),
           ListTile(
             title: const Text('حول التطبيق'),
+            subtitle: Text('Quran & Adhkar · $kAppBuildLabel'),
             trailing: const Icon(Icons.chevron_left),
             onTap: () => context.go('/about'),
-          ),
-          const ListTile(
-            title: Text('حول التطبيق'),
-            subtitle: Text('Quran & Adhkar v1.0.0'),
-            trailing: Icon(Icons.chevron_right),
           ),
           ListTile(
             title: const Text('اختبار الإشعار'),
@@ -1201,4 +1194,71 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
       ],
     );
   }
+}
+
+/// «صوت التذكير»: what the adhkar and khatma reminders sound like. Android
+/// fixes a channel's sound when the channel is made, so each choice is its own
+/// channel and changing it reschedules the reminders onto the new one.
+class _ReminderSoundTile extends ConsumerStatefulWidget {
+  const _ReminderSoundTile();
+
+  @override
+  ConsumerState<_ReminderSoundTile> createState() => _ReminderSoundTileState();
+}
+
+class _ReminderSoundTileState extends ConsumerState<_ReminderSoundTile> {
+  ReminderSound? _sound;
+
+  @override
+  void initState() {
+    super.initState();
+    NotificationService().reminderSound().then((s) {
+      if (mounted) setState(() => _sound = s);
+    });
+  }
+
+  Future<void> _pick() async {
+    final current = _sound;
+    final chosen = await showModalBottomSheet<ReminderSound>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: Text('صوت التذكير',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            ),
+            for (final sound in reminderSounds)
+              RadioListTile<String>(
+                value: sound.id,
+                groupValue: current?.id,
+                title: Text(sound.label,
+                    style: const TextStyle(fontSize: 14)),
+                activeColor: AppColors.deepEmerald,
+                onChanged: (_) => Navigator.of(ctx).pop(sound),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null) return;
+    final service = NotificationService();
+    await service.setReminderSound(chosen.id);
+    // The old channel keeps its sound for ever; the reminders move to the new
+    // one now rather than at the next schedule change.
+    await ref.read(appSettingsProvider.notifier).resyncAdhkar();
+    if (mounted) setState(() => _sound = chosen);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        title: const Text('صوت التذكير'),
+        subtitle: Text(_sound?.label ?? 'نغمة الموبايل'),
+        trailing: const Icon(Icons.chevron_left),
+        onTap: _pick,
+      );
 }

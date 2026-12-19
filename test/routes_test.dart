@@ -39,8 +39,21 @@ List<String> _declaredPaths() {
 /// A declared path matches a location when every segment is either equal or a
 /// `:param`. The query string plays no part in matching.
 bool _matches(String declared, String location) {
-  final want = declared.split('/');
   final have = location.split('?').first.split('/');
+  // A child route is declared relative to its parent ('khatma' under '/quran'),
+  // so a declared path without a leading slash is matched against the tail of
+  // the location.
+  if (!declared.startsWith('/')) {
+    final want = declared.split('/');
+    if (want.length > have.length) return false;
+    final tail = have.sublist(have.length - want.length);
+    for (var i = 0; i < want.length; i++) {
+      if (want[i].startsWith(':')) continue;
+      if (want[i] != tail[i]) return false;
+    }
+    return true;
+  }
+  final want = declared.split('/');
   if (want.length != have.length) return false;
   for (var i = 0; i < want.length; i++) {
     if (want[i].startsWith(':')) continue;

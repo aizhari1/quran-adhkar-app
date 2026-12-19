@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'adhkar_times.dart';
+import 'reminder_sound.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -19,6 +20,19 @@ class NotificationService {
   static const morningId = 1001;
   static const eveningId = 1002;
   static const khatmaId = 2400;
+
+  static const _soundKey = 'reminder_sound';
+
+  /// What reminders sound like. Default is the phone's own notification sound.
+  Future<ReminderSound> reminderSound() async {
+    final p = await SharedPreferences.getInstance();
+    return reminderSoundById(p.getString(_soundKey));
+  }
+
+  Future<void> setReminderSound(String id) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString(_soundKey, id);
+  }
 
   Future<void>? _initializing;
 
@@ -96,10 +110,9 @@ class NotificationService {
       'تذكير بالذكر',
       body,
       next,
-      const NotificationDetails(
-        android: AndroidNotificationDetails('adhkar_channel', 'أذكار',
-            importance: Importance.high, priority: Priority.high),
-        iOS: DarwinNotificationDetails(),
+      NotificationDetails(
+        android: reminderDetails(await reminderSound(), 'أذكار'),
+        iOS: const DarwinNotificationDetails(),
       ),
       payload: '/adhkar/item/$itemId',
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -214,10 +227,9 @@ class NotificationService {
         title,
         'اضغط لتفتح $title',
         tz.TZDateTime.from(time, tz.local),
-        const NotificationDetails(
-          android: AndroidNotificationDetails('adhkar_channel', 'أذكار',
-              importance: Importance.high, priority: Priority.high),
-          iOS: DarwinNotificationDetails(),
+        NotificationDetails(
+          android: reminderDetails(await reminderSound(), 'أذكار'),
+          iOS: const DarwinNotificationDetails(),
         ),
         payload: route,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -263,10 +275,9 @@ class NotificationService {
       'ورد الختمة',
       'ورد النهاردة مستنيك — افتح الختمة واقرأ صفحتك',
       next,
-      const NotificationDetails(
-        android: AndroidNotificationDetails('khatma_channel', 'تذكير الختمة',
-            importance: Importance.high, priority: Priority.high),
-        iOS: DarwinNotificationDetails(),
+      NotificationDetails(
+        android: reminderDetails(await reminderSound(), 'تذكير الختمة'),
+        iOS: const DarwinNotificationDetails(),
       ),
       payload: '/quran/khatma',
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -310,10 +321,9 @@ class NotificationService {
         title,
         body,
         next,
-        const NotificationDetails(
-          android: AndroidNotificationDetails('adhkar_channel', 'أذكار',
-              importance: Importance.high, priority: Priority.high),
-          iOS: DarwinNotificationDetails(),
+        NotificationDetails(
+          android: reminderDetails(await reminderSound(), 'أذكار'),
+          iOS: const DarwinNotificationDetails(),
         ),
         payload: route,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

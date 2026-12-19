@@ -82,7 +82,8 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_wrap(const TodayAyahCard()));
+    await tester.pumpWidget(
+        _wrap(TodayAyahCard(today: DateTime(2026, 12, 17))));
     // The ayah is read from the bundled mushaf, which is real file I/O: give it
     // a moment outside the fake clock, then pump so the card settles.
     await tester.runAsync(() async {

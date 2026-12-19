@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/glass.dart';
+import '../../../core/app_version.dart';
 
 /// Where the text comes from and on what terms. This is a licence condition of
 /// the tafsir and the Quran text, not a courtesy page.
@@ -18,6 +19,10 @@ class AboutScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: const [
+          _Credit(
+            title: 'النسخة',
+            body: kAppBuildLabel,
+          ),
           _Credit(
             title: 'نص القرآن',
             body:

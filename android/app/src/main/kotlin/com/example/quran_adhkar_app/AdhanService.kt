@@ -32,6 +32,13 @@ class AdhanService : Service() {
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private val silentCleanup = Runnable { stopEverything() }
 
+    /// The alert that outlives the service. A foreground-service notification
+    /// is removed the moment the service stops, which is why the notification
+    /// used to flash and vanish; this one is posted separately and stays in the
+    /// shade, tappable, after the adhan has ended.
+    private var alertLabel: String? = null
+    private var alertAt: Long = 0L
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -47,13 +54,21 @@ class AdhanService : Service() {
                 val valid = test || (alarmKey != null && prefs.getBoolean("flutter.adhan_sound_on", false) &&
                     prefs.getBoolean("flutter.adhan_on_$alarmKey", true) &&
                     PrayerSchedule.read(this).any { it.at == at && it.key == alarmKey } &&
-                    System.currentTimeMillis() - at < 5 * 60 * 1000L)
+                    // Doze delivers inexact alarms late, and Fajr is the one
+                    // that gets delayed most. Half an hour late is still the
+                    // adhan; five minutes was throwing the real prayer away.
+                    System.currentTimeMillis() - at < 30 * 60 * 1000L)
                 val screen = valid && prefs.getBoolean("flutter.adhan_screen_on", false)
                 val keyguard = getSystemService(android.app.KeyguardManager::class.java)
                 val power = getSystemService(android.os.PowerManager::class.java)
                 val unlocked = power.isInteractive && !keyguard.isKeyguardLocked
                 startForeground(NOTIFICATION_ID, buildNotification(label, at, screenAlert = screen && !test,
-                    fullScreen = screen && !test && !unlocked))
+                    // The platform decides whether a full-screen intent is
+                    // used; withholding it whenever the phone happened to be
+                    // unlocked is what left him with nothing to open.
+                    fullScreen = screen && !test))
+                alertLabel = label
+                alertAt = at
                 if (!test) {
                     refresh(this)
                     PrayerTimesWidgetProvider.refreshAll(this)
@@ -64,9 +79,14 @@ class AdhanService : Service() {
                 }
                 if (screen && unlocked && android.provider.Settings.canDrawOverlays(this)) {
                     showAdhanOverlay(label, at)
-                } else if (test && screen) {
+                } else if (screen && (test || unlocked)) {
+                    // Unlocked and unable to draw the card: open the alarm's own
+                    // screen, which is what the reference app does too. Android
+                    // may refuse a background start; the notification is the
+                    // fallback and it now survives.
                     try { startActivity(adhanScreenIntent(label, at)) } catch (_: Exception) {}
                 }
+                postAlert(label, at, playing = true)
                 play(url)
             }
             ACTION_STOP -> stopEverything()
@@ -85,9 +105,11 @@ class AdhanService : Service() {
         // Silent and vibrate mean silent. The card still appears, so the moment
         // is not lost, but nothing is played over the user's own setting.
         if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
-            // Keep the visual alert available in silent mode. The service is
-            // stopped after the short notification window unless stopped first.
-            handler.postDelayed(silentCleanup, 60_000L)
+            // Silent or vibrate: nothing plays, and the alert that was just
+            // posted stays in the shade for him to find when he looks. The
+            // service has nothing left to do, so it stops now rather than
+            // lingering and then taking the notification with it.
+            stopEverything()
             return
         }
         handler.removeCallbacks(silentCleanup)
@@ -169,8 +191,78 @@ class AdhanService : Service() {
         player?.release()
         player = null
         abandonFocus()
+        // The foreground notification goes with the service; the alert stays,
+        // now pointing at the prayer screen so a tap after the adhan still
+        // lands somewhere useful.
+        val label = alertLabel
+        val at = alertAt
         stopForeground(true)
+        if (label != null) postAlert(label, at, playing = false)
         stopSelf()
+    }
+
+    /// Posts the alert that survives the service: dismissable, taps through to
+    /// the adhan screen while it plays and to the prayer screen afterwards.
+    private fun postAlert(label: String, at: Long, playing: Boolean) {
+        try {
+            ensureChannels()
+            val open = PendingIntent.getActivity(
+                this,
+                if (playing) 2 else 3,
+                if (playing) adhanScreenIntent(label, at)
+                else Intent(this, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra("route", "/prayer")
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                Notification.Builder(this, ALARM_CHANNEL)
+            else
+                @Suppress("DEPRECATION") Notification.Builder(this))
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(if (playing) "الأذان — $label" else "أذان $label")
+                .setContentText(
+                    PrayerSchedule.timeLabel(at) +
+                        if (playing) "" else " · اضغط لفتح الصلاة"
+                )
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .setOngoing(false)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setCategory(Notification.CATEGORY_ALARM)
+            if (playing) {
+                val stop = PendingIntent.getService(
+                    this,
+                    1,
+                    Intent(this, AdhanService::class.java).apply { action = ACTION_STOP },
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                builder.addAction(Notification.Action.Builder(null, "إيقاف", stop).build())
+            }
+            (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
+                .notify(ALERT_ID, builder.build())
+        } catch (_: Exception) {
+        }
+    }
+
+    /// The two channels this service uses. Android fixes a channel's sound when
+    /// it is created, so they are made once, here, and both are silent: the
+    /// adhan is played by the service itself, not by the notification.
+    private fun ensureChannels() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, "الأذان شغال", NotificationManager.IMPORTANCE_LOW)
+                .apply { setSound(null, null) }
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(ALARM_CHANNEL, "شاشة الأذان وقت الصلاة", NotificationManager.IMPORTANCE_HIGH)
+                .apply {
+                    setSound(null, null)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                }
+        )
     }
 
     private fun showAdhanOverlay(label: String, at: Long) {
@@ -282,6 +374,10 @@ class AdhanService : Service() {
         private const val ALARM_CHANNEL = "adhan_screen_alarm"
         private const val ASSET_SCHEME = "asset:"
         private const val NOTIFICATION_ID = 7301
+
+        /// The alert that outlives the service, so it is still there when he
+        /// unlocks the phone.
+        private const val ALERT_ID = 7302
         private const val ALARM_ID_BASE = 7400
 
         /** Keep a single next alarm. Re-arm after firing or if the schedule changes. */

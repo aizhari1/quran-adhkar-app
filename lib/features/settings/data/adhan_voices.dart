@@ -147,6 +147,12 @@ class AdhanPrefs {
       await p.setString(_fajrUrl, fajrUrl);
     }
     if (p.getString(_voice) != voice) await p.setString(_voice, voice);
+    // The alarm service runs before any Flutter screen and only reads strings,
+    // so the reciter's name is written alongside the id for it to print.
+    final voiceName = voiceById(voice).name;
+    if (p.getString('adhan_voice_name') != voiceName) {
+      await p.setString('adhan_voice_name', voiceName);
+    }
     if (p.getString(_fajr) != fajr) await p.setString(_fajr, fajr);
     return (
       voice: voice,

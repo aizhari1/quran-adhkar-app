@@ -308,10 +308,28 @@ class AdhanService : Service() {
 
     // ---------------------------------------------------------- notification
 
-    private fun adhanScreenIntent(label: String, at: Long) = Intent(this, AdhanScreenActivity::class.java).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        putExtra("label", label)
-        putExtra("at", at)
+    /// The alarm's screen is the app's own: a route on MainActivity carrying
+    /// what the page prints, not a second native screen.
+    private fun adhanScreenIntent(label: String, at: Long) =
+        Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("route", adhanRoute(label, at))
+        }
+
+    private fun adhanRoute(label: String, at: Long): String {
+        val prefs = PrayerSchedule.preferences(this)
+        val place = prefs.getString("flutter.place", null)
+        val reciter = prefs.getString("flutter.adhan_voice_name", null)
+        val params = StringBuilder("/adhan?label=")
+            .append(android.net.Uri.encode(label))
+            .append("&at=").append(at)
+        if (!place.isNullOrEmpty()) {
+            params.append("&place=").append(android.net.Uri.encode(place))
+        }
+        if (!reciter.isNullOrEmpty()) {
+            params.append("&reciter=").append(android.net.Uri.encode(reciter))
+        }
+        return params.toString()
     }
 
     private fun buildNotification(label: String, at: Long = 0L, screenAlert: Boolean = false, fullScreen: Boolean = false): Notification {

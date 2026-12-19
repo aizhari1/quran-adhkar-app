@@ -45,9 +45,6 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <activity android:name=".AdhanScreenActivity" android:exported="false"
-            android:excludeFromRecents="true" android:launchMode="singleTop"
-            android:taskAffinity=".adhanAlarm" android:theme="@android:style/Theme.Material.NoActionBar" />
         <service
             android:name=".AyahOverlayService"
             android:exported="false"

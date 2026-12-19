@@ -528,14 +528,25 @@ class _Actions extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _primary('إيقاف الأذان', onStop),
-            const SizedBox(height: 6),
-            TextButton(
+            const SizedBox(height: 10),
+            // «إخفاء» used to be bare text at 72% cream, which vanished against
+            // the dark ground. It is an outlined button now, on the same gold
+            // the screen uses, with full-strength ink; «إيقاف الأذان» stays the
+            // filled one so it is still the stronger of the two.
+            OutlinedButton(
               onPressed: onHide,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.cream,
+                side: BorderSide(color: AppColors.mutedGold.withOpacity(0.65)),
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
               child: Text('إخفاء',
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 13.5,
-                      color: AppColors.cream.withOpacity(0.72))),
+                      fontSize: 14.5,
+                      color: AppColors.cream)),
             ),
           ],
         )

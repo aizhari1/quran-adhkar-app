@@ -23,8 +23,8 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/sections/presentation/sections_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/quran/presentation/quran_library_screen.dart';
-import '../../features/quran/mushaf/presentation/mushaf_reader_screen.dart';
 import '../../features/quran/mushaf/presentation/mushaf_pages_screen.dart';
+import '../../features/quran/mushaf/presentation/mushaf_reader_screen.dart';
 import '../../features/qibla/data/compass.dart';
 import '../../features/qibla/presentation/place_picker.dart';
 import '../../features/dhikr/presentation/dhikr_screen.dart';
@@ -185,19 +185,32 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       // The mushaf sits outside the shell on purpose: a printed page needs the
       // full height of the screen for its fifteen lines, so it reads without the
       // bottom bar under it.
+      // The printed Madinah page: the plate itself, in the app's own frame.
+      // Page audio, the bookmark, the last page and the khatma bar came across
+      // from the text reader, which stays reachable from this screen's menu.
       GoRoute(
         path: '/mushaf',
         builder: (context, state) {
-          final page =
-              int.tryParse(state.uri.queryParameters['page'] ?? '1') ?? 1;
           final query = state.uri.queryParameters;
-          return MushafReaderScreen(
+          return MushafPagesScreen(
               key: ValueKey(state.uri),
-              initialPage: page,
+              initialPage: int.tryParse(query['page'] ?? '1') ?? 1,
               khatmaId: query['khatma']);
         },
       ),
-      // The printed Madinah page, from the QCF4 per-page fonts.
+      // The text reader: the same mushaf set in the app's own type, with the
+      // tafsir sheet and the surah and juz pickers. Reached from /mushaf's menu.
+      GoRoute(
+        path: '/mushaftext',
+        builder: (context, state) {
+          final query = state.uri.queryParameters;
+          return MushafReaderScreen(
+              key: ValueKey(state.uri),
+              initialPage: int.tryParse(query['page'] ?? '1') ?? 1,
+              khatmaId: query['khatma']);
+        },
+      ),
+      // Kept so an old link or a shortcut still lands on the page reader.
       GoRoute(
         path: '/mushafpages',
         builder: (context, state) => MushafPagesScreen(

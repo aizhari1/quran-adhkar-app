@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../features/quran/presentation/ayah_screen.dart';
+import '../../features/adhan/presentation/adhan_screen.dart';
+import '../../features/adhkar/data/adhan_dua.dart';
 import '../../features/settings/presentation/about_screen.dart';
 import '../../features/settings/presentation/adhan_voices_screen.dart';
 import '../../features/settings/presentation/adhan_screen_preview.dart';
@@ -136,6 +138,31 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/about',
         builder: (context, state) => const AboutScreen(),
+      ),
+      // شاشة الأذان: a full-screen route of its own, because the full-screen
+      // intent and the unlocked-without-overlay path both land on it.
+      GoRoute(
+        path: '/adhan',
+        builder: (context, state) {
+          final q = state.uri.queryParameters;
+          final at = DateTime.fromMillisecondsSinceEpoch(
+              int.tryParse(q['at'] ?? '') ?? DateTime.now().millisecondsSinceEpoch);
+          final elapsed = int.tryParse(q['elapsed'] ?? '') ?? 0;
+          final total = int.tryParse(q['total'] ?? '') ?? 192;
+          return FutureBuilder<String?>(
+            future: postAdhanDua(),
+            builder: (context, snapshot) => AdhanScreen(
+              prayer: q['label'] ?? 'الصلاة',
+              at: at,
+              place: q['place'] ?? 'القاهرة',
+              reciter: q['reciter'],
+              hijriDate: AdhanScreen.hijriFor(DateTime.now()),
+              elapsed: Duration(seconds: elapsed),
+              total: Duration(seconds: total),
+              dua: snapshot.data,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/ayah',

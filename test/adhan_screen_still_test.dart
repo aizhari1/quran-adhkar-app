@@ -1,5 +1,5 @@
-// شاشة الأذان at phone width, in the two themes and with the longest and
-// shortest prayer names, so nothing overflows when the real one arrives.
+// شاشة الأذان, the two treatments, both dark, both with المغرب and the longest
+// reciter name in the app, so the hard case is the one being judged.
 //
 // Run with: flutter test --update-goldens test/adhan_screen_still_test.dart
 import 'dart:io';
@@ -39,9 +39,9 @@ Future<void> _loadFonts() async {
   }
 }
 
-Widget _wrap(Widget child, {required bool dark}) => MaterialApp(
+Widget _wrap(Widget child) => MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: dark ? AppTheme.dark : AppTheme.light,
+      theme: AppTheme.dark,
       locale: const Locale('ar'),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
@@ -55,8 +55,7 @@ Widget _wrap(Widget child, {required bool dark}) => MaterialApp(
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('the adhan screen, dark, long name and long reciter',
-      (tester) async {
+  Future<void> shoot(WidgetTester tester, AdhanScreenStyle style, String name) async {
     String? dua;
     await tester.runAsync(() async {
       dua = await postAdhanDua();
@@ -77,70 +76,22 @@ void main() {
         elapsed: const Duration(seconds: 41),
         total: const Duration(minutes: 3, seconds: 12),
         dua: dua,
+        style: style,
       ),
-      dark: true,
     ));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
     expect(tester.takeException(), isNull);
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/adhan_screen_dark_maghrib.png'));
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  }
+
+  testWidgets('the arch treatment', (tester) async {
+    await shoot(tester, AdhanScreenStyle.mihrab, 'adhan_mihrab_390');
   });
 
-  testWidgets('the adhan screen, dark, short name', (tester) async {
-    String? dua;
-    await tester.runAsync(() async {
-      dua = await postAdhanDua();
-    });
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(_wrap(
-      AdhanScreen(
-        prayer: 'الفجر',
-        at: DateTime(2026, 12, 19, 5, 3),
-        place: 'القاهرة',
-        reciter: 'ناصر القطامي',
-        hijriDate: AdhanScreen.hijriFor(DateTime(2026, 12, 19)),
-        elapsed: const Duration(seconds: 12),
-        total: const Duration(minutes: 2, seconds: 30),
-        dua: dua,
-      ),
-      dark: true,
-    ));
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 60));
-    }
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/adhan_screen_dark_fajr.png'));
-  });
-
-  testWidgets('the adhan screen, light', (tester) async {
-    String? dua;
-    await tester.runAsync(() async {
-      dua = await postAdhanDua();
-    });
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(_wrap(
-      AdhanScreen(
-        prayer: 'العصر',
-        at: DateTime(2026, 12, 19, 15, 27),
-        place: 'الأستاذ، مصر',
-        reciter: 'مشاري راشد العفاسي',
-        hijriDate: AdhanScreen.hijriFor(DateTime(2026, 12, 19)),
-        elapsed: const Duration(minutes: 1, seconds: 5),
-        total: const Duration(minutes: 3, seconds: 40),
-        dua: dua,
-      ),
-      dark: false,
-    ));
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 60));
-    }
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/adhan_screen_light_asr.png'));
+  testWidgets('the star treatment', (tester) async {
+    await shoot(tester, AdhanScreenStyle.star, 'adhan_star_390');
   });
 }

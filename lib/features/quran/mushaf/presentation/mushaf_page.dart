@@ -122,7 +122,7 @@ class _MushafPageViewState extends State<MushafPageView> {
     for (final row in widget.ayahs) {
       final surah = row[0] as int;
       final ayah = row[1] as int;
-      final text = joinBrokenWords((row[2] as String).trim());
+      final text = _tanweenForFont(joinBrokenWords((row[2] as String).trim()));
       if (ayah == 1) {
         flushRun();
         final title = widget.surahTitleOf?.call(surah) ?? '';
@@ -148,6 +148,18 @@ class _MushafPageViewState extends State<MushafPageView> {
     _ranges = ranges;
     return segments;
   }
+
+  /// The three open tanween marks (U+08F0, U+08F1, U+08F2) have no glyphs in
+  /// the KFGQPC Uthmanic Hafs font the page is set in: the shaper falls back for
+  /// them and the word breaks in two — «هُدً» then a gap then «ى», which is what
+  /// he photographed. Substituting the classical fathatan, dammatan and kasratan
+  /// (U+064B, U+064C, U+064D) keeps the same reading, keeps the word one word,
+  /// and is the encoding this font was drawn for. The data is not touched: this
+  /// is a rendering step, and it covers all 6,643 occurrences in the mushaf.
+  static String _tanweenForFont(String text) => text
+      .replaceAll('\u08F0', '\u064B')
+      .replaceAll('\u08F1', '\u064C')
+      .replaceAll('\u08F2', '\u064D');
 
   /// One style for measuring and for painting: `inherit: false` keeps the
   /// ambient DefaultTextStyle (font, letter spacing) from changing the metrics

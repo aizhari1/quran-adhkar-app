@@ -39,9 +39,9 @@ Future<void> _loadFonts() async {
   }
 }
 
-Widget _wrap(Widget child) => MaterialApp(
+Widget _wrap(Widget child, {bool dark = true}) => MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: dark ? AppTheme.dark : AppTheme.light,
       locale: const Locale('ar'),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
@@ -55,7 +55,8 @@ Widget _wrap(Widget child) => MaterialApp(
 void main() {
   setUpAll(_loadFonts);
 
-  Future<void> shoot(WidgetTester tester, AdhanScreenStyle style, String name) async {
+  Future<void> shoot(WidgetTester tester, AdhanScreenStyle style, String name,
+      {bool dark = true}) async {
     String? dua;
     await tester.runAsync(() async {
       dua = await postAdhanDua();
@@ -66,7 +67,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_wrap(
+    await tester.pumpWidget(_wrap(dark: dark,
       AdhanScreen(
         prayer: 'المغرب',
         at: DateTime(2026, 12, 19, 17, 12),
@@ -93,5 +94,10 @@ void main() {
 
   testWidgets('the star treatment', (tester) async {
     await shoot(tester, AdhanScreenStyle.star, 'adhan_star_390');
+  });
+
+  testWidgets('the arch treatment in the light theme', (tester) async {
+    await shoot(tester, AdhanScreenStyle.mihrab, 'adhan_mihrab_light_390',
+        dark: false);
   });
 }

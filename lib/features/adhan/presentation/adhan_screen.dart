@@ -385,9 +385,18 @@ class _DuaCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              AppIconView(AppIcon.mosqueDoor,
-                  size: 13, color: AppColors.mutedGold, strokeWidth: 1.5),
-              const SizedBox(width: 6),
+              // A gold rule at the head of the line, the same device the app
+              // uses elsewhere. A small icon here read as a stray mark floating
+              // beside the heading, which is why it is gone.
+              Container(
+                width: 2.5,
+                height: 13,
+                decoration: BoxDecoration(
+                  color: AppColors.mutedGold,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 7),
               Text(
                 'الدعاء بعد الأذان',
                 style: TextStyle(

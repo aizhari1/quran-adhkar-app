@@ -181,7 +181,10 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
               border: Border.all(color: AppColors.glassBorder)),
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
-            onTap: () => context.push('/mushaf?page=${hit.page}'),
+            // A result opens where the ayah can be tapped: the text reader, on that
+            // page. The printed page is the reading view, not a place to land on
+            // an ayah from a search.
+            onTap: () => context.push('/mushaftext?page=${hit.page}'),
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(

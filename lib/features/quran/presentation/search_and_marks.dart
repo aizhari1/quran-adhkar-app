@@ -43,7 +43,7 @@ class SurahSearch extends SearchDelegate<void> {
           onTap: () {
             final router = GoRouter.of(context);
             close(context, null);
-            router.go('/mushaf?page=${s.pageStart}');
+            router.go('/mushaftext?page=${s.pageStart}');
           },
         ),
     ]);
@@ -65,7 +65,7 @@ class BookmarksScreen extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.bookmark),
                   title: Text('صفحة $p'),
-                  onTap: () => context.go('/mushaf?page=$p'),
+                  onTap: () => context.go('/mushaftext?page=$p'),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () =>

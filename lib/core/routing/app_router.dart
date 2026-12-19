@@ -24,6 +24,7 @@ import '../../features/sections/presentation/sections_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/quran/presentation/quran_library_screen.dart';
 import '../../features/quran/mushaf/presentation/mushaf_reader_screen.dart';
+import '../../features/quran/mushaf/presentation/mushaf_pages_screen.dart';
 import '../../features/qibla/data/compass.dart';
 import '../../features/qibla/presentation/place_picker.dart';
 import '../../features/dhikr/presentation/dhikr_screen.dart';
@@ -195,6 +196,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               initialPage: page,
               khatmaId: query['khatma']);
         },
+      ),
+      // The printed Madinah page, from the QCF4 per-page fonts.
+      GoRoute(
+        path: '/mushafpages',
+        builder: (context, state) => MushafPagesScreen(
+          initialPage:
+              int.tryParse(state.uri.queryParameters['page'] ?? '1') ?? 1,
+        ),
       ),
       GoRoute(
         path: '/dhikr',

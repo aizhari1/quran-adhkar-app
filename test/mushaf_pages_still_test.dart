@@ -1,0 +1,81 @@
+// Page ٥٨٦ of the printed Madinah mushaf at phone width, and a swipe to prove
+// the pages turn.
+//
+// Run with: flutter test --update-goldens test/mushaf_pages_still_test.dart
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:quran_adhkar_app/core/theme/app_theme.dart';
+import 'package:quran_adhkar_app/features/quran/mushaf/presentation/mushaf_pages_screen.dart';
+
+Future<void> _loadFont(String family, List<String> paths) async {
+  final loader = FontLoader(family);
+  for (final path in paths) {
+    loader.addFont(Future.value(
+        ByteData.view(Uint8List.fromList(File(path).readAsBytesSync()).buffer)));
+  }
+  await loader.load();
+}
+
+Future<void> _loadFonts() async {
+  await _loadFont('ScheherazadeNew', ['assets/fonts/ScheherazadeNew-Regular.ttf']);
+  await _loadFont('IBMPlexSansArabic', [
+    'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+    'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+  ]);
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root != null) {
+    final icons =
+        File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (icons.existsSync()) await _loadFont('MaterialIcons', [icons.path]);
+  }
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  testWidgets('page ٥٨٦ and a page turn', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      locale: const Locale('ar'),
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('ar')],
+      home: const MushafPagesScreen(initialPage: 586),
+    ));
+    // The page is an asset image: real file I/O.
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    });
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    expect(tester.takeException(), isNull);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/mushaf_page_586.png'));
+
+    await tester.fling(find.byType(PageView), const Offset(-320, 0), 900);
+    for (var i = 0; i < 8; i++) {
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      });
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    expect(find.textContaining('٥٨٧'), findsWidgets,
+        reason: 'the swipe should have moved to the next page');
+  });
+}

@@ -16,6 +16,10 @@
          this in Alarms & reminders; without it the alarm is inexact and may
          arrive late, so the app explains that where the sound is set up. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- Asking the system to exempt the app from battery optimisation, which is
+         what ColorOS and MIUI silently apply to alarm apps. The dialog is the
+         system's; the app only opens it. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <!-- The adhan streams while the screen is off, so it needs the media
          playback service type and its permission. -->

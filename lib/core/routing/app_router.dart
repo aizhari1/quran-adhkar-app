@@ -1,10 +1,12 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import '../../features/quran/presentation/ayah_screen.dart';
 import '../../features/adhan/presentation/adhan_screen.dart';
 import '../../features/adhkar/data/adhan_dua.dart';
 import '../../features/settings/presentation/about_screen.dart';
 import '../../features/settings/presentation/adhan_voices_screen.dart';
+import '../../features/settings/presentation/oppo_permissions_screen.dart';
 import '../../features/settings/presentation/adhan_screen_preview.dart';
 import '../../features/progress/presentation/streak_screen.dart';
 import '../../features/adhkar/presentation/adhkar_search_screen.dart';
@@ -84,6 +86,16 @@ Page<void> _fadePage(Widget child, GoRouterState state) {
 }
 
 
+/// Stops the adhan that the native service is playing, and takes its
+/// notification with it. Nothing else in Dart knows how to stop it.
+Future<void> _stopAdhanAudio() async {
+  try {
+    await const MethodChannel('athkar/overlay').invokeMethod('stopAdhan');
+  } catch (_) {
+    // A platform without the channel (tests, desktop) simply has no audio.
+  }
+}
+
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -146,6 +158,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const AdhanVoicesScreen(),
       ),
       GoRoute(
+        path: '/oppopermissions',
+        builder: (context, state) => const OppoPermissionsScreen(),
+      ),
+      GoRoute(
         path: '/about',
         builder: (context, state) => const AboutScreen(),
       ),
@@ -170,6 +186,19 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               elapsed: Duration(seconds: elapsed),
               total: Duration(seconds: total),
               dua: snapshot.data,
+              // The two buttons on the adhan screen did nothing when the route
+              // was opened by a notification: the defaults were an empty stop
+              // and a pop that had nothing to pop. Both now reach the native
+              // service that owns the audio and its notification.
+              onStop: _stopAdhanAudio,
+              onHide: () {
+                _stopAdhanAudio();
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/home');
+                }
+              },
             ),
           );
         },

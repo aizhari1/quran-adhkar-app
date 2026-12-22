@@ -237,6 +237,49 @@ class MainActivity : FlutterActivity() {
                         )
                         result.success(null)
                     }
+                    // ColorOS has no public API for auto-start; the only way in
+                    // is the settings activity its own manager exposes, and the
+                    // component name differs between ColorOS versions. Each is
+                    // tried in turn and the answer says whether one opened, so
+                    // the screen can fall back to written steps.
+                    "openAutoStart" -> {
+                        val candidates = listOf(
+                            "com.coloros.safecenter" to
+                                "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+                            "com.coloros.safecenter" to
+                                "com.coloros.safecenter.startupapp.StartupAppListActivity",
+                            "com.oppo.safe" to
+                                "com.oppo.safe.permission.startup.StartupAppListActivity",
+                            "com.coloros.oppoguardelf" to
+                                "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity",
+                            "com.coloros.oppoguardelf" to
+                                "com.coloros.oppoguardelf.StartupAppListActivity",
+                        )
+                        var opened = false
+                        for ((pkg, cls) in candidates) {
+                            val intent = Intent().apply {
+                                component = android.content.ComponentName(pkg, cls)
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            try {
+                                startActivity(intent)
+                                opened = true
+                                break
+                            } catch (_: Exception) {
+                            }
+                        }
+                        if (!opened) {
+                            try {
+                                startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        Uri.parse("package:$packageName"))
+                                )
+                                opened = true
+                            } catch (_: Exception) {
+                            }
+                        }
+                        result.success(opened)
+                    }
                     "ignoringBattery" -> {
                         val pm = getSystemService(POWER_SERVICE) as PowerManager
                         result.success(pm.isIgnoringBatteryOptimizations(packageName))

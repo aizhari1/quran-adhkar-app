@@ -53,6 +53,7 @@ flutter:
     - assets/qasas/
     - assets/kids/
     - assets/images/
+    - assets/places/
 
   # The mushaf text carries Uthmani marks (U+06E1 and friends). Without these
   # declarations Flutter silently falls back to a system font that drops them

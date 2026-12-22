@@ -1,9 +1,11 @@
 package com.example.quran_adhkar_app
 
+import android.app.Activity
 import android.app.AlarmManager
 import android.media.AudioManager
 import android.content.Intent
 import android.net.Uri
+import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -15,6 +17,10 @@ import android.hardware.GeomagneticField
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+
+    companion object {
+        private const val VPN_REQUEST = 0x0C0F
+    }
     // The widget reads the same storage the app writes, so it is refreshed
     // whenever he leaves the app: the card is never a day behind.
     override fun onStop() {
@@ -58,8 +64,48 @@ class MainActivity : FlutterActivity() {
         return data.path?.takeIf { it.startsWith("/") && it.length > 1 }
     }
 
+    /// The consent dialog is a system screen, so the answer arrives here.
+    private var vpnResult: MethodChannel.Result? = null
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == VPN_REQUEST) {
+            vpnResult?.success(resultCode == Activity.RESULT_OK)
+            vpnResult = null
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        // The device-wide DNS filter: status, the one-time VPN consent, and the
+        // switch. The screen that drives it is honest about what it covers, so
+        // the channel reports the service's real state and nothing else.
+        MethodChannel(engine.dartExecutor.binaryMessenger, "athkar/content_filter")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "status" -> result.success(ContentFilterService.status(this))
+                    "hasPermission" -> result.success(VpnService.prepare(this) == null)
+                    "requestPermission" -> {
+                        val intent = VpnService.prepare(this)
+                        if (intent == null) {
+                            result.success(true)
+                        } else {
+                            vpnResult = result
+                            startActivityForResult(intent, VPN_REQUEST)
+                        }
+                    }
+                    "start" -> {
+                        ContentFilterService.start(this)
+                        result.success(ContentFilterService.status(this))
+                    }
+                    "stop" -> {
+                        ContentFilterService.stop(this)
+                        result.success(ContentFilterService.status(this))
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         // A widget tap carries the ayah to open. Dart asks for it at startup and
         // is told about later taps through the same channel.
         MethodChannel(engine.dartExecutor.binaryMessenger, "athkar/launch")

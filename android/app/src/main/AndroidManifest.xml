@@ -131,6 +131,21 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- The device-wide DNS filter. It is a VpnService because that is the
+             only thing Android lets one app run across the whole phone. -->
+        <service
+            android:name=".ContentFilterService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Filters DNS for the whole device at the user's request" />
+        </service>
+
 </application>
     <queries>
         <intent>

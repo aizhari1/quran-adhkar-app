@@ -15,6 +15,14 @@ class BootReceiver : BroadcastReceiver() {
                 "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED",
                 Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED)) return
         AdhanService.refresh(context)
+        // A filter the user switched on has to come back after a restart,
+        // otherwise the phone is unfiltered until they open the app again.
+        if (ContentFilterService.isEnabled(context)) {
+            try {
+                ContentFilterService.start(context)
+            } catch (_: Exception) {
+            }
+        }
         PrayerReminderReceiver.refresh(context)
         PrayerTimesWidgetProvider.refreshAll(context)
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return

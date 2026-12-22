@@ -12,6 +12,8 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/back_text_button.dart';
 import '../../data/last_page.dart';
+import '../data/ayah_map.dart';
+import 'ayah_actions_sheet.dart';
 import '../../data/recitation_repository.dart';
 import '../../khatma/presentation/khatma_screen.dart';
 import '../../data/quran_pages.dart';
@@ -318,26 +320,78 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
 /// One printed page, alone on the app's ground: the plate as published, with
 /// nothing drawn around it. He asked for it without a frame and he is right:
 /// the printed page already carries its own border and its own page number.
-class _PageSheet extends StatelessWidget {
+class _PageSheet extends StatefulWidget {
   const _PageSheet({required this.page});
   final int page;
 
   @override
+  State<_PageSheet> createState() => _PageSheetState();
+}
+
+class _PageSheetState extends State<_PageSheet> {
+  AyahMap? _map;
+
+  @override
+  void initState() {
+    super.initState();
+    AyahMap.load().then((m) {
+      if (mounted) setState(() => _map = m);
+    }).catchError((_) {});
+  }
+
+  void _onTapUp(TapUpDetails details, Rect imageRect) {
+    final map = _map;
+    if (map == null) return;
+    final dx = (details.localPosition.dx - imageRect.left) / imageRect.width;
+    final dy = (details.localPosition.dy - imageRect.top) / imageRect.height;
+    if (dx < 0 || dx > 1 || dy < 0 || dy > 1) return;
+    final hit = map.hitTest(widget.page, dx, dy);
+    if (hit == null) return;
+    AyahActionsSheet.show(context, hit);
+  }
+
+  @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
-        child: Center(
-          child: Image.asset(
-            'assets/mushaf/p$page.webp',
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-            gaplessPlayback: true,
-            errorBuilder: (context, error, stack) => Center(
-              child: Text('الصفحة $page مش موجودة',
-                  style: TextStyle(
-                      fontFamily: AppTypography.arabicUiFontFamily,
-                      color: AppColors.textMuted)),
-            ),
-          ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            const ratio = 1080 / 2160;
+            var w = constraints.maxWidth;
+            var h = w / ratio;
+            if (h > constraints.maxHeight) {
+              h = constraints.maxHeight;
+              w = h * ratio;
+            }
+            final left = (constraints.maxWidth - w) / 2;
+            final top = (constraints.maxHeight - h) / 2;
+            final rect = Rect.fromLTWH(left, top, w, h);
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (details) => _onTapUp(details, rect),
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: left,
+                    top: top,
+                    width: w,
+                    height: h,
+                    child: Image.asset(
+                      'assets/mushaf/p${widget.page}.webp',
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.high,
+                      gaplessPlayback: true,
+                      errorBuilder: (context, error, stack) => Center(
+                        child: Text('الصفحة ${widget.page} مش موجودة',
+                            style: TextStyle(
+                                fontFamily: AppTypography.arabicUiFontFamily,
+                                color: AppColors.textMuted)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       );
 }

@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/places_eg.dart';
+import '../../../core/place/place_index.dart';
 import 'place_picker.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart'
     show prayerTimesProvider;
@@ -97,6 +98,19 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     super.dispose();
   }
 
+  /// The place by name, from the bundled gazetteer: the town and its
+  /// governorate, worked out on the device with no geocoder call. The short
+  /// list this screen used before is the fallback, so a fix is never unnamed.
+  Future<String> _placeName(double lat, double lng) async {
+    try {
+      final place = (await PlaceIndex.load()).nearest(lat, lng);
+      if (place != null && place.distanceKm <= 80) return place.label;
+    } catch (_) {
+      // fall through to the short list
+    }
+    return nearestPlace(lat, lng)?.name ?? 'موقعك الحالي';
+  }
+
   /// A saved place means the screen opens on the dial without asking for
   /// anything: the permission is a one-time cost, not a per-visit one.
   Future<void> _boot() async {
@@ -180,8 +194,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
       final prefs = await SharedPreferences.getInstance();
       // Name the fix from the bundled list, so the screen can say which place
       // the bearing is for instead of showing bare numbers.
-      final name = nearestPlace(position.latitude, position.longitude)?.name ??
-          'موقعك الحالي';
+      final name = await _placeName(position.latitude, position.longitude);
       await prefs.setDouble('lat', position.latitude);
       await prefs.setDouble('lng', position.longitude);
       await prefs.setString('place', name);

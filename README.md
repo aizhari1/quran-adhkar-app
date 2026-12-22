@@ -82,3 +82,7 @@ Essential features (Quran reading, Adhkar, Tasbeeh, Khatma progress, prayer time
 - Privacy policy screen to be added before store release.
 
 See `DEVELOPMENT_STATUS.md` for current implementation progress.
+
+## Credits
+
+- Mushaf page layout data: **KFGQPC V4 layout (1441H print) — QUL, CC BY 4.0** (https://qul.tarteel.ai/resources/mushaf-layout/kfgqpc-v4-layout-1441h-print). The mushaf itself belongs to the King Fahd Glorious Quran Printing Complex.

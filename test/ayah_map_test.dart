@@ -14,10 +14,9 @@ void main() {
     final raw = json.decode(
         await rootBundle.loadString('assets/mushaf/ayah_map.json')) as Map;
     var checked = 0;
-    for (final page in [1, 50, 100, 200, 300, 400, 500, 550, 600]) {
+    for (final page in List<int>.generate(604, (i) => i + 1)) {
       final entry = raw['$page'] as Map;
-      final y = (entry['_y'] as List).cast<num>();
-      final n = (entry['_n'] as num).toInt();
+      final bands = (entry['_b'] as Map).cast<String, dynamic>();
       final keys = entry.keys.where((k) => !k.startsWith('_')).toList();
       final segs = {for (final k in keys) k: (entry[k] as List).skip(2).toList()};
       final ordered = keys.toList()
@@ -33,18 +32,20 @@ void main() {
         final x0 = (seg[1] as num).toDouble();
         final x1 = (seg[2] as num).toDouble();
         final x = (x0 + x1) / 2;
-        final cy = (y[0] + (line + 0.5) * (y[1] - y[0]) / n).toDouble();
+        final band = (bands['$line'] as List).cast<num>();
+        final cy = ((band[0] + band[1]) / 2).toDouble();
         final hit = map.hitTest(page, x, cy);
         expect(hit, isNotNull, reason: 'page $page $key has no answer');
         expect(hit!.key, key, reason: 'page $page: tapped $key, got ${hit.key}');
         checked++;
       }
     }
-    expect(checked, 18);
+    expect(checked, 604 * 2);
   });
 
-  test('an approximate page refuses rather than guesses', () async {
+  test('a page with no data refuses rather than guesses', () async {
     final map = await AyahMap.load();
-    expect(map.hitTest(586, 0.5, 0.5), isNull);
+    // Outside the printed area there is no ayah to answer with.
+    expect(map.hitTest(100, 0.5, 0.02), isNull);
   });
 }

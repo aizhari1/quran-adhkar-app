@@ -6,6 +6,7 @@ import android.media.AudioManager
 import android.content.Intent
 import android.net.Uri
 import android.net.VpnService
+import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -20,6 +21,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val VPN_REQUEST = 0x0C0F
+        private const val CAPTURE_REQUEST = 0x0C10
     }
     // The widget reads the same storage the app writes, so it is refreshed
     // whenever he leaves the app: the card is never a day behind.
@@ -66,8 +68,14 @@ class MainActivity : FlutterActivity() {
 
     /// The consent dialog is a system screen, so the answer arrives here.
     private var vpnResult: MethodChannel.Result? = null
+    private var captureResult: MethodChannel.Result? = null
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == CAPTURE_REQUEST) {
+            captureResult?.success(resultCode == Activity.RESULT_OK)
+            captureResult = null
+            return
+        }
         if (requestCode == VPN_REQUEST) {
             vpnResult?.success(resultCode == Activity.RESULT_OK)
             vpnResult = null
@@ -81,6 +89,47 @@ class MainActivity : FlutterActivity() {
         // The device-wide DNS filter: status, the one-time VPN consent, and the
         // switch. The screen that drives it is honest about what it covers, so
         // the channel reports the service's real state and nothing else.
+        // The browsing cover: groundwork only. Nothing in the app turns it on
+        // yet; the preview screen does, and the two permissions it needs are
+        // explained there rather than being silently requested.
+        MethodChannel(engine.dartExecutor.binaryMessenger, "athkar/screen_cover")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "status" -> result.success(ScreenCoverService.status(this))
+                    "hasUsageAccess" -> result.success(ScreenCoverService.hasUsageAccess(this))
+                    "hasOverlay" -> result.success(ScreenCoverService.hasOverlay(this))
+                    "openUsageSettings" -> {
+                        startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                        result.success(null)
+                    }
+                    "openOverlaySettings" -> {
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:$packageName"),
+                            )
+                        )
+                        result.success(null)
+                    }
+                    "start" -> {
+                        ScreenCoverService.start(this)
+                        result.success(ScreenCoverService.status(this))
+                    }
+                    "stop" -> {
+                        ScreenCoverService.stop(this)
+                        result.success(ScreenCoverService.status(this))
+                    }
+                    // The capture consent a region-blur mode would need. Asked
+                    // for here so the permission flow exists and can be
+                    // measured; nothing captures frames yet.
+                    "requestCapture" -> {
+                        val manager = getSystemService(MediaProjectionManager::class.java)
+                        captureResult = result
+                        startActivityForResult(manager.createScreenCaptureIntent(), CAPTURE_REQUEST)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(engine.dartExecutor.binaryMessenger, "athkar/content_filter")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

@@ -14,8 +14,7 @@ import '../../../../core/widgets/back_text_button.dart';
 import '../../data/last_page.dart';
 import '../../data/recitation_repository.dart';
 import '../../khatma/presentation/khatma_screen.dart';
-import '../../reciters/data/surah_reciters.dart';
-import 'mushaf_reader_screen.dart';
+import '../../data/quran_pages.dart';
 
 /// The printed Madinah page, as printed: 604 pages of the KFGQPC Madinah mushaf
 /// rendered by Sakina (light set, 1080×2160), shown one page at a time inside a
@@ -25,10 +24,9 @@ import 'mushaf_reader_screen.dart';
 /// than this project pins, and the images are the plate itself rather than
 /// something imitating it. The cost is the APK size, and it is in the report.
 ///
-/// This is the reader the app opens at /mushaf. What the text reader carried
-/// (page audio, the bookmark, the last page he was on, the khatma bar) is here
-/// too, and the text reader itself stays reachable from the menu so nothing is
-/// lost: see [_openTextReader].
+/// This is the reader the app opens at /mushaf, and the only mushaf in the app:
+/// the text reader is gone, and everything that used to open it (search results,
+/// bookmarks, the surah list, the khatma bar) opens the printed page instead.
 class MushafPagesScreen extends ConsumerStatefulWidget {
   const MushafPagesScreen({super.key, this.initialPage = 1, this.khatmaId});
 
@@ -180,11 +178,6 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
     ref.read(lastPageProvider.notifier).save(target);
   }
 
-  /// The text reader is not gone: it is where the tafsir sheet, the surah and
-  /// juz pickers and the page type size live, and it opens on the page he is
-  /// looking at.
-  void _openTextReader() => context.push('/mushaftext?page=$_page');
-
   @override
   Widget build(BuildContext context) {
     final marked = ref.watch(bookmarksProvider).contains(_page);
@@ -230,12 +223,10 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
           PopupMenuButton<String>(
             tooltip: 'خيارات',
             onSelected: (value) {
-              if (value == 'text') _openTextReader();
               if (value == 'jump') _pickPage();
             },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'jump', child: Text('اذهب إلى صفحة')),
-              PopupMenuItem(value: 'text', child: Text('المصحف بالخط')),
             ],
           ),
         ],

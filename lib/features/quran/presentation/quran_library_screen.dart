@@ -72,12 +72,12 @@ class _QuranLibraryScreenState extends ConsumerState<QuranLibraryScreen> {
                           return _SurahRow(
                             surah: surah,
                             onOpen: () => context
-                                .go('/mushaftext?page=${surah.pageStart}'),
+                                .go('/mushaf?page=${surah.pageStart}'),
                           );
                         },
                       )
                     : _PageGrid(
-                        onOpen: (page) => context.go('/mushaftext?page=$page'),
+                        onOpen: (page) => context.go('/mushaf?page=$page'),
                       ),
               ),
             ],
@@ -166,7 +166,7 @@ class _LastReadCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
-                    onPressed: () => context.go('/mushaftext?page=$page'),
+                    onPressed: () => context.go('/mushaf?page=$page'),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFFD9B569),
                       foregroundColor: const Color(0xFF1B2A20),

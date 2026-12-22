@@ -24,7 +24,6 @@ import '../../features/sections/presentation/sections_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/quran/presentation/quran_library_screen.dart';
 import '../../features/quran/mushaf/presentation/mushaf_pages_screen.dart';
-import '../../features/quran/mushaf/presentation/mushaf_reader_screen.dart';
 import '../../features/qibla/data/compass.dart';
 import '../../features/qibla/presentation/place_picker.dart';
 import '../../features/dhikr/presentation/dhikr_screen.dart';
@@ -203,18 +202,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final query = state.uri.queryParameters;
           return MushafPagesScreen(
-              key: ValueKey(state.uri),
-              initialPage: int.tryParse(query['page'] ?? '1') ?? 1,
-              khatmaId: query['khatma']);
-        },
-      ),
-      // The text reader: the same mushaf set in the app's own type, with the
-      // tafsir sheet and the surah and juz pickers. Reached from /mushaf's menu.
-      GoRoute(
-        path: '/mushaftext',
-        builder: (context, state) {
-          final query = state.uri.queryParameters;
-          return MushafReaderScreen(
               key: ValueKey(state.uri),
               initialPage: int.tryParse(query['page'] ?? '1') ?? 1,
               khatmaId: query['khatma']);

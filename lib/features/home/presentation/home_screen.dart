@@ -18,7 +18,7 @@ import '../../prayer_times/presentation/prayer_times_screen.dart';
 import '../../quran/data/last_page.dart';
 import '../../quran/data/surah_metadata.dart';
 import '../../quran/khatma/presentation/khatma_screen.dart';
-import '../../quran/mushaf/presentation/mushaf_reader_screen.dart';
+import '../../quran/data/quran_pages.dart';
 import '../../wird/presentation/wird_card.dart';
 
 /// Home, set in the cream and olive system: paper ground, olive as the working

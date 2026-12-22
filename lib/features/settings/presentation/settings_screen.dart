@@ -292,6 +292,12 @@ class SettingsScreen extends ConsumerWidget {
           if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
             _PrayerAdvanceTile(globallyEnabled: s.notificationsEnabled),
           ListTile(
+            title: const Text('حجب المحتوى'),
+            subtitle: const Text('فلتر على مستوى التليفون، في كل التطبيقات'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => context.go('/contentfilter'),
+          ),
+          ListTile(
             title: const Text('سلسلة الأيام'),
             subtitle: const Text('الورد والتسبيح، والأيام اللي فاتت'),
             trailing: const Icon(Icons.chevron_left),

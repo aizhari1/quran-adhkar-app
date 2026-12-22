@@ -38,6 +38,7 @@ import '../../features/seerah/presentation/seerah_narration_screen.dart';
 import '../../features/seerah/presentation/seerah_screen.dart';
 import '../../features/city_prayers/presentation/city_prayers_screen.dart';
 import '../../features/hadith/presentation/hadith_screen.dart';
+import '../../features/content_filter/presentation/content_filter_screen.dart';
 import '../../features/hadith/presentation/hadith_detail_screen.dart';
 import '../../features/kutub/presentation/kutub_screen.dart';
 import '../../features/kutub/presentation/kutub_book_screen.dart';
@@ -123,6 +124,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/adhkarsearch',
         builder: (context, state) => const AdhkarSearchScreen(),
+      ),
+      GoRoute(
+        path: '/contentfilter',
+        builder: (context, state) => const ContentFilterScreen(),
       ),
       GoRoute(
         path: '/streak',

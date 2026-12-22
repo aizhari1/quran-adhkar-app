@@ -16,6 +16,7 @@ import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/core/theme/app_typography.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/core/theme/mihrab.dart';
+import 'package:quran_adhkar_app/features/content_filter/presentation/content_filter_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
   final loader = FontLoader(family);
@@ -125,6 +126,18 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(Scaffold).first,
         matchesGoldenFile('goldens/mihrab_home_390.png'));
+  });
+
+  testWidgets('content filter screen in the same direction', (tester) async {
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_wrap(const ContentFilterScreen()));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(Scaffold).first,
+        matchesGoldenFile('goldens/mihrab_filter_390.png'));
   });
 }
 

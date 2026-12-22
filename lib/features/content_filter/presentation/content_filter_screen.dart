@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/mihrab.dart';
 import '../data/content_filter_controller.dart';
 
 /// The switch for the device-wide filter.
@@ -59,10 +60,17 @@ class _ContentFilterScreenState extends State<ContentFilterScreen> {
   Widget build(BuildContext context) {
     final state = _controller.state;
     return Scaffold(
-      appBar: AppBar(title: const Text('حجب المحتوى')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      body: Stack(
         children: [
+          ListView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+        children: [
+          const MihrabHead(
+            eyebrow: 'على مستوى التليفون',
+            title: 'حجب المحتوى',
+            height: 214,
+          ),
+          const SizedBox(height: 16),
           _SwitchCard(state: state, busy: _busy, onChanged: _toggle),
           const SizedBox(height: 20),
           _Section(
@@ -95,6 +103,22 @@ class _ContentFilterScreenState extends State<ContentFilterScreen> {
               'الفلتر ما بيبعتش موقعك ولا أي حاجة عنك لأي حد؛ هو بس بيوجّه أسئلة '
                   'الأسماء لمُحلِّل عائلي.',
             ],
+          ),
+        ],
+          ),
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 6, top: 6),
+                child: IconButton(
+                  icon: const Icon(Icons.arrow_forward),
+                  color: AppColors.textSecondary,
+                  tooltip: 'رجوع',
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+            ),
           ),
         ],
       ),

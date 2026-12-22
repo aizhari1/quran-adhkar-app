@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:adhan/adhan.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../../core/format/arabic_numbers.dart';
+import '../../../core/place/place_index.dart';
 import '../data/cities.dart';
 import 'prayer_day_panel.dart';
 import '../../../core/theme/app_colors.dart';
@@ -181,7 +182,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
       await _savePlace(
         position.latitude,
         position.longitude,
-        nearestCityName(position.latitude, position.longitude),
+        await _placeLabel(position.latitude, position.longitude),
       );
     } catch (_) {
       state = state.copyWith(
@@ -190,6 +191,21 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
             'تعذّر تحديد الموقع الآن. جرّب مرة أخرى، أو اختر مدينتك من القائمة.',
       );
     }
+  }
+
+  /// The place by name, worked out on the device.
+  ///
+  /// The town and its governorate come from the bundled list, so naming a fix
+  /// never leaves the phone and works with no signal. When the list has nothing
+  /// closer than a village, the coordinates stand rather than a wrong town.
+  Future<String> _placeLabel(double lat, double lng) async {
+    try {
+      final place = (await PlaceIndex.load()).nearest(lat, lng);
+      if (place != null && place.distanceKm <= 80) return place.label;
+    } catch (_) {
+      // fall through to the old label
+    }
+    return nearestCityName(lat, lng);
   }
 
   /// Sets the city by hand, for anyone who would rather not share a GPS fix.

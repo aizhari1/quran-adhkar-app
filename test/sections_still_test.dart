@@ -48,6 +48,39 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
+  // The whole page in one frame: the phone-sized still above shows only the
+  // first two groups, and the rest has to be looked at too.
+  testWidgets('sections, the whole page', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390 * 2, 2500 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        locale: const Locale('ar'),
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('ar')],
+        builder: (context, inner) => IslamicBackground(child: inner!),
+        home: const Scaffold(
+            backgroundColor: Colors.transparent, body: SectionsScreen()),
+      ),
+    ));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/sections_page_390.png'));
+  });
+
   for (final width in [390, 360]) {
   testWidgets('sections, whole screen $width', (tester) async {
     SharedPreferences.setMockInitialValues({});

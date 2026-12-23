@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
+import 'mushaf_player_bar.dart';
+import '../../data/surah_metadata.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/format/arabic_numbers.dart';
@@ -241,7 +243,10 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
       bottomNavigationBar: plan == null ? null : _khatmaBar(plan),
       body: Directionality(
         textDirection: TextDirection.rtl,
-        child: PageView.builder(
+        child: Column(
+          children: [
+            Expanded(
+              child: PageView.builder(
           controller: _controller,
           // Left is forward: he reads by pushing the page away to the left, so
           // the next page is the one that comes from the right. This is the
@@ -253,10 +258,61 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
             setState(() => _page = i + 1);
             ref.read(lastPageProvider.notifier).save(i + 1);
           },
-          itemBuilder: (context, i) => _PageSheet(page: i + 1),
+                itemBuilder: (context, i) => _PageSheet(page: i + 1),
+              ),
+            ),
+            if (_loadingAudio || _playingAudio) _audioBar(),
+          ],
         ),
       ),
     );
+  }
+
+  /// The recitation bar: shown while the page is loading or playing, so the
+  /// player lives on the page he is reading instead of on a screen of its own.
+  Widget _audioBar() {
+    final player = _player;
+    return StreamBuilder<Duration>(
+      stream: player?.positionStream,
+      builder: (context, snapshot) {
+        final total = player?.duration;
+        final at = snapshot.data;
+        final progress = (total != null && at != null && total.inMilliseconds > 0)
+            ? (at.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0)
+            : null;
+        return MushafPlayerBar(
+          page: _page,
+          surahName: _pageSurahName(),
+          loading: _loadingAudio,
+          progress: progress,
+          onStop: _stopAudio,
+          onNextPage: () {
+            if (_page < pageCount) {
+              _controller.nextPage(
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic);
+            }
+          },
+        );
+      },
+    );
+  }
+
+  /// The surah the page opens on, for the bar's label.
+  String _pageSurahName() {
+    final pages = ref.read(mushafProvider).valueOrNull;
+    if (pages == null || _page < 1 || _page > pages.length) return '';
+    try {
+      final rows = pages[_page - 1] as List<dynamic>;
+      if (rows.isEmpty) return '';
+      final surah = (rows.first as List<dynamic>)[0] as int;
+      for (final meta in allSurahs) {
+        if (meta.number == surah) return meta.nameArabic;
+      }
+      return '';
+    } catch (_) {
+      return '';
+    }
   }
 
   void _pickPage() {

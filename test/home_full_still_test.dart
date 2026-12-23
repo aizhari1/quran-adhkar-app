@@ -101,7 +101,11 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 800));
     });
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    // The cards reveal one after another, so the clock has to move past the
+    // last one's delay or the still catches them still invisible.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
 
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/home_full_390.png'));

@@ -21,7 +21,10 @@ import java.util.Calendar
 class DayWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        WidgetSafety.update(context, manager, ids, "اليوم والتاريخ") { render(context, it) }
+        WidgetSafety.update(
+            context, manager, ids, "اليوم والتاريخ",
+            fallbackBuilder = { defaults(it) }
+        ) { render(context, it) }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -32,7 +35,8 @@ class DayWidgetProvider : AppWidgetProvider() {
     ) {
         WidgetSafety.update(
             context, manager, intArrayOf(id), "اليوم والتاريخ",
-            fallbackText = null, fallbackReference = null
+            fallbackText = null, fallbackReference = null,
+            fallbackBuilder = { defaults(it) }
         ) { render(context, id) }
     }
 
@@ -40,7 +44,10 @@ class DayWidgetProvider : AppWidgetProvider() {
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, DayWidgetProvider::class.java))
-            WidgetSafety.update(context, manager, ids, "اليوم والتاريخ") { render(context, it) }
+            WidgetSafety.update(
+            context, manager, ids, "اليوم والتاريخ",
+            fallbackBuilder = { defaults(it) }
+        ) { render(context, it) }
         }
 
         private val months = listOf(
@@ -71,5 +78,14 @@ class DayWidgetProvider : AppWidgetProvider() {
             view.setOnClickPendingIntent(R.id.day_widget_root, PrayerSchedule.openPrayer(context))
             return view
         }
+
+        /// The card with nothing stored: the clock draws itself, the two dates
+        /// are left blank rather than wrong.
+        fun defaults(context: Context): RemoteViews =
+            RemoteViews(context.packageName, R.layout.day_widget).apply {
+                setTextViewText(R.id.day_hijri, "")
+                setTextViewText(R.id.day_greg, "")
+                setTextViewText(R.id.day_weekday, "")
+            }
     }
 }

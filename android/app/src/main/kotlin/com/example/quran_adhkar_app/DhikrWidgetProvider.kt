@@ -141,14 +141,14 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             val percent = if (target <= 0) 0 else min(100, count * 100 / target)
 
             views.setTextViewText(R.id.dhikrText, text ?: "أَسْتَغْفِرُ اللَّهَ")
-            views.setTextViewText(R.id.dhikrCount, arabic(count))
+            views.setTextViewText(R.id.dhikrCount, count.toString())
             // The slash is its own view: inside one string the bidi run puts it
             // on the wrong side of the number.
-            views.setTextViewText(R.id.dhikrOf, if (target > 0) arabic(target) else "")
+            views.setTextViewText(R.id.dhikrOf, if (target > 0) "من ${target}" else "")
             views.setViewVisibility(R.id.dhikrSlash, if (target > 0) View.VISIBLE else View.GONE)
             views.setTextViewText(
                 R.id.dhikrPercent,
-                if (target > 0) "${arabic(percent)}٪ من هدفك اليومي" else "حدّد هدفك من التطبيق"
+                if (target > 0) "$percent% من هدفك اليومي" else "حدّد هدفك من التطبيق"
             )
 
             // The launcher decides how much room the card gets; the same layout
@@ -185,9 +185,9 @@ class DhikrWidgetProvider : AppWidgetProvider() {
         fun defaults(context: Context): RemoteViews =
             RemoteViews(context.packageName, R.layout.dhikr_widget).apply {
                 setTextViewText(R.id.dhikrText, "أستغفر الله")
-                setTextViewText(R.id.dhikrCount, "٠")
-                setTextViewText(R.id.dhikrOf, "من ١٠٠")
-                setTextViewText(R.id.dhikrPercent, "٠٪")
+                setTextViewText(R.id.dhikrCount, "0")
+                setTextViewText(R.id.dhikrOf, "من 100")
+                setTextViewText(R.id.dhikrPercent, "0%")
                 setOnClickPendingIntent(
                     R.id.dhikrRoot,
                     PendingIntent.getActivity(

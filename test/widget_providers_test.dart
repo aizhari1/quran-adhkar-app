@@ -89,6 +89,15 @@ void main() {
     });
   }
 
+  test('no widget layout uses a view RemoteViews cannot inflate', () {
+    for (final layout in _providers.values) {
+      final xml = _read('$_res/layout/$layout.xml');
+      expect(RegExp(r'<View[\s/>]').hasMatch(xml), isFalse,
+          reason: '$layout uses a plain <View>, which RemoteViews cannot inflate; '
+              'the launcher shows its error card instead of the widget');
+    }
+  });
+
   test('every provider can draw a card with nothing stored', () {
     for (final provider in _providers.keys) {
       final source = _read('$_kt/$provider.kt');

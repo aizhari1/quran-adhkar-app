@@ -265,52 +265,22 @@ class AyahWidgetProvider : AppWidgetProvider() {
                 )
             )
 
-            // Sizes the launcher hands out: the small square keeps the two that
-            // move, the wider and taller cards get the rest. Each step is
-            // guarded on its own: one failing call must not cost the card its
-            // ayah, and the log names the step that failed.
-            try {
-            val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
-            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
-            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
-            views.setViewVisibility(
-                R.id.ayahlisten,
-                if (minWidth >= 180) android.view.View.VISIBLE else android.view.View.GONE
-            )
-            views.setViewVisibility(
-                R.id.ayahlater,
-                if (minWidth >= 250 && minHeight >= 140) android.view.View.VISIBLE
-                else android.view.View.GONE
-            )
-            views.setViewVisibility(
-                R.id.ayahread,
-                if (minWidth >= 250 && minHeight >= 150) android.view.View.VISIBLE
-                else android.view.View.GONE
-            )
-            views.setViewVisibility(
-                R.id.ayahtafsir,
-                if (minWidth >= 250) android.view.View.VISIBLE else android.view.View.GONE
-            )
+            // Every chip is shown: the size-dependent hiding needed
+            // getAppWidgetOptions, and that call is the one place this card
+            // could still fail after the wrapper. A card with all six chips is
+            // better than a card that throws.
+            views.setViewVisibility(R.id.ayahlisten, android.view.View.VISIBLE)
+            views.setViewVisibility(R.id.ayahlater, android.view.View.VISIBLE)
+            views.setViewVisibility(R.id.ayahread, android.view.View.VISIBLE)
+            views.setViewVisibility(R.id.ayahtafsir, android.view.View.VISIBLE)
 
-            // The word that said «قريتها» is gone, so the chip itself carries the
-            // state: filled green with a light check once it is read.
+            // The word that said «قريتها» is gone, so the chip itself carries
+            // the state: filled green with a light check once it is read.
             val read = prefs.getString(KEY_READ_PREFIX + reference, null) != null
             views.setImageViewResource(
                 R.id.ayahread,
                 if (read) R.drawable.ic_w_readdone else R.drawable.ic_w_read
             )
-            views.setInt(
-                R.id.ayahread,
-                "setBackgroundResource",
-                if (read) R.drawable.ayah_widget_chip_done else R.drawable.ayah_widget_chip
-            )
-            views.setContentDescription(
-                R.id.ayahread,
-                if (read) "قريتها" else "صح قريت الآية"
-            )
-            } catch (t: Throwable) {
-                android.util.Log.e("AthkarWidget", "آية من القرآن: size or chip step", t)
-            }
             return views
         }
 

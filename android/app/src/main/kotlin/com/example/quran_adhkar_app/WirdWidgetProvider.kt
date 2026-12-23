@@ -41,7 +41,10 @@ class WirdWidgetProvider : AppWidgetProvider() {
         manager: AppWidgetManager,
         ids: IntArray
     ) {
-        WidgetSafety.update(context, manager, ids, "ورد القرآن والأذكار") { build(context, manager.getAppWidgetOptions(it)) }
+        WidgetSafety.update(
+            context, manager, ids, "ورد القرآن والأذكار",
+            fallbackBuilder = { defaults(it) }
+        ) { build(context, manager.getAppWidgetOptions(it)) }
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {

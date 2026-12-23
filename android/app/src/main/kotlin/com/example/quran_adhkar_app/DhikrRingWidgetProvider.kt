@@ -91,14 +91,14 @@ class DhikrRingWidgetProvider : AppWidgetProvider() {
             val percent = if (target <= 0) 0 else min(100, count * 100 / target)
 
             views.setTextViewText(R.id.ringText, text ?: "أَسْتَغْفِرُ اللَّهَ")
-            views.setTextViewText(R.id.ringCount, HijriDate.arabic(count))
+            views.setTextViewText(R.id.ringCount, count.toString())
             views.setTextViewText(
                 R.id.ringOf,
                 if (target > 0) "من ${HijriDate.arabic(target)}" else ""
             )
             views.setTextViewText(
                 R.id.ringPercent,
-                if (target > 0) "${HijriDate.arabic(percent)}٪" else "—"
+                if (target > 0) "$percent%" else "—"
             )
             val density = context.resources.displayMetrics.density
             views.setImageViewBitmap(
@@ -132,9 +132,9 @@ class DhikrRingWidgetProvider : AppWidgetProvider() {
         fun defaults(context: Context): RemoteViews =
             RemoteViews(context.packageName, R.layout.dhikr_ring_widget).apply {
                 setTextViewText(R.id.ringText, "أستغفر الله")
-                setTextViewText(R.id.ringCount, "٠")
-                setTextViewText(R.id.ringOf, "من ١٠٠")
-                setTextViewText(R.id.ringPercent, "٠٪")
+                setTextViewText(R.id.ringCount, "0")
+                setTextViewText(R.id.ringOf, "من 100")
+                setTextViewText(R.id.ringPercent, "0%")
             }
     }
 }

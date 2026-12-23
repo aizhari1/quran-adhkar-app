@@ -5,247 +5,276 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import 'illustrated_tile.dart';
 import '../../settings/presentation/settings_screen.dart';
+
+/// One entry in the sections list.
+class _Section {
+  const _Section(this.title, this.subtitle, this.icon, this.route);
+  final String title;
+  final String subtitle;
+  final AppIcon icon;
+  final String route;
+}
+
+class _Group {
+  const _Group(this.heading, this.sections);
+  final String heading;
+  final List<_Section> sections;
+}
 
 class SectionsScreen extends ConsumerWidget {
   const SectionsScreen({super.key});
 
-  static const _items = [
-    (
-      'استمع للقرآن',
-      'تلاوة الآيات بصوت القارئ اللي تختاره',
-      AppIcon.play,
-      '/ayah',
-      [Color(0xFF355F52), Color(0xFF192727)]
-    ),
-    (
-      'القبلة',
-      'اتّجاه الكعبة من موقعك',
-      AppIcon.compass,
-      '/qibla',
-      [Color(0xFF5E563C), Color(0xFF192727)]
-    ),
-    (
-      'صمّم صورة لآية',
-      'اختار آية وشاركها بصورة',
-      AppIcon.picture,
-      '/ayahimage',
-      [Color(0xFF73533D), Color(0xFF242C2A)]
-    ),
-    (
-      'التسبيح',
-      'عدّ تسبيحك واحفظ تقدّمك',
-      AppIcon.tasbeeh,
-      '/tasbeeh',
-      [Color(0xFF255754), Color(0xFF122528)]
-    ),
-    (
-      'مواقيت الصلاة',
-      'الوقت والصلاة القادمة',
-      AppIcon.prayer,
-      '/prayer',
-      [Color(0xFF3F4E65), Color(0xFF15272A)]
-    ),
-    (
-      'صلوات المدن',
-      'شهر كامل لكل مدينة تحفظها',
-      AppIcon.calendar,
-      '/cities-prayers',
-      [Color(0xFF3C5A56), Color(0xFF15292A)]
-    ),
-    (
-      'الختمة',
-      'خطّط لختمتك وتابع تقدّمك',
-      AppIcon.mushafOpen,
-      '/quran/khatma',
-      [Color(0xFF4A643E), Color(0xFF172822)]
-    ),
-    (
-      'الأذكار',
-      'الصباح والمساء وباقي الأبواب',
-      AppIcon.adhkar,
-      '/adhkar',
-      [Color(0xFF554762), Color(0xFF24232E)]
-    ),
-    (
-      'التقويم الهجري',
-      'الشهر كامل، والمناسبات وأيام الصيام',
-      AppIcon.moon,
-      '/hijri',
-      [Color(0xFF4E5A63), Color(0xFF1D262B)]
-    ),
-    (
-      'سلسلة الأيام',
-      'تابع أيام الورد والتسبيح',
-      AppIcon.calendar,
-      '/streak',
-      [Color(0xFF615B48), Color(0xFF222724)]
-    ),
-  ];
-
-  /// Content sections: reading and learning, as opposed to the daily tools
-  /// above. Only sections that actually work are listed here; nothing is shown
-  /// as "coming soon".
-  static const _learn = [
-    (
-      'أسماء الله الحسنى',
-      'التسعة والتسعون كما وردت في رواية الترمذي',
-      AppIcon.star,
-      '/asma',
-      [Color(0xFF4B4E6B), Color(0xFF212231)]
-    ),
-    (
-      'قصص الأنبياء',
-      'السور التي سمّاها الله بأسماء أنبيائه، مع التفسير',
-      AppIcon.indexList,
-      '/qasas',
-      [Color(0xFF4A5A44), Color(0xFF1E2A21)]
-    ),
-    (
-      'السيرة النبوية',
-      'بدء الوحي والمناقب والمغازي، بترتيب البخاري',
-      AppIcon.kaaba,
-      '/seerah',
-      [Color(0xFF4E4A38), Color(0xFF232520)]
-    ),
-    (
-      'الأحاديث',
-      'الأربعون النووية، نصها كما ورد',
-      AppIcon.mushafOpen,
-      '/hadith',
-      [Color(0xFF5C5238), Color(0xFF232620)]
-    ),
-    (
-      'ركن الأطفال',
-      'الصلاة والوضوء والتشهد، بكلمات الحديث نفسه',
-      AppIcon.heart,
-      '/kids',
-      [Color(0xFF4E4459), Color(0xFF232029)]
-    ),
-    (
-      'الكتب الستة',
-      'البخاري ومسلم والسنن الأربعة، كاملة وبلا إنترنت',
-      AppIcon.quran,
-      '/kutub',
-      [Color(0xFF44514A), Color(0xFF1C2622)]
-    ),
+  /// Every section the app has, grouped by what it is for. The order inside a
+  /// group is the order it is used in, not the order it was built in.
+  static const _groups = <_Group>[
+    _Group('القرآن', [
+      _Section('المصحف', 'المصحف كامل، بصفحاته المطبوعة', AppIcon.mushafOpen,
+          '/quran'),
+      _Section('استمع للقرآن', 'تلاوة الآيات بصوت القارئ اللي تختاره',
+          AppIcon.play, '/ayah'),
+      _Section('إذاعة القرآن الكريم', 'البث المباشر من القاهرة جوه التطبيق',
+          AppIcon.mic, '/radio'),
+      _Section('الختمة', 'خطّط لختمتك وتابع تقدّمك', AppIcon.bookmark,
+          '/quran/khatma'),
+    ]),
+    _Group('الصلاة', [
+      _Section('مواقيت الصلاة', 'الوقت والصلاة القادمة', AppIcon.prayer,
+          '/prayer'),
+      _Section('القبلة', 'اتّجاه الكعبة من موقعك', AppIcon.compass, '/qibla'),
+      _Section('صلوات المدن', 'شهر كامل لكل مدينة تحفظها', AppIcon.calendar,
+          '/cities-prayers'),
+    ]),
+    _Group('الذكر', [
+      _Section('الأذكار', 'الصباح والمساء وباقي الأبواب', AppIcon.adhkar,
+          '/adhkar'),
+      _Section('الاستغفار والذكر', 'عدّاد بالدايرة، والذكر من الحديث',
+          AppIcon.heart, '/dhikr'),
+      _Section('التسبيح', 'عدّ تسبيحك واحفظ تقدّمك', AppIcon.tasbeeh,
+          '/tasbeeh'),
+    ]),
+    _Group('تعلّم', [
+      _Section('أسماء الله الحسنى', 'التسعة والتسعون كما وردت في رواية الترمذي',
+          AppIcon.star, '/asma'),
+      _Section('قصص الأنبياء', 'السور التي سمّاها الله بأسماء أنبيائه، مع التفسير',
+          AppIcon.indexList, '/qasas'),
+      _Section('السيرة النبوية', 'بدء الوحي والمناقب والمغازي، بترتيب البخاري',
+          AppIcon.kaaba, '/seerah'),
+      _Section('سلسلة الأيام', 'تابع أيام الورد والتسبيح', AppIcon.calendar,
+          '/streak'),
+      _Section('التقويم الهجري', 'الشهر كامل، والمناسبات وأيام الصيام',
+          AppIcon.moon, '/hijri'),
+      _Section('صمّم صورة لآية', 'اختار آية وشاركها بصورة', AppIcon.picture,
+          '/ayahimage'),
+      _Section('الأحاديث', 'الأربعون النووية، نصها كما ورد', AppIcon.textSize,
+          '/hadith'),
+      _Section('ركن الأطفال', 'الصلاة والوضوء والتشهد، بكلمات الحديث نفسه',
+          AppIcon.heart, '/kids'),
+      _Section('الكتب الستة', 'البخاري ومسلم والسنن الأربعة، كاملة وبلا إنترنت',
+          AppIcon.quran, '/kutub'),
+    ]),
   ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          appBar: AppBar(title: const Text('الأقسام'), actions: [
-            _RoundAction(
-                tooltip: 'تغيير المظهر',
-                icon: AppColors.isDark
-                    ? Icons.light_mode_outlined
-                    : Icons.dark_mode_outlined,
-                onPressed: () => ref
-                    .read(appSettingsProvider.notifier)
-                    .setThemeMode(
-                        AppColors.isDark ? ThemeMode.light : ThemeMode.dark)),
-            const SizedBox(width: 3),
-            _RoundAction(
-                tooltip: 'الإعدادات',
-                icon: Icons.settings_outlined,
-                onPressed: () => context.push('/settings')),
-            const SizedBox(width: 10),
-          ]),
-          body: CustomScrollView(slivers: [
-            SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
-                sliver: SliverToBoxAdapter(
-                  child: IllustratedTile(
-                      hero: true,
-                      title: 'إذاعة القرآن الكريم',
-                      subtitle: 'البث المباشر من القاهرة · اسمع جوه التطبيق',
-                      icon: AppIcon.mic,
-                      colors: const [
-                        Color(0xFF476758),
-                        Color(0xFF1A3932),
-                        Color(0xFF102521)
-                      ],
-                      // Plays the station's own live stream inside the app; the
-                      // official site is still one tap away from that screen.
-                      onTap: () => context.push('/radio')),
-                )),
-            SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                sliver: SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: 112,
-                    child: IllustratedTile(
-                      title: 'الاستغفار والذكر',
-                      subtitle: 'عدّاد بالدايرة، والذكر من الحديث',
-                      icon: AppIcon.heart,
-                      colors: const [
-                        Color(0xFF5A6B5E),
-                        Color(0xFF2C3B33),
-                        Color(0xFF16201B)
-                      ],
-                      onTap: () => context.push('/dhikr')),
-                    ),
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            automaticallyImplyLeading: false,
+            toolbarHeight: 56,
+            actions: [
+              _RoundAction(
+                  tooltip: 'تغيير المظهر',
+                  icon: AppColors.isDark
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined,
+                  onPressed: () => ref
+                      .read(appSettingsProvider.notifier)
+                      .setThemeMode(
+                          AppColors.isDark ? ThemeMode.light : ThemeMode.dark)),
+              const SizedBox(width: 3),
+              _RoundAction(
+                  tooltip: 'الإعدادات',
+                  icon: Icons.settings_outlined,
+                  onPressed: () => context.push('/settings')),
+              const SizedBox(width: 10),
+            ],
+          ),
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+                  sliver: SliverToBoxAdapter(
+                    child: Text('الأقسام',
+                        style: TextStyle(
+                            fontFamily: AppTypography.arabicUiFontFamily,
+                            fontSize: 27,
+                            height: 1.25,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary)),
                   ),
                 ),
-            SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 9),
-                sliver: SliverToBoxAdapter(
-                  child: Text('تعلّم واقرأ',
-                      style: TextStyle(
-                          color: AppColors.mutedGold,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600)),
-                )),
-            SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 34),
-                sliver: SliverGrid.builder(
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 520,
-                      mainAxisExtent: 92,
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10),
-                  itemCount: _learn.length,
-                  itemBuilder: (context, i) {
-                    final (title, subtitle, icon, route, colors) = _learn[i];
-                    return _SectionRow(
-                        title: title,
-                        subtitle: subtitle,
-                        icon: icon,
-                        colors: colors,
-                        onTap: () => context.push(route));
-                  },
-                )),
-            SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 9),
-                sliver: SliverToBoxAdapter(
-                  child: Text('أدواتك اليومية',
-                      style: TextStyle(
-                          color: AppColors.mutedGold,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600)),
-                )),
-            SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 34),
-                sliver: SliverGrid.builder(
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 240,
-                      mainAxisExtent: 105,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12),
-                  itemCount: _items.length,
-                  itemBuilder: (context, i) {
-                    final (title, subtitle, icon, route, colors) = _items[i];
-                    return IllustratedTile(
-                        title: title,
-                        subtitle: subtitle,
-                        icon: icon,
-                        colors: colors,
-                        onTap: () => context.push(route));
-                  },
-                )),
-          ]),
+                for (var g = 0; g < _groups.length; g++) ...[
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(18, g == 0 ? 0 : 14, 18, 10),
+                    sliver: SliverToBoxAdapter(
+                        child: _GroupHeading(_groups[g].heading)),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                    sliver: SliverGrid.builder(
+                      gridDelegate:
+                          const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 260,
+                              mainAxisExtent: 140,
+                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 10),
+                      itemCount: _groups[g].sections.length,
+                      itemBuilder: (context, i) {
+                        final s = _groups[g].sections[i];
+                        return _SectionCard(
+                          title: s.title,
+                          subtitle: s.subtitle,
+                          icon: s.icon,
+                          accent: g == 0 && i == 0,
+                          onTap: () => context.push(s.route),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                      0, 0, 0, 24 + MediaQuery.of(context).padding.bottom),
+                  sliver: const SliverToBoxAdapter(child: SizedBox.shrink()),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// A group's name with a hairline running to the edge of the page, so the
+/// groups read as one list with headings rather than four separate screens.
+class _GroupHeading extends StatelessWidget {
+  const _GroupHeading(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Text(text,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.mutedGold)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Container(height: 1, color: AppColors.glassBorder),
+          ),
+        ],
+      );
+}
+
+/// The one card style the whole screen uses: a cream surface with a gold
+/// hairline, the icon in a green plate, the name, then what it does. Every card
+/// is the same height, so a group of three and a group of six line up.
+class _SectionCard extends StatelessWidget {
+  const _SectionCard(
+      {required this.title,
+      required this.subtitle,
+      required this.icon,
+      required this.accent,
+      required this.onTap});
+
+  final String title;
+  final String subtitle;
+  final AppIcon icon;
+
+  /// The first card leads the screen: it is the only one filled with the app's
+  /// green, so the eye lands there first.
+  final bool accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                  color: accent ? const Color(0x66D6B47B) : AppColors.glassBorder),
+              gradient: accent
+                  ? const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF47653F), Color(0xFF2F4430)])
+                  : null,
+              color: accent ? null : AppColors.glassFill,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(11),
+                    color: accent
+                        ? const Color(0x1FF4EFB1)
+                        : AppColors.deepEmerald.withOpacity(
+                            AppColors.isDark ? 0.30 : 0.09),
+                    border: Border.all(
+                        color: accent
+                            ? const Color(0x55F4EFB1)
+                            : AppColors.deepEmerald
+                                .withOpacity(AppColors.isDark ? 0.55 : 0.22)),
+                  ),
+                  child: Center(
+                      child: AppIconView(icon,
+                          size: 20,
+                          color: accent
+                              ? AppColors.goldPale
+                              : AppColors.deepEmerald)),
+                ),
+                const Spacer(),
+                Text(title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 15,
+                        height: 1.3,
+                        fontWeight: FontWeight.w600,
+                        color: accent
+                            ? const Color(0xFFF6F2DE)
+                            : AppColors.textPrimary)),
+                const SizedBox(height: 4),
+                Text(subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 11.5,
+                        height: 1.35,
+                        color: accent
+                            ? const Color(0xCCF6F2DE)
+                            : AppColors.textSecondary)),
+              ],
+            ),
+          ),
         ),
       );
 }
@@ -264,84 +293,5 @@ class _RoundAction extends StatelessWidget {
         onPressed: onPressed,
         style: IconButton.styleFrom(
             side: BorderSide(color: AppColors.glassBorder)),
-      );
-}
-
-/// A contents row for the learn group: one full-width line per section, with
-/// the artwork in a small plate rather than a full tile, so a group of one reads
-/// as intentional and a group of six reads as a list.
-class _SectionRow extends StatelessWidget {
-  const _SectionRow(
-      {required this.title,
-      required this.subtitle,
-      required this.icon,
-      required this.colors,
-      required this.onTap});
-
-  final String title;
-  final String subtitle;
-  final AppIcon icon;
-  final List<Color> colors;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-            decoration: BoxDecoration(
-              color: AppColors.glassFill,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.glassBorder),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(13),
-                    gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: colors),
-                    border: Border.all(color: const Color(0x55D6B47B)),
-                  ),
-                  child: Center(
-                      child: AppIconView(icon,
-                          size: 22, color: AppColors.goldPale)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title,
-                          style: TextStyle(
-                              fontFamily: AppTypography.arabicUiFontFamily,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary)),
-                      const SizedBox(height: 3),
-                      Text(subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontFamily: AppTypography.arabicUiFontFamily,
-                              fontSize: 12,
-                              color: AppColors.textSecondary)),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_right,
-                    size: 20, color: AppColors.textSecondary),
-              ],
-            ),
-          ),
-        ),
       );
 }

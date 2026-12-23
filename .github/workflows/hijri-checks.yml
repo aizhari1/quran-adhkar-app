@@ -50,6 +50,9 @@ jobs:
       - name: Home, whole screen
         run: flutter test --update-goldens test/home_full_still_test.dart
 
+      - name: Sections, whole screen
+        run: flutter test --update-goldens test/sections_still_test.dart
+
       - name: Render the stills
         run: flutter test --update-goldens test/hijri_calendar_still_test.dart
 
@@ -62,6 +65,7 @@ jobs:
             test/goldens/hijri*.png
             test/goldens/ayah_tafsir_sheet_390.png
             test/goldens/home_full_390.png
+            test/goldens/sections_full_390.png
             test/goldens/kids_*.png
             test/failures/*.png
           if-no-files-found: warn

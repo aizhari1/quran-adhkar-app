@@ -37,7 +37,11 @@ class HomeScreen extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 136),
           children: [
             _Header(hour: hour),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
+            // The next prayer is the only thing on this page that is true for
+            // a few minutes and then is not, so it comes first.
+            const _Reveal(index: 0, child: _NextPrayerCard()),
+            const SizedBox(height: 16),
             const _Reveal(index: 0, child: _ContinueReadingCard()),
             const SizedBox(height: 14),
             const _Reveal(index: 0, child: TodayAyahCard()),
@@ -45,8 +49,6 @@ class HomeScreen extends ConsumerWidget {
             const _Reveal(index: 1, child: _HomeKhatmaCards()),
             const SizedBox(height: 16),
             const _Reveal(index: 1, child: WirdCard()),
-            const SizedBox(height: 18),
-            const _Reveal(index: 2, child: _NextPrayerCard()),
             const SizedBox(height: 18),
             const _Reveal(index: 2, child: _QuickActions()),
             const SizedBox(height: 18),

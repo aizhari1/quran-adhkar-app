@@ -85,7 +85,13 @@ void main() {
         home: const HomeScreen(),
       ),
     ));
-    await tester.pump(const Duration(milliseconds: 400));
+    // The ayah of the day reads a bundled file when the card is built; let it
+    // finish in real time so the still shows the card he would see.
+    await tester.pump();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+    });
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
     await expectLater(find.byType(MaterialApp),

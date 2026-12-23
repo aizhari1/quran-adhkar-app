@@ -117,7 +117,7 @@
             android:fontFamily="@font/plex_semibold"
             android:gravity="center"
             android:text="اضغط للتسبيح  +"
-            android:textColor="#F4E7C3"
+            android:textColor="#142A1C"
             android:textSize="15sp" />
     </LinearLayout>
 

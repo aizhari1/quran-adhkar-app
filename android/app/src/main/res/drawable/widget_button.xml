@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- «اضغط للتسبيح»: a gold-outlined pill on the card, filled just enough that
-     the gold line reads on the green. -->
+<!-- «اضغط للتسبيح»: gold fill with the card's own deep green for the label.
+     The outlined version read as a pale line at launcher size. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#1FC5A46D" />
+    <solid android:color="#D9B569" />
     <corners android:radius="22dp" />
-    <stroke android:width="1.5dp" android:color="#E6C5A46D" />
+    <stroke android:width="1dp" android:color="#E7C77E" />
 </shape>

@@ -255,3 +255,77 @@ Future<String> ayahText(WidgetRef ref, AyahRef target) async {
   }
   return '';
 }
+}
+
+/// A line that carries more than one ayah does not guess which was meant.
+///
+/// It offers them instead, two or three at most, each with its first words, and
+/// the reader's pick goes on to the same actions sheet. The tap lands on the
+/// right line; which ayah on that line is the reader's to say.
+class AyahLineChoiceSheet extends ConsumerWidget {
+  const AyahLineChoiceSheet({super.key, required this.candidates});
+
+  final List<AyahRef> candidates;
+
+  static Future<AyahRef?> show(BuildContext context, List<AyahRef> candidates) {
+    return showModalBottomSheet<AyahRef>(
+      context: context,
+      backgroundColor: AppColors.cardDark,
+      showDragHandle: true,
+      builder: (_) => AyahLineChoiceSheet(candidates: candidates),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 4, 18, 14),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('السطر فيه ${arabicDigits(candidates.length)} آيات، اختار',
+                style: AppTypography.titleLarge),
+            const SizedBox(height: 6),
+            ...candidates.map(
+              (a) => FutureBuilder<String>(
+                future: ayahText(ref, a),
+                builder: (context, snap) {
+                  final text = snap.data ?? '';
+                  final name = surahByNumber(a.surah).nameArabic;
+                  return InkWell(
+                    onTap: () => Navigator.pop(context, a),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('$name · ${arabicDigits(a.ayah)}',
+                              style: TextStyle(
+                                  color: AppColors.mutedGold,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13)),
+                          if (text.isNotEmpty)
+                            Text(
+                              text,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textDirection: TextDirection.rtl,
+                              style: AppTypography.quranVerse(fontSize: 17),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

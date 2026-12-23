@@ -51,6 +51,15 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
+  // Home asks the settings notifier to reschedule the adhkar alarms as soon as
+  // it loads, and that reaches the notifications plugin, which has no
+  // implementation under `flutter test`. The card is what is being looked at
+  // here, not the alarm, so the channel answers with nothing.
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('dexterous.com/flutter/local_notifications');
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(channel, (call) async => null);
+
   testWidgets('home, whole screen', (tester) async {
     SharedPreferences.setMockInitialValues({
       'lat': 30.7865,

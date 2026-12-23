@@ -13,6 +13,7 @@ import '../../quran/data/surah_metadata.dart';
 
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../hijri/data/hijri_month.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart';
@@ -124,6 +125,11 @@ class _HeaderState extends State<_Header> {
                 style: TextStyle(
                     fontSize: 13, color: AppColors.textSecondary),
               ),
+              const SizedBox(height: 2),
+              Text(
+                hijriDateArabic(DateTime.now()),
+                style: TextStyle(fontSize: 11.5, color: AppColors.mutedGold),
+              ),
             ],
           ),
         ),
@@ -134,6 +140,13 @@ class _HeaderState extends State<_Header> {
       ],
     );
   }
+}
+
+/// ١٤ رجب ١٤٤٨ ه — the same Umm al-Qura calendar the app's own Hijri screen
+/// reads, so the two never disagree on a date.
+String hijriDateArabic(DateTime date) {
+  final hijri = hijriOf(date);
+  return '${arabicDigits(hijri.day)} ${hijri.monthName} ${arabicDigits(hijri.year)} ه';
 }
 
 class _RoundIcon extends StatelessWidget {

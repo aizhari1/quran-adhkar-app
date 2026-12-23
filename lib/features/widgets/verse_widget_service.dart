@@ -47,15 +47,21 @@ class VerseWidgetService {
   Future<void> updateVerse(VerseWidgetData data) async {
     final p = await SharedPreferences.getInstance();
     final ref = '${data.surahNumber}:${data.ayahNumber}';
+    final pinned = p.getBool('widget_ayah_pinned') ?? false;
+    final existing = _decode(p.getString('ayah_overlay_pool'));
     final pool = <Map<String, String>>[
-      {'t': data.textArabic, 'r': ref},
-      for (final item in _decode(p.getString('ayah_overlay_pool')))
-        if (item['r'] != ref) item,
+      // When he has flipped the card himself, the new ayah goes to the end of
+      // the queue and the index is left alone: opening the app must not put the
+      // card back on the ayah the app would have picked.
+      if (pinned) ...existing.where((item) => item['r'] != ref),
+      if (!pinned) {'t': data.textArabic, 'r': ref},
+      if (!pinned) ...existing.where((item) => item['r'] != ref),
+      if (pinned) {'t': data.textArabic, 'r': ref},
     ];
     await p.setString('ayah_overlay_pool', jsonEncode(pool));
     await p.setString('ayah_overlay_text', data.textArabic);
     await p.setString('ayah_overlay_ref', _reference(ref, data.surahNameArabic, data.ayahNumber));
-    await p.setInt('widget_ayah_index', 0);
+    if (!pinned) await p.setInt('widget_ayah_index', 0);
     await refreshWidget();
   }
 

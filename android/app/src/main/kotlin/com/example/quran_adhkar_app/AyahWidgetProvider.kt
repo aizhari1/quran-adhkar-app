@@ -56,7 +56,8 @@ class AyahWidgetProvider : AppWidgetProvider() {
         WidgetSafety.update(
             context, manager, ids, "آية من القرآن",
             fallbackText = FALLBACK_TEXT,
-            fallbackReference = FALLBACK_REF
+            fallbackReference = FALLBACK_REF,
+            flip = Flip(AyahWidgetProvider::class.java, ACTION_NEXT, ACTION_PREV)
         ) { build(context, it) }
     }
 
@@ -80,6 +81,7 @@ class AyahWidgetProvider : AppWidgetProvider() {
         private const val KEY_REF = "flutter.ayah_overlay_ref"
         private const val KEY_DEFERRED = "flutter.ayah_deferred"
         private const val KEY_READ_PREFIX = "flutter.ayah_read_"
+        private const val KEY_PINNED = "flutter.widget_ayah_pinned"
 
         const val ACTION_NEXT = "com.example.quran_adhkar_app.NEXT_AYAH_WIDGET"
         const val ACTION_PREV = "com.example.quran_adhkar_app.PREV_AYAH_WIDGET"
@@ -113,7 +115,8 @@ class AyahWidgetProvider : AppWidgetProvider() {
             WidgetSafety.update(
                 context, manager, ids, "آية من القرآن",
                 fallbackText = FALLBACK_TEXT,
-                fallbackReference = FALLBACK_REF
+                fallbackReference = FALLBACK_REF,
+                flip = Flip(AyahWidgetProvider::class.java, ACTION_NEXT, ACTION_PREV)
             ) { build(context, it) }
         }
 
@@ -123,7 +126,9 @@ class AyahWidgetProvider : AppWidgetProvider() {
             val size = pool(prefs.getString(KEY_POOL, null)).size
             if (size <= 0) return
             val next = Math.floorMod(prefs.getInt(KEY_INDEX, 0) + delta, size)
-            prefs.edit().putInt(KEY_INDEX, next).apply()
+            // His tap is the position now: an app write or a redraw must not
+            // put it back on the ayah the app would have chosen.
+            prefs.edit().putInt(KEY_INDEX, next).putBoolean(KEY_PINNED, true).apply()
         }
 
         /// The reference ("20:114") of the ayah on screen, or null.

@@ -20,6 +20,36 @@
         android:textColor="#FBF8EE"
         android:textSize="14sp" />
 
+    <LinearLayout
+        android:id="@+id/widget_error_flip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/widget_error_prev"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="10dp"
+            android:background="@android:color/transparent"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_w_prev"
+            android:contentDescription="الآية السابقة" />
+
+        <ImageButton
+            android:id="@+id/widget_error_next"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@android:color/transparent"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_w_next"
+            android:contentDescription="الآية التالية" />
+    </LinearLayout>
+
     <TextView
         android:id="@+id/widget_error_sub"
         android:layout_width="match_parent"

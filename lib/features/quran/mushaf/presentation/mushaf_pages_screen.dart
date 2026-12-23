@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -197,6 +198,11 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
         centerTitle: true,
         actions: [
           IconButton(
+            icon: const Icon(Icons.search, size: 22),
+            tooltip: 'دور في المصحف',
+            onPressed: () => context.push('/quransearch'),
+          ),
+          IconButton(
             icon: _loadingAudio
                 ? const SizedBox.square(
                     dimension: 17,
@@ -237,8 +243,10 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
         textDirection: TextDirection.rtl,
         child: PageView.builder(
           controller: _controller,
-          // An Arabic book advances to the left, the way the print does.
-          reverse: true,
+          // Left is forward: he reads by pushing the page away to the left, so
+          // the next page is the one that comes from the right. This is the
+          // printed reader only; the rest of the app's navigation is untouched.
+          reverse: false,
           itemCount: pageCount,
           onPageChanged: (i) {
             _stopAudio();

@@ -10,6 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_adhkar_app/features/home/presentation/home_screen.dart';
 
 void main() {
+  // The card reads a bundled asset, which needs the binding in a plain test.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('the ayah of a pinned day carries its printed page', () async {
     final ayah = await TodayAyahCard.forDay(DateTime(2026, 12, 23));
     expect(ayah.$1, 34);

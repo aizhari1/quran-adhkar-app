@@ -255,7 +255,6 @@ Future<String> ayahText(WidgetRef ref, AyahRef target) async {
   }
   return '';
 }
-}
 
 /// A line that carries more than one ayah does not guess which was meant.
 ///

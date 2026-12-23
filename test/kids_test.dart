@@ -163,7 +163,11 @@ void main() {
     await tester.pumpWidget(_wrap(const KidsEntryScreen(id: 'prayer')));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));
+    // The steps now carry their own pictures, so the page is longer than the
+    // screen and a step further down is only built once it is scrolled to.
     for (final label in ['التكبير', 'القراءة', 'الركوع', 'السجود', 'الجلوس']) {
+      await tester.scrollUntilVisible(find.text(label), 300,
+          scrollable: find.byType(Scrollable).first);
       expect(find.text(label), findsOneWidget);
     }
     await tester.scrollUntilVisible(find.text('افتح الحديث كاملًا'), 300,

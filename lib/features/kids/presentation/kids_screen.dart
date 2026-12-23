@@ -307,11 +307,12 @@ class _StepCard extends StatelessWidget {
                     if (step.image != null) ...[
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: AspectRatio(
-                          aspectRatio: 1,
+                        child: SizedBox(
+                          height: 220,
+                          width: double.infinity,
                           child: Image.asset(
                             step.image!,
-                            fit: BoxFit.cover,
+                            fit: BoxFit.contain,
                             // The card is a picture of the step, so a missing
                             // file shows nothing rather than a broken box.
                             errorBuilder: (_, __, ___) => const SizedBox.shrink(),

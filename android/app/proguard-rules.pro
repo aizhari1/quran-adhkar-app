@@ -11,3 +11,9 @@
 -keep class com.baseflow.** { *; }
 -keep class com.ryanheise.** { *; }
 -keep class dev.fluttercommunity.plus.** { *; }
+
+# Flutter's Play Store deferred-components code references Play Core, which is
+# not on this app's classpath because it is not shipped through Play. R8 stops
+# the build over the missing classes; the code is never reached here.
+-dontwarn com.google.android.play.core.**
+-dontwarn io.flutter.app.**

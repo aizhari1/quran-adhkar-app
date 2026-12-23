@@ -125,7 +125,10 @@ void main() {
           .map((m) => m.group(1)!)
           .toSet();
       for (final action in declared) {
-        expect(source.contains('$action ->') || source.contains('$action ->'),
+        expect(
+            source.contains('$action ->') ||
+                source.contains('== $action') ||
+                source.contains('$action =='),
             isTrue,
             reason: '$provider declares $action but its onReceive does not '
                 'handle it, so the tap would no-op');

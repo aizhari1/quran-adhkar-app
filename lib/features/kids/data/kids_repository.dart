@@ -14,13 +14,18 @@ import '../../quran/data/surah_metadata.dart';
 const String kKidsAsset = 'assets/kids/kids.json';
 
 class KidsStep {
-  const KidsStep({required this.label, required this.text});
+  const KidsStep({required this.label, required this.text, this.image});
 
   /// The position's name, taken from the narration's own word for it.
   final String label;
 
   /// The narration's words for this step, verbatim.
   final String text;
+
+  /// The step's own illustration, when the set he sent covers this step.
+  /// Steps the set does not cover carry none rather than borrowing a picture
+  /// of the step beside them.
+  final String? image;
 }
 
 class KidsEntry {
@@ -81,6 +86,7 @@ KidsSection parseKidsSection(String raw) {
               KidsStep(
                 label: (s as Map<String, dynamic>)['label'] as String,
                 text: s['text'] as String,
+                image: s['image'] as String?,
               ),
           ],
         ),

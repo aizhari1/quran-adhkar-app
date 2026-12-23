@@ -304,6 +304,22 @@ class _StepCard extends StatelessWidget {
                           color: AppColors.mutedGold),
                     ),
                     const SizedBox(height: 6),
+                    if (step.image != null) ...[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: Image.asset(
+                            step.image!,
+                            fit: BoxFit.cover,
+                            // The card is a picture of the step, so a missing
+                            // file shows nothing rather than a broken box.
+                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     Text(
                       step.text,
                       textAlign: TextAlign.right,

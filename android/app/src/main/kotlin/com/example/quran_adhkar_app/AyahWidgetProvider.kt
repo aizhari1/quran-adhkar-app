@@ -53,7 +53,11 @@ class AyahWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        WidgetSafety.update(context, manager, ids, "آية من القرآن") { build(context, it) }
+        WidgetSafety.update(
+            context, manager, ids, "آية من القرآن",
+            fallbackText = FALLBACK_TEXT,
+            fallbackReference = FALLBACK_REF
+        ) { build(context, it) }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -79,6 +83,11 @@ class AyahWidgetProvider : AppWidgetProvider() {
         const val ACTION_READ = "com.example.quran_adhkar_app.READ_AYAH_WIDGET"
         const val ACTION_LATER = "com.example.quran_adhkar_app.LATER_AYAH_WIDGET"
 
+        /// Shown when the card cannot be built at all: a real ayah with its
+        /// reference, so the card is never a placeholder that says nothing.
+        private const val FALLBACK_TEXT = "وَقُل رَّبِّ زِدْنِي عِلْمًا"
+        private const val FALLBACK_REF = "طه ١١٤"
+
         /// The ayah the widget is currently showing, as an in-app route.
         fun routeOf(context: Context): String? {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -98,7 +107,11 @@ class AyahWidgetProvider : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(
                 ComponentName(context, AyahWidgetProvider::class.java)
             )
-            WidgetSafety.update(context, manager, ids, "آية من القرآن") { build(context, it) }
+            WidgetSafety.update(
+                context, manager, ids, "آية من القرآن",
+                fallbackText = FALLBACK_TEXT,
+                fallbackReference = FALLBACK_REF
+            ) { build(context, it) }
         }
 
         /// Moves through the pool. The pool is the app's own queue of ayahs, so
@@ -175,7 +188,7 @@ class AyahWidgetProvider : AppWidgetProvider() {
         private fun build(context: Context, id: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.ayah_widget)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            val items = pool(prefs.getString(KEY_POOL, null))
+            val items = seedIfEmpty(prefs)
             val text: String
             val reference: String
             if (items.isNotEmpty()) {
@@ -244,7 +257,10 @@ class AyahWidgetProvider : AppWidgetProvider() {
             )
 
             // Sizes the launcher hands out: the small square keeps the two that
-            // move, the wider and taller cards get the rest.
+            // move, the wider and taller cards get the rest. Each step is
+            // guarded on its own: one failing call must not cost the card its
+            // ayah, and the log names the step that failed.
+            try {
             val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
             val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
             val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
@@ -283,6 +299,9 @@ class AyahWidgetProvider : AppWidgetProvider() {
                 R.id.ayahread,
                 if (read) "قريتها" else "صح قريت الآية"
             )
+            } catch (t: Throwable) {
+                android.util.Log.e("AthkarWidget", "آية من القرآن: size or chip step", t)
+            }
             return views
         }
 
@@ -293,6 +312,32 @@ class AyahWidgetProvider : AppWidgetProvider() {
                 Intent(context, AyahWidgetProvider::class.java).apply { this.action = action },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+
+        /// The app seeds the pool after its first frame; a widget placed before
+        /// that would otherwise have nothing to show. Three short ayat, written
+        /// in the same shape the app writes, so the two agree from the start.
+        private fun seedIfEmpty(prefs: SharedPreferences): List<Pair<String, String>> {
+            val existing = pool(prefs.getString(KEY_POOL, null))
+            if (existing.isNotEmpty()) return existing
+            val seeded = listOf(
+                "وَقُل رَّبِّ زِدْنِي عِلْمًا" to "20:114",
+                "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا" to "94:5",
+                "وَاذْكُر رَّبَّكَ إِذَا نَسِيتَ" to "18:24"
+            )
+            try {
+                val array = JSONArray()
+                for ((t, r) in seeded) {
+                    array.put(JSONObject().put("t", t).put("r", r))
+                }
+                prefs.edit()
+                    .putString(KEY_POOL, array.toString())
+                    .putInt(KEY_INDEX, 0)
+                    .apply()
+            } catch (t: Throwable) {
+                android.util.Log.e("AthkarWidget", "آية: seed failed", t)
+            }
+            return seeded
+        }
 
         private fun pool(raw: String?): List<Pair<String, String>> {
             if (raw.isNullOrBlank()) return emptyList()

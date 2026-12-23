@@ -2,6 +2,7 @@
 <!-- Shown only when a widget could not be built. Framework views only, so it
      can always be inflated. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_error_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FF1B2A24"
@@ -20,11 +21,13 @@
         android:textSize="14sp" />
 
     <TextView
+        android:id="@+id/widget_error_sub"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:gravity="center"
+        android:maxLines="2"
         android:text="افتح التطبيق مرة واحدة لتحديث الودجت"
-        android:textColor="#B9C2AC"
+        android:textColor="#D9B569"
         android:textSize="11sp" />
 </LinearLayout>

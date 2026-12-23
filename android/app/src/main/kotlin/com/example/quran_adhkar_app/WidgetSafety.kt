@@ -1,7 +1,9 @@
 package com.example.quran_adhkar_app
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import android.widget.RemoteViews
 
@@ -21,6 +23,8 @@ object WidgetSafety {
         manager: AppWidgetManager,
         ids: IntArray,
         name: String,
+        fallbackText: String? = null,
+        fallbackReference: String? = null,
         build: (Int) -> RemoteViews,
     ) {
         for (id in ids) {
@@ -28,7 +32,7 @@ object WidgetSafety {
                 build(id)
             } catch (t: Throwable) {
                 Log.e(TAG, "$name: could not be built", t)
-                fallback(context, name)
+                fallback(context, name, fallbackText, fallbackReference)
             }
             try {
                 manager.updateAppWidget(id, views)
@@ -38,8 +42,32 @@ object WidgetSafety {
         }
     }
 
-    private fun fallback(context: Context, name: String): RemoteViews =
+    private fun fallback(
+        context: Context,
+        name: String,
+        text: String?,
+        reference: String?,
+    ): RemoteViews =
         RemoteViews(context.packageName, R.layout.widget_loading_error).apply {
-            setTextViewText(R.id.widget_error_text, name)
+            setTextViewText(R.id.widget_error_text, text ?: name)
+            setTextViewText(
+                R.id.widget_error_sub,
+                if (text == null) "افتح التطبيق مرة واحدة لتحديث الودجت"
+                else (reference ?: "")
+            )
+            // The card has to open the app as well: a widget that does nothing
+            // when tapped reads as broken even when it is showing something.
+            setOnClickPendingIntent(
+                R.id.widget_error_root,
+                PendingIntent.getActivity(
+                    context,
+                    99,
+                    Intent(context, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    },
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
         }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -13,7 +14,17 @@ class BackTextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextButton(
-        onPressed: () => Navigator.of(context).maybePop(),
+        // Inside the app's own history this pops; a screen that was opened
+        // from the tab bar has nothing behind it, so it goes home instead of
+        // doing nothing.
+        onPressed: () {
+          final router = GoRouter.of(context);
+          if (router.canPop()) {
+            router.pop();
+          } else {
+            router.go('/home');
+          }
+        },
         style: TextButton.styleFrom(
           foregroundColor: AppColors.textSecondary,
           padding: const EdgeInsets.symmetric(horizontal: 8),

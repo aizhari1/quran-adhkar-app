@@ -85,7 +85,7 @@
         android:paddingTop="5dp"
         android:paddingBottom="5dp"
         android:text="اليوم الأربعاء"
-        android:textColor="#F1EAD6"
+        android:textColor="#FBF8EE"
         android:textSize="11sp" />
 
     <TextView

@@ -100,6 +100,24 @@ void main() {
     }
   });
 
+  test('the ayah arrows are wired to a receiver that handles them', () {
+    final source = _read('$_kt/AyahWidgetProvider.kt');
+    // Each arrow carries a click intent...
+    expect(source.contains('R.id.ayahnext'), isTrue);
+    expect(source.contains('R.id.ayahprev'), isTrue);
+    // ...whose actions the provider itself handles...
+    expect(source.contains('ACTION_NEXT ->'), isTrue);
+    expect(source.contains('ACTION_PREV ->'), isTrue);
+    // ...and the handler redraws the widget.
+    expect(source.contains('refreshAll(context)'), isTrue);
+    // A pool of one makes the arrows a no-op, so the queue is topped up.
+    expect(source.contains('ensurePool'), isTrue);
+    // The receiver is declared, exported, in the manifest.
+    final manifest = _read('android/app/src/main/AndroidManifest.xml');
+    expect(manifest.contains('AyahWidgetProvider'), isTrue);
+    expect(manifest.contains('android.appwidget.action.APPWIDGET_UPDATE'), isTrue);
+  });
+
   test('the safety card itself opens the app', () {
     final source = _read('$_kt/WidgetSafety.kt');
     expect(source.contains('setOnClickPendingIntent'), isTrue);

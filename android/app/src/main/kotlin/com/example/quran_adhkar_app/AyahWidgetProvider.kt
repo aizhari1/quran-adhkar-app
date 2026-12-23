@@ -123,6 +123,7 @@ class AyahWidgetProvider : AppWidgetProvider() {
         /// Moves through the pool. The pool is the app's own queue of ayahs, so
         /// the widget and the app walk the same list in the same order.
         private fun step(prefs: SharedPreferences, delta: Int) {
+            ensurePool(prefs)
             val size = pool(prefs.getString(KEY_POOL, null)).size
             if (size <= 0) return
             val next = Math.floorMod(prefs.getInt(KEY_INDEX, 0) + delta, size)
@@ -196,7 +197,7 @@ class AyahWidgetProvider : AppWidgetProvider() {
         private fun build(context: Context, id: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.ayah_widget)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            val items = seedIfEmpty(prefs)
+            val items = ensurePool(prefs)
             val text: String
             val reference: String
             if (items.isNotEmpty()) {
@@ -320,6 +321,30 @@ class AyahWidgetProvider : AppWidgetProvider() {
                 Intent(context, AyahWidgetProvider::class.java).apply { this.action = action },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+
+        /// A pool of one makes the arrows look broken: there is nowhere to go.
+        /// The three built-in ayat are added whenever the queue is shorter than
+        /// two, so a tap always moves the card.
+        private fun ensurePool(prefs: SharedPreferences): List<Pair<String, String>> {
+            val existing = pool(prefs.getString(KEY_POOL, null))
+            if (existing.size >= 2) return existing
+            val seeded = listOf(
+                "وَقُل رَّبِّ زِدْنِي عِلْمًا" to "20:114",
+                "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا" to "94:5",
+                "وَاذْكُر رَّبَّكَ إِذَا نَسِيتَ" to "18:24"
+            )
+            val merged = LinkedHashMap<String, String>()
+            for ((t, r) in existing) merged[r] = t
+            for ((t, r) in seeded) if (!merged.containsKey(r)) merged[r] = t
+            try {
+                val array = JSONArray()
+                for ((r, t) in merged) array.put(JSONObject().put("t", t).put("r", r))
+                prefs.edit().putString(KEY_POOL, array.toString()).apply()
+            } catch (t: Throwable) {
+                android.util.Log.e("AthkarWidget", "آية: pool top-up failed", t)
+            }
+            return merged.entries.map { it.value to it.key }
+        }
 
         /// The app seeds the pool after its first frame; a widget placed before
         /// that would otherwise have nothing to show. Three short ayat, written

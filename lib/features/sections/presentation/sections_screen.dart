@@ -55,7 +55,7 @@ class SectionsScreen extends ConsumerWidget {
     ]),
     _Group('تعلّم', [
       _Section('أسماء الله الحسنى', 'التسعة والتسعون كما وردت في رواية الترمذي',
-          AppIcon.star, '/asma'),
+          AppIcon.textSize, '/asma'),
       _Section('قصص الأنبياء', 'السور التي سمّاها الله بأسماء أنبيائه، مع التفسير',
           AppIcon.indexList, '/qasas'),
       _Section('السيرة النبوية', 'بدء الوحي والمناقب والمغازي، بترتيب البخاري',
@@ -66,7 +66,7 @@ class SectionsScreen extends ConsumerWidget {
           AppIcon.moon, '/hijri'),
       _Section('صمّم صورة لآية', 'اختار آية وشاركها بصورة', AppIcon.picture,
           '/ayahimage'),
-      _Section('الأحاديث', 'الأربعون النووية، نصها كما ورد', AppIcon.textSize,
+      _Section('الأحاديث', 'الأربعون النووية، نصها كما ورد', AppIcon.mushafOpen,
           '/hadith'),
       _Section('ركن الأطفال', 'الصلاة والوضوء والتشهد، بكلمات الحديث نفسه',
           AppIcon.heart, '/kids'),

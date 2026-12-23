@@ -1,18 +1,40 @@
-name: Android debug APK
+name: Android APKs
 
+# Two APKs come out of every push: the small one he installs (arm64 only, R8 on,
+# resources shrunk) and a universal fallback (both ARM ABIs, no R8). The
+# fallback exists because two things cannot be checked from here: whether his
+# phone takes a 64-bit-only APK, and whether R8 breaks a plugin at runtime.
+#
+# Every APK he has ever installed was signed with the debug key that lives on
+# the build box. A runner-generated debug key is a different certificate, and
+# Android refuses to install over a copy signed by another key, so the keystore
+# is restored from a secret and the APK is signed with it explicitly. The build
+# fails if the fingerprint is not the one on his phone.
 on:
   push:
     branches: ['**']
   workflow_dispatch:
 
 jobs:
-  build:
+  apk:
+    name: APK ${{ matrix.name }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: arm64
+            platforms: android-arm64
+            gradle_env: ''
+            note: 'arm64 only, R8 on'
+          - name: universal
+            platforms: android-arm,android-arm64
+            gradle_env: 'ORG_GRADLE_PROJECT_noMinify=true'
+            note: 'both ARM ABIs, no R8'
     steps:
       - uses: actions/checkout@v4
 
-      # The project pins Flutter 3.24.5 and Java 17; the runner has the memory
-      # the local box does not, so this is where the APK is built.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -27,13 +49,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # Every APK the user already has on his phone was signed with the debug
-      # key that lives on the build box. A runner-generated debug key is a
-      # different certificate, and Android refuses to install over a copy
-      # signed by another key, so the keystore is restored here from a secret
-      # and the built APK is signed with it explicitly (AGP kept picking its
-      # own key, so the signing below does not rely on that). It is a debug key
-      # (storepass and keypass are the standard "android").
       - name: Restore the project's debug signing key
         env:
           KEYSTORE_B64: ${{ secrets.ATHKAR_DEBUG_KEYSTORE_B64 }}
@@ -45,72 +60,25 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/signing/debug.keystore"
           keytool -list -v -keystore "$RUNNER_TEMP/signing/debug.keystore" -storepass android -alias androiddebugkey | grep -E "SHA256|Alias name"
-          echo "ANDROID_SDK_HOME=${ANDROID_SDK_HOME:-unset} ANDROID_PREFS_ROOT=${ANDROID_PREFS_ROOT:-unset} ANDROID_USER_HOME=${ANDROID_USER_HOME:-unset} HOME=$HOME"
 
-      # Maven Central answers 429 to shared runner IPs often enough that a
-      # single attempt is a coin toss; the project itself builds fine.
-      - name: Build debug APK
+      - name: Build release APK
+        env:
+          GRADLE_ENV: ${{ matrix.gradle_env }}
         run: |
-          for attempt in 1 2 3 4; do
-            if flutter build apk --debug; then
+          for attempt in 1 2 3; do
+            # ARM only: x86_64 native libraries are code nothing on his device
+            # runs. Which ARM ABIs go in is the difference between the two APKs.
+            if env $GRADLE_ENV flutter build apk --release \
+                --target-platform ${{ matrix.platforms }}; then
               exit 0
             fi
             echo "::warning::attempt $attempt failed, retrying in 45s"
             sleep 45
           done
-          echo "::error::debug APK build failed after four attempts"
-          exit 1
-
-      # Signed here with the project's own key, so the certificate does not
-      # depend on which keystore AGP decided to use, and the build fails loudly
-      # if the fingerprint is not the one the phone's copy carries.
-      - name: Sign with the project's key and check the fingerprint
-        run: |
-          APK=build/app/outputs/flutter-apk/app-debug.apk
-          BUILD_TOOLS=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | tail -1)
-          KS="$RUNNER_TEMP/signing/debug.keystore"
-          "$BUILD_TOOLS/apksigner" sign \
-            --ks "$KS" --ks-pass pass:android --key-pass pass:android \
-            --ks-key-alias androiddebugkey \
-            --out build/app/outputs/flutter-apk/app-debug-signed.apk "$APK"
-          mv build/app/outputs/flutter-apk/app-debug-signed.apk "$APK"
-          ls -l "$APK"
-          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
-          FPR=$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | grep -m1 -i "SHA-256 digest" | awk '{print $NF}')
-          WANT=bb238e14fefed77f62ba9c0f0788ac267bc92af0a0d9b55b79cf9d0965b9f41a
-          if [ "$FPR" != "$WANT" ]; then
-            echo "::error::APK signed with $FPR, expected $WANT - it would not install over the copy on the phone"
-            exit 1
-          fi
-          echo "signing key matches the phone's copy: $FPR"
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: athkar-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
-
-      # The APK he actually installs: the release build, which is a quarter of
-      # the size of the debug one, signed with the same key. Built here because
-      # the local box does not have the memory to finish it reliably.
-      - name: Build release APK
-        run: |
-          for attempt in 1 2 3; do
-            # ARM only: the phone is ARM, and the x86_64 native libraries the
-            # universal APK carried were 20.6 MB of code nothing on his device
-            # runs. Both ARM ABIs stay, so any Android phone still installs it.
-            if flutter build apk --release \
-                --target-platform android-arm,android-arm64; then
-              exit 0
-            fi
-            echo "::warning::release attempt $attempt failed, retrying in 45s"
-            sleep 45
-          done
           echo "::error::release APK build failed after three attempts"
           exit 1
 
-      - name: Sign the release APK with the project's key
+      - name: Sign with the project's key and check the fingerprint
         run: |
           APK=build/app/outputs/flutter-apk/app-release.apk
           BUILD_TOOLS=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | tail -1)
@@ -121,18 +89,19 @@ jobs:
             --out build/app/outputs/flutter-apk/app-release-signed.apk "$APK"
           mv build/app/outputs/flutter-apk/app-release-signed.apk "$APK"
           ls -l "$APK"
-          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
           FPR=$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | grep -m1 -i "SHA-256 digest" | awk '{print $NF}')
           WANT=bb238e14fefed77f62ba9c0f0788ac267bc92af0a0d9b55b79cf9d0965b9f41a
           if [ "$FPR" != "$WANT" ]; then
-            echo "::error::release APK signed with $FPR, expected $WANT"
+            echo "::error::APK signed with $FPR, expected $WANT - it would not install over the copy on the phone"
             exit 1
           fi
+          echo "signing key matches the phone's copy: $FPR"
           sha256sum "$APK"
+          stat -c '%s bytes' "$APK"
 
-      - name: Upload release APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: athkar-release-apk
+          name: athkar-${{ matrix.name }}-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error

@@ -36,8 +36,13 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.debug
-            minifyEnabled false
-            shrinkResources false
+            // R8 and resource shrinking are on for the build he installs: the
+            // DEX was 15.6 MB of mostly unused code. The fallback build passes
+            // -PnoMinify so there is one APK that has not been through R8, in
+            // case shrinking breaks a plugin on a device we cannot test here.
+            def noMinify = project.hasProperty("noMinify")
+            minifyEnabled = !noMinify
+            shrinkResources = !noMinify
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }

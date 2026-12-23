@@ -41,30 +41,10 @@ const List<AdhanVoice> adhanVoices = [
       note: 'أذان الحرم',
       url: 'asset:${_adhanAssetDir}adhan_madinah.mp3'),
   AdhanVoice(
-      id: 'aqsa',
-      name: 'المسجد الأقصى',
-      note: 'أذان المسجد الأقصى',
-      url: 'asset:${_adhanAssetDir}adhan_aqsa.mp3'),
-  AdhanVoice(
-      id: 'afasy',
-      name: 'مشاري العفاسي',
-      note: 'تسجيل آخر',
-      url: 'asset:${_adhanAssetDir}adhan_afasy.mp3'),
-  AdhanVoice(
-      id: 'qatami',
-      name: 'ناصر القطامي',
-      note: '',
-      url: 'asset:${_adhanAssetDir}adhan_qatami.mp3'),
-  AdhanVoice(
       id: 'abdulbasit',
       name: 'عبدالباسط عبدالصمد',
       note: 'أذان القاهرة',
       url: 'asset:${_adhanAssetDir}adhan_abdulbasit.mp3'),
-  AdhanVoice(
-      id: 'hussary',
-      name: 'محمود خليل الحصري',
-      note: 'أذان القاهرة',
-      url: 'asset:${_adhanAssetDir}adhan_hussary.mp3'),
 ];
 
 /// Fajr carries «الصلاة خير من النوم», so it has its own recordings.

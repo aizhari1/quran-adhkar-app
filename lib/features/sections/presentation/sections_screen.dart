@@ -69,6 +69,13 @@ class SectionsScreen extends ConsumerWidget {
       [Color(0xFF554762), Color(0xFF24232E)]
     ),
     (
+      'التقويم الهجري',
+      'الشهر كامل، والمناسبات وأيام الصيام',
+      AppIcon.moon,
+      '/hijri',
+      [Color(0xFF4E5A63), Color(0xFF1D262B)]
+    ),
+    (
       'سلسلة الأيام',
       'تابع أيام الورد والتسبيح',
       AppIcon.calendar,

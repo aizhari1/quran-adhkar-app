@@ -40,6 +40,7 @@ import '../../features/seerah/presentation/seerah_screen.dart';
 import '../../features/city_prayers/presentation/city_prayers_screen.dart';
 import '../../features/hadith/presentation/hadith_screen.dart';
 import '../../features/content_filter/presentation/content_filter_screen.dart';
+import '../../features/hijri/presentation/hijri_calendar_screen.dart';
 import '../../features/screen_cover/presentation/cover_preview_screen.dart';
 import '../../features/hadith/presentation/hadith_detail_screen.dart';
 import '../../features/kutub/presentation/kutub_screen.dart';
@@ -148,6 +149,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/streak',
         builder: (context, state) => const StreakScreen(),
+      ),
+      GoRoute(
+        path: '/hijri',
+        builder: (context, state) => const HijriCalendarScreen(),
       ),
       GoRoute(
         path: '/adhanscreenpreview',

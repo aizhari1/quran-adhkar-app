@@ -1,0 +1,47 @@
+name: Calendar checks and stills
+
+# The Hijri calendar's logic and its pictures, built on a runner that has the
+# memory the app's own box does not. The logic tests assert the dates; the
+# stills are rendered here and uploaded so the screen can be looked at as a
+# picture before anything is said about it.
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+jobs:
+  hijri:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.24.5
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Calendar logic
+        run: flutter test test/hijri_test.dart
+
+      - name: Render the stills
+        run: flutter test --update-goldens test/hijri_calendar_still_test.dart
+
+      - name: Upload the stills
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hijri-stills
+          path: |
+            test/goldens/hijri_calendar*.png
+            test/failures/*.png
+          if-no-files-found: warn
+          retention-days: 14

@@ -128,24 +128,11 @@ class SectionsScreen extends ConsumerWidget {
                   ),
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                    sliver: SliverGrid.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 260,
-                              mainAxisExtent: 140,
-                              mainAxisSpacing: 10,
-                              crossAxisSpacing: 10),
-                      itemCount: _groups[g].sections.length,
-                      itemBuilder: (context, i) {
-                        final s = _groups[g].sections[i];
-                        return _SectionCard(
-                          title: s.title,
-                          subtitle: s.subtitle,
-                          icon: s.icon,
-                          accent: g == 0 && i == 0,
-                          onTap: () => context.push(s.route),
-                        );
-                      },
+                    sliver: SliverToBoxAdapter(
+                      child: _GroupGrid(
+                        sections: _groups[g].sections,
+                        accentFirst: g == 0,
+                      ),
                     ),
                   ),
                 ],
@@ -159,6 +146,63 @@ class SectionsScreen extends ConsumerWidget {
           ),
         ),
       );
+}
+
+/// Two cards to a row at the same height. A group with an odd number of
+/// sections ends on one card that spans the full width, so no group is left
+/// with a hole in the second column.
+class _GroupGrid extends StatelessWidget {
+  const _GroupGrid({required this.sections, required this.accentFirst});
+
+  final List<_Section> sections;
+
+  /// Only the first group's first card is the accent card.
+  final bool accentFirst;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < sections.length; i += 2) {
+      final first = sections[i];
+      final second = i + 1 < sections.length ? sections[i + 1] : null;
+      rows.add(Padding(
+        padding: EdgeInsets.only(bottom: i + 2 < sections.length ? 10 : 0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 140,
+                child: _SectionCard(
+                  title: first.title,
+                  subtitle: first.subtitle,
+                  icon: first.icon,
+                  accent: accentFirst && i == 0,
+                  onTap: () => context.push(first.route),
+                ),
+              ),
+            ),
+            if (second != null) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: SizedBox(
+                  height: 140,
+                  child: _SectionCard(
+                    title: second.title,
+                    subtitle: second.subtitle,
+                    icon: second.icon,
+                    accent: false,
+                    onTap: () => context.push(second.route),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ));
+    }
+    return Column(children: rows);
+  }
 }
 
 /// A group's name with a hairline running to the edge of the page, so the

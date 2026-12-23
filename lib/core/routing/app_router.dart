@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show MethodChannel;
+import 'package:flutter/services.dart' show MethodChannel, SystemNavigator;
 import '../../features/quran/presentation/ayah_screen.dart';
 import '../../features/adhan/presentation/adhan_screen.dart';
 import '../../features/adhkar/data/adhan_dua.dart';
@@ -479,15 +479,68 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   );
 });
 
-class MainShell extends StatelessWidget {
+class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.child});
   final Widget child;
 
   @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+/// Back walks the app, not the phone's task. A screen that was opened from
+/// another one goes back to it; a tab that was reached from the bar goes back
+/// to الرئيسية; only الرئيسية itself leaves, and only on the second press.
+class _MainShellState extends State<MainShell> {
+  static const _exitWindow = Duration(seconds: 2);
+  DateTime? _lastBackAt;
+
+  void _onBack() {
+    final router = GoRouter.of(context);
+    if (router.canPop()) {
+      router.pop();
+      return;
+    }
+    final location = GoRouterState.of(context).uri.path;
+    if (location != '/home') {
+      router.go('/home');
+      return;
+    }
+    final now = DateTime.now();
+    final last = _lastBackAt;
+    if (last != null && now.difference(last) <= _exitWindow) {
+      SystemNavigator.pop();
+      return;
+    }
+    _lastBackAt = now;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text('دوس رجوع تاني للخروج',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontFamily: AppTypography.arabicUiFontFamily,
+                color: AppColors.textPrimary)),
+        backgroundColor: AppColors.glassFill,
+        duration: _exitWindow,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: AppColors.glassBorder)),
+      ));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: _AppBottomNav(),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _onBack();
+      },
+      child: Scaffold(
+        body: widget.child,
+        bottomNavigationBar: const _AppBottomNav(),
+      ),
     );
   }
 }

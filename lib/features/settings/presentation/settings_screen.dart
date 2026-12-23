@@ -295,19 +295,19 @@ class SettingsScreen extends ConsumerWidget {
             title: const Text('الأذان في وقته (أوبو)'),
             subtitle: const Text('التشغيل التلقائي والبطارية، مرة واحدة'),
             trailing: const Icon(Icons.chevron_left),
-            onTap: () => context.go('/oppopermissions'),
+            onTap: () => context.push('/oppopermissions'),
           ),
           ListTile(
             title: const Text('حجب المحتوى'),
             subtitle: const Text('فلتر على مستوى التليفون، في كل التطبيقات'),
             trailing: const Icon(Icons.chevron_left),
-            onTap: () => context.go('/contentfilter'),
+            onTap: () => context.push('/contentfilter'),
           ),
           ListTile(
             title: const Text('سلسلة الأيام'),
             subtitle: const Text('الورد والتسبيح، والأيام اللي فاتت'),
             trailing: const Icon(Icons.chevron_left),
-            onTap: () => context.go('/streak'),
+            onTap: () => context.push('/streak'),
           ),
           SwitchListTile(
             title: const Text('تقدم تلقائي في الـ Widget'),
@@ -326,7 +326,7 @@ class SettingsScreen extends ConsumerWidget {
             title: const Text('حول التطبيق'),
             subtitle: Text('مدكر · $kAppBuildLabel'),
             trailing: const Icon(Icons.chevron_left),
-            onTap: () => context.go('/about'),
+            onTap: () => context.push('/about'),
           ),
           ListTile(
             title: const Text('اختبار الإشعار'),
@@ -624,7 +624,7 @@ class _AdhanSoundTileState extends State<_AdhanSoundTile> {
         title: const Text('صوت الأذان'),
         subtitle: Text(_subtitle),
         trailing: const Icon(Icons.chevron_left),
-        onTap: () => context.go('/adhanvoices'),
+        onTap: () => context.push('/adhanvoices'),
       );
 }
 

@@ -136,7 +136,7 @@ class _HeaderState extends State<_Header> {
         ),
         _RoundIcon(
           icon: AppIcon.gear,
-          onTap: () => context.go('/settings'),
+          onTap: () => context.push('/settings'),
         ),
       ],
     );
@@ -577,7 +577,7 @@ class _QuickActions extends StatelessWidget {
           child: _ActionTile(
             icon: AppIcon.quran,
             label: 'المصحف',
-            onTap: () => context.go('/mushaf'),
+            onTap: () => context.push('/mushaf'),
           ),
         ),
         const SizedBox(width: 12),
@@ -593,7 +593,7 @@ class _QuickActions extends StatelessWidget {
           child: _ActionTile(
             icon: AppIcon.tasbeeh,
             label: 'التسبيح',
-            onTap: () => context.go('/tasbeeh'),
+            onTap: () => context.push('/tasbeeh'),
           ),
         ),
       ],

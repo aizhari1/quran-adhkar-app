@@ -77,7 +77,7 @@ class _QuranLibraryScreenState extends ConsumerState<QuranLibraryScreen> {
                         },
                       )
                     : _PageGrid(
-                        onOpen: (page) => context.go('/mushaf?page=$page'),
+                        onOpen: (page) => context.push('/mushaf?page=$page'),
                       ),
               ),
             ],
@@ -166,7 +166,7 @@ class _LastReadCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
-                    onPressed: () => context.go('/mushaf?page=$page'),
+                    onPressed: () => context.push('/mushaf?page=$page'),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFFD9B569),
                       foregroundColor: const Color(0xFF1B2A20),

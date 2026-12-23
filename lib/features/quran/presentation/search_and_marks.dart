@@ -65,7 +65,7 @@ class BookmarksScreen extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.bookmark),
                   title: Text('صفحة $p'),
-                  onTap: () => context.go('/mushaf?page=$p'),
+                  onTap: () => context.push('/mushaf?page=$p'),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () =>

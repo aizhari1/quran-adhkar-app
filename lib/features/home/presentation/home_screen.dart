@@ -905,7 +905,8 @@ class _AdhkarCard extends StatelessWidget {
 
 // ------------------------------------------------------------------ pieces
 
-/// An eight-point star, the motif the whole system repeats.
+/// A pair of rings. The corner motif used to be an eight-point star; the
+/// star is gone from the app, the quiet corner ornament is not.
 class StarMotif extends StatelessWidget {
   const StarMotif({super.key, required this.size, required this.color});
   final double size;
@@ -925,25 +926,12 @@ class _StarPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final centre = size.center(Offset.zero);
-    final path = Path();
-    for (var i = 0; i < 16; i++) {
-      final radius = i.isEven ? size.width / 2 : size.width / 3.2;
-      final angle = i * math.pi / 8;
-      final point = Offset(
-        centre.dx + radius * math.cos(angle),
-        centre.dy + radius * math.sin(angle),
-      );
-      i == 0
-          ? path.moveTo(point.dx, point.dy)
-          : path.lineTo(point.dx, point.dy);
-    }
-    canvas.drawPath(
-      path..close(),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = size.width * 0.012
-        ..color = color,
-    );
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.012
+      ..color = color;
+    canvas.drawCircle(centre, size.width / 2, paint);
+    canvas.drawCircle(centre, size.width / 3.1, paint);
   }
 
   @override

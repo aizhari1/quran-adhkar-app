@@ -465,25 +465,17 @@ class _StarPainter extends CustomPainter {
   _StarPainter(this.color);
   final Color color;
 
-  /// The eight-pointed star of the app's background, drawn as two squares:
-  /// cheap, exact, and it never shows a stray spike at the edges.
+  /// A pair of rings behind the ayah. The star it used to draw is gone from
+  /// the app; the quiet ornament stays.
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
+      ..strokeWidth = size.width * 0.012
       ..color = color;
-    final center = Offset(size.width / 2, size.height / 2);
-    final side = size.width * 0.62;
-    for (final turn in [0.0, math.pi / 4]) {
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate(turn);
-      canvas.drawRect(
-          Rect.fromCenter(center: Offset.zero, width: side, height: side),
-          paint);
-      canvas.restore();
-    }
+    final centre = size.center(Offset.zero);
+    canvas.drawCircle(centre, size.width / 2, paint);
+    canvas.drawCircle(centre, size.width / 3.1, paint);
   }
 
   @override

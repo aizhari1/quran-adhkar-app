@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,7 +31,8 @@ class _QuranLibraryScreenState extends ConsumerState<QuranLibraryScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('القرآن الكريم'),
+        automaticallyImplyLeading: false,
+        toolbarHeight: 54,
         actions: [
           IconButton(
               tooltip: 'فهرس السور',
@@ -54,7 +53,19 @@ class _QuranLibraryScreenState extends ConsumerState<QuranLibraryScreen> {
           }
           final surahs = snapshot.data!;
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                child: Text('القرآن الكريم',
+                    textAlign: TextAlign.start,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 27,
+                        height: 1.25,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary)),
+              ),
               _LastReadCard(page: lastPage, surahs: surahs),
               _Shortcuts(onTap: (route) => context.go(route)),
               _Segmented(
@@ -65,7 +76,8 @@ class _QuranLibraryScreenState extends ConsumerState<QuranLibraryScreen> {
               Expanded(
                 child: _tab == 0
                     ? ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                        padding: EdgeInsets.fromLTRB(
+                            16, 6, 16, 24 + MediaQuery.of(context).padding.bottom + 72),
                         itemCount: surahs.length,
                         itemBuilder: (context, index) {
                           final surah = surahs[index];
@@ -229,16 +241,17 @@ class _CoverStar extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = const Color(0xFF2A3A2E).withOpacity(.65);
-    final center = Offset(size.width / 2 + 4, size.height / 2);
-    final side = size.width * 0.62;
-    for (final turn in [0.0, math.pi / 4]) {
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate(turn);
-      canvas.drawRect(
-          Rect.fromCenter(center: Offset.zero, width: side, height: side), paint);
-      canvas.restore();
-    }
+    final centre = Offset(size.width / 2 + 4, size.height / 2);
+    // A mihrab arch: the book's own shape, drawn rather than a star.
+    final arch = Rect.fromCenter(
+        center: centre, width: size.width * 0.5, height: size.height * 0.72);
+    final path = Path()
+      ..moveTo(arch.left, arch.bottom)
+      ..lineTo(arch.left, arch.top + arch.height * 0.32)
+      ..quadraticBezierTo(arch.center.dx, arch.top - arch.height * 0.06,
+          arch.right, arch.top + arch.height * 0.32)
+      ..lineTo(arch.right, arch.bottom);
+    canvas.drawPath(path, paint);
   }
 
   @override
@@ -282,33 +295,33 @@ class _Shortcuts extends StatelessWidget {
       ('القراء', AppIcon.mic, '/quran/reciters'),
       ('الإشارات', AppIcon.bookmark, '/quran/bookmarks'),
     ];
-    return SizedBox(
-      height: 38,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
         children: [
           for (final item in items)
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: GestureDetector(
-                onTap: () => onTap(item.$3),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: AppColors.glassFill,
-                    borderRadius: BorderRadius.circular(19),
-                    border: Border.all(color: AppColors.glassBorder),
-                  ),
-                  child: Row(children: [
-                    AppIconView(item.$2,
-                        size: 16, color: AppColors.mutedGold, strokeWidth: 1.5),
-                    const SizedBox(width: 6),
-                    Text(item.$1,
-                        style: TextStyle(
-                            fontSize: 12, color: AppColors.textPrimary)),
-                  ]),
+            GestureDetector(
+              onTap: () => onTap(item.$3),
+              child: Container(
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 13),
+                decoration: BoxDecoration(
+                  color: AppColors.glassFill,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.glassBorder),
                 ),
+                child: Row(children: [
+                  AppIconView(item.$2,
+                      size: 16, color: AppColors.mutedGold, strokeWidth: 1.5),
+                  const SizedBox(width: 6),
+                  Text(item.$1,
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 12.5,
+                          color: AppColors.textPrimary)),
+                ]),
               ),
             ),
         ],
@@ -393,7 +406,7 @@ class _SurahRow extends ConsumerWidget {
     final bookmarks = ref.watch(bookmarksProvider);
     final marked = bookmarks.contains(surah.pageStart);
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: AppColors.glassFill,
         borderRadius: BorderRadius.circular(18),
@@ -403,7 +416,7 @@ class _SurahRow extends ConsumerWidget {
         borderRadius: BorderRadius.circular(18),
         onTap: onOpen,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+          padding: const EdgeInsets.fromLTRB(10, 11, 12, 11),
           child: Row(
             children: [
               _NumberBadge(number: surah.number),
@@ -419,17 +432,34 @@ class _SurahRow extends ConsumerWidget {
                       style: TextStyle(
                         fontFamily: 'ScheherazadeNew',
                         fontSize: 21,
-                        height: 1.2,
+                        height: 1.25,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 2),
+                    // The Arabic line stays Arabic; the transliteration is a
+                    // second line of its own so the two scripts never share a
+                    // baseline.
                     Text(
-                      '${surah.nameTransliteration} · ${formatAyahCount(surah.ayahCount)} · ${surah.revelationArabic}',
+                      '${formatAyahCount(surah.ayahCount)} · ${surah.revelationArabic}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 11.5,
+                          height: 1.3,
+                          color: AppColors.textSecondary),
+                    ),
+                    Text(
+                      surah.nameTransliteration,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          height: 1.3,
+                          letterSpacing: 0.2,
+                          color: AppColors.textSecondary.withOpacity(0.75)),
                     ),
                   ],
                 ),
@@ -470,58 +500,34 @@ class _SurahRow extends ConsumerWidget {
   }
 }
 
-/// The surah number in a small ornamental badge, Arabic-Indic digits.
+/// The surah number in a plain gold ring, Arabic-Indic digits. No star: the
+/// number is the mark.
 class _NumberBadge extends StatelessWidget {
   const _NumberBadge({required this.number});
   final int number;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 38,
-      height: 38,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(size: const Size(38, 38), painter: _BadgePainter()),
-          Text(
-            arabicDigits(number),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppColors.deepEmerald,
-            ),
-          ),
-        ],
+    return Container(
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.mutedGold.withOpacity(.10),
+        border: Border.all(
+            color: AppColors.mutedGold.withOpacity(.55), width: 1.1),
+      ),
+      child: Text(
+        arabicDigits(number),
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          color: AppColors.deepEmerald,
+        ),
       ),
     );
   }
-}
-
-class _BadgePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final fill = Paint()..color = AppColors.mutedGold.withOpacity(.13);
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
-      ..color = AppColors.mutedGold.withOpacity(.55);
-    canvas.drawCircle(center, size.width / 2 - 1, fill);
-    // An eight-point ring: two squares, the app's one repeated motif.
-    final side = size.width * 0.62;
-    for (final turn in [0.0, math.pi / 4]) {
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate(turn);
-      canvas.drawRect(
-          Rect.fromCenter(center: Offset.zero, width: side, height: side), line);
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BadgePainter oldDelegate) => false;
 }
 
 // ------------------------------------------------------------- page grid
@@ -533,7 +539,8 @@ class _PageGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+      padding: EdgeInsets.fromLTRB(
+          16, 6, 16, 24 + MediaQuery.of(context).padding.bottom + 72),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 5,
         mainAxisExtent: 52,

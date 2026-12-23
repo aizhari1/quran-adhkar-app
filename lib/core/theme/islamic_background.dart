@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-/// Warm paper with a faint olive eight-pointed star lattice.
+/// Warm paper. No motif: the paper is the ground, not a pattern.
 class IslamicBackground extends StatelessWidget {
   const IslamicBackground({super.key, required this.child});
   final Widget child;
@@ -32,7 +32,7 @@ class IslamicBackground extends StatelessWidget {
                       ],
           ),
         ),
-        child: CustomPaint(painter: _Stars(), child: child),
+        child: child,
       );
 }
 

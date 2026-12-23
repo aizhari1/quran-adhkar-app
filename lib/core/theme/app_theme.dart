@@ -40,7 +40,8 @@ class AppTheme {
         elevation: 0,
         centerTitle: true,
         systemOverlayStyle: SystemUiOverlayStyle.dark,
-        titleTextStyle: AppTypography.titleLarge,
+        titleTextStyle: AppTypography.titleLarge.copyWith(
+            color: AppColors.textPrimary, fontWeight: FontWeight.w700),
       ),
       cardTheme: CardTheme(
         color: Colors.white,

@@ -221,6 +221,7 @@ class _MonthGrid extends StatelessWidget {
       for (var i = 0; i < leading; i++) const SizedBox.shrink(),
       for (final day in days)
         _DayCell(
+          key: ValueKey('hijri-day-${day.day}'),
           day: day,
           isToday: day.date == today,
           occasion: occasionOn(day.month, day.day),
@@ -241,6 +242,7 @@ class _MonthGrid extends StatelessWidget {
 
 class _DayCell extends StatelessWidget {
   const _DayCell({
+    super.key,
     required this.day,
     required this.isToday,
     required this.occasion,

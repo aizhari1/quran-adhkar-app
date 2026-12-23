@@ -26,6 +26,11 @@ void main() {
     expect(first, DateTime.utc(2027, 2, 8));
   });
 
+  test('Eid al-Fitr 1448 lands on 9 March 2027, so Ramadan runs 29 days', () {
+    expect(firstDayOfHijriMonth(1448, 10), DateTime.utc(2027, 3, 9));
+    expect(daysOfHijriMonth(1448, 9).length, 29);
+  });
+
   test('every month runs 29 or 30 days, in one unbroken run', () {
     for (var month = 1; month <= 12; month++) {
       final days = daysOfHijriMonth(1448, month);

@@ -96,7 +96,9 @@ void main() {
     await tester.pumpWidget(_wrap(
         HijriCalendarScreen(initialDate: DateTime.utc(2026, 12, 23))));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('١٤').first);
+    // The cell is addressed by its Hijri day, not by its number on screen:
+    // every day prints two numbers, so a text finder picks the wrong one.
+    await tester.tap(find.byKey(const ValueKey('hijri-day-14')));
     await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/hijri_day_sheet_390.png'));

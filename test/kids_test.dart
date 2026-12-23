@@ -363,13 +363,21 @@ void main() {
   });
 
   group('stills', () {
-    Future<void> shoot(WidgetTester tester, Widget screen, String name) async {
+    Future<void> shoot(WidgetTester tester, Widget screen, String name,
+        {String? scrollTo}) async {
       tester.view.physicalSize = const Size(780, 1688);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(_wrap(screen));
       for (var i = 0; i < 12; i++) {
         await tester.pump(const Duration(milliseconds: 50));
+      }
+      if (scrollTo != null) {
+        await tester.scrollUntilVisible(find.text(scrollTo), 400,
+            scrollable: find.byType(Scrollable).first);
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
       }
       await expectLater(
         find.byType(MaterialApp),
@@ -383,6 +391,18 @@ void main() {
 
     testWidgets('the wudu', (tester) async {
       await shoot(tester, const KidsEntryScreen(id: 'wudu'), 'kids_wudu_390');
+    });
+
+    testWidgets('the last wudu steps', (tester) async {
+      await shoot(tester, const KidsEntryScreen(id: 'wudu'),
+          'kids_wudu_last_390',
+          scrollTo: 'الرجلان إلى الكعبين');
+    });
+
+    testWidgets('the bowing and rising', (tester) async {
+      await shoot(tester, const KidsEntryScreen(id: 'prayer'),
+          'kids_prayer_bow_390',
+          scrollTo: 'الاعتدال قائمًا');
     });
 
     testWidgets('the tashahhud', (tester) async {

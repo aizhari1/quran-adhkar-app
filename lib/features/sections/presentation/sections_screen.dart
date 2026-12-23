@@ -235,12 +235,12 @@ class _SectionCard extends StatelessWidget {
                     color: accent
                         ? const Color(0x1FF4EFB1)
                         : AppColors.deepEmerald.withOpacity(
-                            AppColors.isDark ? 0.30 : 0.09),
+                            AppColors.isDark ? 0.34 : 0.12),
                     border: Border.all(
                         color: accent
                             ? const Color(0x55F4EFB1)
                             : AppColors.deepEmerald
-                                .withOpacity(AppColors.isDark ? 0.55 : 0.22)),
+                                .withOpacity(AppColors.isDark ? 0.55 : 0.26)),
                   ),
                   child: Center(
                       child: AppIconView(icon,
@@ -255,23 +255,28 @@ class _SectionCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 15,
+                        fontSize: 14.5,
                         height: 1.3,
                         fontWeight: FontWeight.w600,
                         color: accent
                             ? const Color(0xFFF6F2DE)
                             : AppColors.textPrimary)),
                 const SizedBox(height: 4),
-                Text(subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 11.5,
-                        height: 1.35,
-                        color: accent
-                            ? const Color(0xCCF6F2DE)
-                            : AppColors.textSecondary)),
+                // Two lines are always reserved, so a one-line description does
+                // not lift its title above the title beside it.
+                SizedBox(
+                  height: 31,
+                  child: Text(subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 11.5,
+                          height: 1.35,
+                          color: accent
+                              ? const Color(0xCCF6F2DE)
+                              : AppColors.textSecondary)),
+                ),
               ],
             ),
           ),

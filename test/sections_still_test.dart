@@ -48,9 +48,10 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('sections, whole screen', (tester) async {
+  for (final width in [390, 360]) {
+  testWidgets('sections, whole screen $width', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.physicalSize = Size(width * 2, 844 * 2);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -75,8 +76,9 @@ void main() {
     }
 
     await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/sections_full_390.png'));
+        matchesGoldenFile('goldens/sections_full_$width.png'));
   });
+  }
 }
 
 /// The screen with a stand-in for the shell's floating tab bar, so the render

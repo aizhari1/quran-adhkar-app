@@ -65,7 +65,7 @@ jobs:
             test/goldens/hijri*.png
             test/goldens/ayah_tafsir_sheet_390.png
             test/goldens/home_full_390.png
-            test/goldens/sections_full_390.png
+            test/goldens/sections_full_*.png
             test/goldens/kids_*.png
             test/failures/*.png
           if-no-files-found: warn

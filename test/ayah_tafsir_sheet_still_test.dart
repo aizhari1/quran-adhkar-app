@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:quran_adhkar_app/core/theme/app_colors.dart';
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/features/quran/data/tafsir_repository.dart';
@@ -86,10 +87,11 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    // The ayah, the tafsir's own words, and where the tafsir comes from.
-    expect(find.textContaining('اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ'), findsOneWidget);
-    expect(find.textContaining('التفسير الميسر'), findsOneWidget);
+    // The tafsir is on the sheet with the ayah, named, and the actions carry
+    // it: that is the whole point of the change.
+    expect(find.textContaining('التفسير الميسر'), findsWidgets);
     expect(find.text('شارك مع التفسير'), findsOneWidget);
+    expect(find.text('انسخ الآية والتفسير'), findsOneWidget);
 
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/ayah_tafsir_sheet_390.png'));

@@ -5,8 +5,10 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 /// Android fixes a channel's sound the moment the channel is created, so a
 /// choice cannot be applied to an existing channel: each choice is its own
 /// channel id, and changing the choice schedules future reminders on the new
-/// one. Nothing here is a new sound — the dhikr entries are the eight clips the
-/// app already ships in res/raw for the spoken adhkar.
+/// one. The dhikr entries are the eight spoken clips the app already ships in
+/// res/raw, softened: the same recitation at a lower level, with the top end
+/// taken off and both ends faded, so it arrives quietly instead of cutting in.
+/// «نغمة هادئة» is a chime drawn here, not a recording.
 class ReminderSound {
   const ReminderSound({required this.id, required this.label, this.raw});
 
@@ -23,6 +25,9 @@ class ReminderSound {
 const List<ReminderSound> reminderSounds = [
   ReminderSound(id: 'system', label: 'نغمة الموبايل'),
   ReminderSound(id: 'silent', label: 'صامت — من غير صوت'),
+  // A single soft chime, drawn here rather than recorded: for a reminder that
+  // should call him without speaking over whatever he is doing.
+  ReminderSound(id: 'calm', label: 'نغمة هادئة', raw: 'calm_chime'),
   ReminderSound(
       id: 'zikr_0', label: 'ذكر: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', raw: 'zikr_0'),
   ReminderSound(

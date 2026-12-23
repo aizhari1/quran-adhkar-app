@@ -38,6 +38,9 @@ jobs:
       - name: 'Ayah sheet: tafsir with the ayah'
         run: flutter test --update-goldens test/ayah_tafsir_sheet_still_test.dart
 
+      - name: Kids corner stills
+        run: flutter test --update-goldens test/kids_test.dart
+
       - name: Prayed-prayer record
         run: flutter test test/prayed_store_test.dart
 
@@ -59,6 +62,7 @@ jobs:
             test/goldens/hijri*.png
             test/goldens/ayah_tafsir_sheet_390.png
             test/goldens/home_full_390.png
+            test/goldens/kids_*.png
             test/failures/*.png
           if-no-files-found: warn
           retention-days: 14

@@ -11,16 +11,22 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.os.Bundle
+import android.view.View
 import android.widget.RemoteViews
-import java.util.Calendar
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 import kotlin.math.min
 
 /**
  * The dhikr counter, outside the app: the same dhikr, the same count, the same
- * ring with the break in it. It reads and writes the store the Flutter screen
- * uses, so tapping here counts for the screen and tapping there counts for this.
+ * daily goal. It reads and writes the store the Flutter screen uses, so tapping
+ * here counts for the screen and tapping there counts for this — and the tap
+ * lands without the app being opened.
+ *
+ * Two shapes, one layout: a wide card shows the dhikr, the count against the
+ * goal, a bar and the big tap target; a small square drops the header and the
+ * bar and puts the count inside the ring instead.
  */
 class DhikrWidgetProvider : AppWidgetProvider() {
 
@@ -83,10 +89,7 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun arabic(n: Int): String {
-            val digits = charArrayOf('٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩')
-            return n.toString().map { digits[it - '0'] }.joinToString("")
-        }
+        private fun arabic(n: Int): String = HijriDate.arabic(n)
 
         /** The ring, drawn here so it carries the same break as the screen's. */
         private fun ring(count: Int, target: Int, sizePx: Int, strokePx: Float): Bitmap {
@@ -117,6 +120,27 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             return bitmap
         }
 
+        /** The day's goal as a bar: gold on a faint gold track, round caps. */
+        private fun bar(count: Int, target: Int, widthPx: Int, heightPx: Int): Bitmap {
+            val w = maxOf(widthPx, 1)
+            val h = maxOf(heightPx, 1)
+            val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val radius = h / 2f
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.FILL
+                color = 0x40C5A46D
+            }
+            canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), radius, radius, paint)
+            val progress = if (target <= 0) 0f else min(1f, count.toFloat() / target)
+            if (progress > 0f) {
+                val fill = maxOf(w * progress, h.toFloat())
+                paint.color = 0xFFC5A46D.toInt()
+                canvas.drawRoundRect(RectF(0f, 0f, fill, h.toFloat()), radius, radius, paint)
+            }
+            return bitmap
+        }
+
         private fun pending(context: Context, action: String): PendingIntent =
             PendingIntent.getBroadcast(
                 context,
@@ -133,39 +157,52 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             val count = prefs.getInt(KEY_COUNT, 0)
             val target = prefs.getInt(KEY_TARGET, 0)
             val text = prefs.getString(KEY_TEXT, null)
+            val percent = if (target <= 0) 0 else min(100, count * 100 / target)
 
-            views.setTextViewText(
-                R.id.dhikrText,
-                text ?: "افتح التطبيق واختار ذكرًا"
-            )
+            views.setTextViewText(R.id.dhikrText, text ?: "أَسْتَغْفِرُ اللَّهَ")
             views.setTextViewText(R.id.dhikrCount, arabic(count))
+            views.setTextViewText(R.id.dhikrRingCount, arabic(count))
             views.setTextViewText(
                 R.id.dhikrOf,
-                if (target > 0) "من ${arabic(target)}" else ""
+                if (target > 0) "/ ${arabic(target)}" else ""
+            )
+            views.setTextViewText(
+                R.id.dhikrRingOf,
+                if (target > 0) "/ ${arabic(target)}" else ""
+            )
+            views.setTextViewText(
+                R.id.dhikrPercent,
+                if (target > 0) "${arabic(percent)}٪ من هدفك اليومي" else "حدّد هدفك من التطبيق"
             )
 
-            // The card is resized by the launcher; the ring has to fit whatever
-            // height is left after the text row, and the reset label has no room
-            // in the small square.
+            // The launcher decides how much room the card gets; the same layout
+            // has to answer for a wide card and for the small square.
             val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
             val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 190)
-            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
-            val compact = minWidth < 180 || minHeight < 180
-            views.setViewVisibility(
-                R.id.dhikrReset,
-                if (compact) android.view.View.GONE else android.view.View.VISIBLE
-            )
-            views.setTextViewTextSize(
-                R.id.dhikrOf,
-                android.util.TypedValue.COMPLEX_UNIT_SP,
-                if (compact) 9f else 11f
-            )
-            val ringDp = if (compact) 80 else 112
-            val density = context.resources.displayMetrics.density
-            val sizePx = (ringDp * density).toInt()
-            views.setImageViewBitmap(R.id.dhikrRing, ring(count, target, sizePx, 9 * density))
+            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+            val compact = minWidth < 250 || minHeight < 150
 
-            views.setOnClickPendingIntent(R.id.dhikrTap, pending(context, ACTION_COUNT))
+            val density = context.resources.displayMetrics.density
+            views.setViewVisibility(R.id.dhikrHeader, if (compact) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.dhikrBar, if (compact) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.dhikrPercent, if (compact) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.dhikrCountRow, if (compact) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.dhikrRingBox, if (compact) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.dhikrReset, if (compact) View.GONE else View.VISIBLE)
+
+            if (compact) {
+                val sizePx = (74 * density).toInt()
+                views.setImageViewBitmap(R.id.dhikrRing, ring(count, target, sizePx, 7 * density))
+            } else {
+                val widthPx = ((minWidth - 28) * density).toInt()
+                val heightPx = (7 * density).toInt()
+                views.setImageViewBitmap(R.id.dhikrBar, bar(count, target, widthPx, heightPx))
+            }
+
+            val tap = pending(context, ACTION_COUNT)
+            views.setOnClickPendingIntent(R.id.dhikrButton, tap)
+            views.setOnClickPendingIntent(R.id.dhikrCountRow, tap)
+            views.setOnClickPendingIntent(R.id.dhikrRingBox, tap)
             views.setOnClickPendingIntent(R.id.dhikrReset, pending(context, ACTION_RESET))
             return views
         }

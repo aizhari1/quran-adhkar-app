@@ -13,6 +13,7 @@ import 'core/notifications/adhkar_times.dart';
 import 'core/routing/app_router.dart';
 import 'core/notifications/notification_service.dart';
 import 'features/settings/presentation/settings_screen.dart';
+import 'features/widgets/hijri_widget_cache.dart';
 import 'features/widgets/verse_widget_service.dart';
 
 /// Work that is not needed for the first frame, run once the app is on screen.
@@ -21,6 +22,9 @@ Future<void> _afterFirstFrame() async {
     final widgetService = VerseWidgetService();
     await widgetService.init();
     await widgetService.showFallback();
+  } catch (_) {}
+  try {
+    await HijriWidgetCache.write();
   } catch (_) {}
   try {
     await syncAdhkarTimes();

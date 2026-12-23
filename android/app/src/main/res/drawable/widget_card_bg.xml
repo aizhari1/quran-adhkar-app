@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card the widgets sit on: the app's deep green, darkest at the bottom,
+     with the same gold hairline the cards inside the app carry. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:startColor="#E6142A1C"
+        android:centerColor="#E61B3323"
+        android:endColor="#E60A120C"
+        android:angle="270" />
+    <corners android:radius="22dp" />
+    <stroke android:width="1dp" android:color="#66C5A46D" />
+</shape>

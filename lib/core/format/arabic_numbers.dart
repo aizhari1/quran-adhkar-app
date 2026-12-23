@@ -89,6 +89,11 @@ String formatDateArabic(DateTime date) =>
     '${_weekdays[date.weekday - 1]} ${arabicDigits(date.day)} '
     '${_months[date.month - 1]} ${arabicDigits(date.year)}';
 
+/// ٢٣ ديسمبر ٢٠٢٦ — the same date without the weekday in front of it.
+String formatDayMonthArabic(DateTime date) =>
+    '${arabicDigits(date.day)} ${_months[date.month - 1]} '
+    '${arabicDigits(date.year)}';
+
 /// ١٣٦٫١°
 String formatDegreesArabic(double degrees) =>
     '\u2066${arabicDigits(degrees.toStringAsFixed(1)).replaceAll('.', '٫')}°\u2069';

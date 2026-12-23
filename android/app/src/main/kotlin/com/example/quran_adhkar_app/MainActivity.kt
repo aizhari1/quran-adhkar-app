@@ -30,6 +30,7 @@ class MainActivity : FlutterActivity() {
         WirdWidgetProvider.refreshAll(this)
         AyahWidgetProvider.refreshAll(this)
         PrayerTimesWidgetProvider.refreshAll(this)
+        DayWidgetProvider.refreshAll(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,6 +38,7 @@ class MainActivity : FlutterActivity() {
         WirdWidgetProvider.refreshAll(this)
         AyahWidgetProvider.refreshAll(this)
         PrayerTimesWidgetProvider.refreshAll(this)
+        DayWidgetProvider.refreshAll(this)
         // Alarms die with a reboot, and the adhan has to survive one, so the
         // service is asked to re-schedule every time the app is opened.
         AdhanService.refresh(this)

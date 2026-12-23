@@ -57,20 +57,33 @@ class _SetupBody extends StatelessWidget {
             style: AppTypography.ui(AppTypography.labelSize,
                 color: AppColors.textSecondary, height: 1.6)),
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
+        // Four choices across one row: they are the same kind of thing, so
+        // they are laid out as one set rather than as a wrap that breaks
+        // wherever the text happens to end.
+        Text('كام صفحة في اليوم؟',
+            style: AppTypography.ui(AppTypography.captionSize,
+                color: AppColors.textMuted)),
+        const SizedBox(height: 6),
+        Row(
           children: [
-            for (final pages in [2, 5, 10, 20])
-              ActionChip(
-                label: Text('${arabicDigits(pages)} صفحات',
-                    style: AppTypography.ui(AppTypography.labelSize,
-                        color: AppColors.isDark
-                            ? AppColors.mutedGreen
-                            : AppColors.deepEmerald)),
-                backgroundColor: AppColors.cardDark,
-                side: BorderSide(color: AppColors.sand),
-                onPressed: () => notifier.setPlan(pages),
+            for (final pages in [2, 5, 10, 20]) ...[
+              Expanded(
+                child: ActionChip(
+                  label: Center(
+                    child: Text(arabicDigits(pages),
+                        style: AppTypography.ui(AppTypography.bodySize,
+                            weight: FontWeight.w600,
+                            color: AppColors.isDark
+                                ? AppColors.mutedGreen
+                                : AppColors.deepEmerald)),
+                  ),
+                  backgroundColor: AppColors.cardDark,
+                  side: BorderSide(color: AppColors.sand),
+                  onPressed: () => notifier.setPlan(pages),
+                ),
               ),
+              if (pages != 20) const SizedBox(width: 8),
+            ],
           ],
         ),
         _FinishDateButton(notifier: notifier),

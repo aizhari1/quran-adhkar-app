@@ -13,6 +13,7 @@ import '../../quran/data/surah_metadata.dart';
 
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart';
 import '../../quran/data/last_page.dart';
@@ -735,10 +736,13 @@ class _HomeKhatmaCards extends ConsumerWidget {
                     color: AppColors.mutedGold, fontWeight: FontWeight.w700)),
             subtitle: const Text('اختار المدة وابدأ وردك'),
             onTap: () => KhatmaScreen.showPlanEditor(context, notifier),
-            trailing: IconButton(
-                tooltip: 'كل الختمات',
-                icon: const AppIconView(AppIcon.chevron, size: 18),
-                onPressed: () => context.push('/quran/khatma')),
+            // A chevron here read as a back arrow. The word says what the tap
+            // does: the list of all his khatmas.
+            trailing: TextButton(
+                onPressed: () => context.push('/quran/khatma'),
+                child: Text('كل الختمات',
+                    style: AppTypography.ui(11.5,
+                        color: AppColors.textSecondary))),
           )),
     ]);
   }

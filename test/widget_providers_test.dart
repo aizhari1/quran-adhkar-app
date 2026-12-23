@@ -109,6 +109,16 @@ void main() {
     }
   });
 
+  test('the dhikr counter counts with nothing stored', () {
+    final source = _read('$_kt/DhikrWidgetProvider.kt');
+    expect(source.contains('ACTION_COUNT ->'), isTrue);
+    // A fresh install has no target; the tap must still count.
+    expect(source.contains('target = 100'), isTrue,
+        reason: 'the counter no-ops when no target is stored');
+    expect(source.contains('putInt(KEY_COUNT, count + 1)'), isTrue);
+    expect(source.contains('refreshAll(context)'), isTrue);
+  });
+
   test('the ayah arrows are wired to a receiver that handles them', () {
     final source = _read('$_kt/AyahWidgetProvider.kt');
     // Each arrow carries a click intent...

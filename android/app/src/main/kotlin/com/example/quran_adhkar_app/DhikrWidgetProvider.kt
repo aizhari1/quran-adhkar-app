@@ -36,9 +36,19 @@ class DhikrWidgetProvider : AppWidgetProvider() {
         when (intent.action) {
             ACTION_COUNT -> {
                 rolloverIfNewDay(prefs)
-                val target = prefs.getInt(KEY_TARGET, 0)
+                // No target stored yet: the card shows «من 100», so that is the
+                // target the counter counts against. Returning here made the
+                // button a no-op on a fresh install.
+                var target = prefs.getInt(KEY_TARGET, 0)
+                if (target <= 0) {
+                    target = 100
+                    prefs.edit().putInt(KEY_TARGET, target).apply()
+                }
                 val count = prefs.getInt(KEY_COUNT, 0)
-                if (target <= 0 || count >= target) return
+                if (count >= target) {
+                    refreshAll(context)
+                    return
+                }
                 prefs.edit().putInt(KEY_COUNT, count + 1).apply()
                 refreshAll(context)
             }

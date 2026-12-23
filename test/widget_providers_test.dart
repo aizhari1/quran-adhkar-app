@@ -1,0 +1,106 @@
+// A check on the six home-screen widgets, run here because an Android
+// emulator is not available in this environment: Robolectric needs the Android
+// SDK and a JDK 17 toolchain, neither of which exists on the build box.
+//
+// What this asserts for every provider, from the source itself:
+//   • every view id it sets exists in its own layout,
+//   • every drawable and layout it names exists in res/,
+//   • it builds its RemoteViews through WidgetSafety, so a throw can never
+//     reach the launcher as its "problem loading widget" card,
+//   • it sets at least one click intent, so a tap does something.
+//
+// It cannot prove a layout inflates in the launcher. It does catch the class of
+// mistake that produces a launcher error card with no explanation.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+const _providers = {
+  'PrayerTimesWidgetProvider': 'prayer_times_widget',
+  'DhikrRingWidgetProvider': 'dhikr_ring_widget',
+  'DayWidgetProvider': 'day_widget',
+  'WirdWidgetProvider': 'adhkar_widget',
+  'AyahWidgetProvider': 'ayah_widget',
+  'DhikrWidgetProvider': 'dhikr_widget',
+};
+
+const _kt = 'android/app/src/main/kotlin/com/example/quran_adhkar_app';
+const _res = 'android/app/src/main/res';
+
+String _read(String path) => File(path).readAsStringSync();
+
+bool _drawableExists(String name) {
+  final dirs = Directory(_res)
+      .listSync()
+      .whereType<Directory>()
+      .where((d) => d.path.split(Platform.pathSeparator).last.startsWith('drawable'));
+  for (final dir in dirs) {
+    for (final ext in ['.png', '.xml', '.webp', '.jpg']) {
+      if (File('${dir.path}/$name$ext').existsSync()) return true;
+    }
+  }
+  return false;
+}
+
+void main() {
+  for (final entry in _providers.entries) {
+    final provider = entry.key;
+    final layout = entry.value;
+
+    test('$provider: every view it sets is in $layout', () {
+      final source = _read('$_kt/$provider.kt');
+      final layoutXml = _read('$_res/layout/$layout.xml');
+      final set = RegExp(r'R\.id\.([A-Za-z0-9_]+)')
+          .allMatches(source)
+          .map((m) => m.group(1)!)
+          .toSet();
+      final declared = RegExp(r'@\+id/([A-Za-z0-9_]+)')
+          .allMatches(layoutXml)
+          .map((m) => m.group(1)!)
+          .toSet();
+      final missing = set.difference(declared);
+      expect(missing, isEmpty,
+          reason: '$provider sets ids its layout does not declare: $missing');
+    });
+
+    test('$provider: every resource it names is packaged', () {
+      final source = _read('$_kt/$provider.kt');
+      for (final m in RegExp(r'R\.drawable\.([A-Za-z0-9_]+)').allMatches(source)) {
+        expect(_drawableExists(m.group(1)!), isTrue,
+            reason: '$provider names R.drawable.${m.group(1)} and it is not in res/');
+      }
+      for (final m in RegExp(r'R\.layout\.([A-Za-z0-9_]+)').allMatches(source)) {
+        expect(File('$_res/layout/${m.group(1)}.xml').existsSync(), isTrue,
+            reason: '$provider names R.layout.${m.group(1)} and it is not in res/layout');
+      }
+    });
+
+    test('$provider: built through WidgetSafety', () {
+      final source = _read('$_kt/$provider.kt');
+      expect(source.contains('WidgetSafety.update'), isTrue,
+          reason: '$provider builds RemoteViews outside WidgetSafety, so a throw '
+              'reaches the launcher as its error card');
+    });
+
+    test('$provider: a tap does something', () {
+      final source = _read('$_kt/$provider.kt');
+      expect(source.contains('setOnClickPendingIntent'), isTrue,
+          reason: '$provider sets no click intent');
+    });
+  }
+
+  test('the safety card itself opens the app', () {
+    final source = _read('$_kt/WidgetSafety.kt');
+    expect(source.contains('setOnClickPendingIntent'), isTrue);
+    expect(source.contains('MainActivity::class.java'), isTrue);
+  });
+
+  test('every provider is refreshed when the app starts', () {
+    final refresh = _read('$_kt/WidgetRefresh.kt');
+    for (final provider in _providers.keys) {
+      expect(refresh.contains('$provider::class.java'), isTrue,
+          reason: 'WidgetRefresh does not ask $provider to redraw');
+    }
+    expect(_read('$_kt/MainActivity.kt').contains('WidgetRefresh.all(this)'), isTrue);
+  });
+}

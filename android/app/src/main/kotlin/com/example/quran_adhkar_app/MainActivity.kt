@@ -27,18 +27,12 @@ class MainActivity : FlutterActivity() {
     // whenever he leaves the app: the card is never a day behind.
     override fun onStop() {
         super.onStop()
-        WirdWidgetProvider.refreshAll(this)
-        AyahWidgetProvider.refreshAll(this)
-        PrayerTimesWidgetProvider.refreshAll(this)
-        DayWidgetProvider.refreshAll(this)
+        WidgetRefresh.all(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WirdWidgetProvider.refreshAll(this)
-        AyahWidgetProvider.refreshAll(this)
-        PrayerTimesWidgetProvider.refreshAll(this)
-        DayWidgetProvider.refreshAll(this)
+        WidgetRefresh.all(this)
         // Alarms die with a reboot, and the adhan has to survive one, so the
         // service is asked to re-schedule every time the app is opened.
         AdhanService.refresh(this)

@@ -30,7 +30,10 @@ class DayWidgetProvider : AppWidgetProvider() {
         id: Int,
         options: Bundle
     ) {
-        manager.updateAppWidget(id, render(context, id))
+        WidgetSafety.update(
+            context, manager, intArrayOf(id), "اليوم والتاريخ",
+            fallbackText = null, fallbackReference = null
+        ) { render(context, id) }
     }
 
     companion object {

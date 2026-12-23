@@ -35,6 +35,9 @@ jobs:
       - name: Adhkar deep link
         run: flutter test test/adhkar_deeplink_test.dart
 
+      - name: Widget providers
+        run: flutter test test/widget_providers_test.dart
+
       - name: 'Ayah sheet: tafsir with the ayah'
         run: flutter test --update-goldens test/ayah_tafsir_sheet_still_test.dart
 

@@ -66,7 +66,10 @@ class AyahWidgetProvider : AppWidgetProvider() {
         id: Int,
         options: Bundle
     ) {
-        manager.updateAppWidget(id, build(context, id))
+        WidgetSafety.update(
+            context, manager, intArrayOf(id), "آية من القرآن",
+            fallbackText = FALLBACK_TEXT, fallbackReference = FALLBACK_REF
+        ) { build(context, id) }
     }
 
     companion object {

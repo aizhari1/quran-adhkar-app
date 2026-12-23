@@ -59,7 +59,10 @@ class DhikrWidgetProvider : AppWidgetProvider() {
         id: Int,
         options: Bundle
     ) {
-        manager.updateAppWidget(id, build(context, id))
+        WidgetSafety.update(
+            context, manager, intArrayOf(id), "ذكر — كارت",
+            fallbackText = null, fallbackReference = null
+        ) { build(context, id) }
     }
 
     companion object {

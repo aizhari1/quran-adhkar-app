@@ -89,6 +89,50 @@ void main() {
     });
   }
 
+  test('every clickable view in a widget layout is wired to a handled action', () {
+    for (final entry in _providers.entries) {
+      final provider = entry.key;
+      final layout = entry.value;
+      final xml = _read('$_res/layout/$layout.xml');
+      final source = _read('$_kt/$provider.kt');
+      // Views that look like controls: ImageButton/Button tags, or anything
+      // marked clickable.
+      final clickable = <String>{};
+      for (final m in RegExp(r'<(ImageButton|Button)[^>]*?android:id="@\+id/([A-Za-z0-9_]+)"',
+              dotAll: true)
+          .allMatches(xml)) {
+        clickable.add(m.group(2)!);
+      }
+      for (final m in RegExp(
+              r'android:id="@\+id/([A-Za-z0-9_]+)"[^>]*?android:clickable="true"',
+              dotAll: true)
+          .allMatches(xml)) {
+        clickable.add(m.group(1)!);
+      }
+      for (final id in clickable) {
+        expect(source.contains('R.id.$id'), isTrue,
+            reason: '$provider never wires a click to $id, which the layout '
+                'presents as a control');
+      }
+    }
+  });
+
+  test('every action a provider broadcasts is one it handles', () {
+    for (final provider in _providers.keys) {
+      final source = _read('$_kt/$provider.kt');
+      final declared = RegExp(r'const val (ACTION_[A-Z_]+) =')
+          .allMatches(source)
+          .map((m) => m.group(1)!)
+          .toSet();
+      for (final action in declared) {
+        expect(source.contains('$action ->') || source.contains('$action ->'),
+            isTrue,
+            reason: '$provider declares $action but its onReceive does not '
+                'handle it, so the tap would no-op');
+      }
+    }
+  });
+
   test('no widget layout uses a view RemoteViews cannot inflate', () {
     for (final layout in _providers.values) {
       final xml = _read('$_res/layout/$layout.xml');

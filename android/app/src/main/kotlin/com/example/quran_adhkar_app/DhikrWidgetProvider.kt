@@ -50,6 +50,7 @@ class DhikrWidgetProvider : AppWidgetProvider() {
                     return
                 }
                 prefs.edit().putInt(KEY_COUNT, count + 1).apply()
+                android.util.Log.i("AthkarWidget", "ذكر: count ${count + 1} of $target")
                 refreshAll(context)
             }
             ACTION_RESET -> {
@@ -143,7 +144,8 @@ class DhikrWidgetProvider : AppWidgetProvider() {
         private fun build(context: Context, id: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.dhikr_widget)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            rolloverIfNewDay(prefs)
+            // A redraw must never zero the day's count. The rollover runs on a
+            // tap, which is the moment the count is about to change anyway.
 
             val count = prefs.getInt(KEY_COUNT, 0)
             val target = prefs.getInt(KEY_TARGET, 0)

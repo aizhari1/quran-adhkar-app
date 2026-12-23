@@ -1,38 +1,37 @@
-# خريطة الآيات على الصفحة المطبوعة
+# The ayah map
 
-الصفحة صورة، فالنقرة عليها لا تعرف أي آية تحتها. هذه الخريطة هي الجواب: لكل صفحة،
-السطر الذي تبدأ فيه كل آية وتنتهي، والمدى الأفقي لها على كل سطر، كنسبة من عرض
-الصفحة وارتفاعها — فتصلح عند أي مقاس تُرسم به.
+The mushaf pages are printed images, so a tap has nothing to read. This map is
+what the tap reads.
 
-## من أين جاءت البيانات
+## What it holds
 
-- **التخطيط**: بيانات صفحات QUL لمصحف المدينة V4 (٦٠٤ صفحة، ١٥ سطراً)، من
-  مستودع الناشر نفسه: `TarteelAI/quran-assets` — ملف `pages/<n>.json` لكل صفحة،
-  وفيه رقم السطر لكل كلمة. الرخصة: **CC BY 4.0**.
-- **عروض الحروف**: خطوط الصفحات `QCF_Pnnn` من `TarteelAI/quran-ttx`، وتُستخدم
-  وقت البناء فقط لقياس عرض كل كلمة؛ لا تُوزَّع مع التطبيق.
+For each of the 604 pages: the vertical band of every printed line, measured
+from the page image's own ink rows, and the ayahs that line carries, in order.
+No horizontal boundary is stored, because none is measured.
 
-## الإسناد المطلوب بالرخصة
+## What a tap does
 
-> KFGQPC V4 layout (1441H print) — QUL, CC BY 4.0
-> https://qul.tarteel.ai/resources/mushaf-layout/kfgqpc-v4-layout-1441h-print
+- A line that carries one ayah answers with that ayah, and the actions sheet
+  opens: play from here, tafsir, copy, share.
+- A line that carries several ayahs does not pick one. It shows them, two or
+  three at most, and the reader chooses. A wrong ayah is worse than a short
+  choice.
 
-المصحف نفسه (الرسم والخط وصور الصفحات) ملك مجمع الملك فهد لطباعة المصحف الشريف،
-وهو ما يشحنه التطبيق أصلاً.
+Coverage, from `test/ayah_map_test.dart` on this data:
 
-## كيف تُبنى
+- 604 of 604 pages answer, 8,820 lines, 6,236 ayahs, none missing.
+- 2,839 ayahs answer alone from at least one of their lines; the other 3,397
+  share every line they sit on and are reached through the choice.
+- 16,432 line edges checked: a tap just above an edge answers the line above,
+  just below answers the line below.
 
-لكل صفحة: تُقرأ أسطر الكلمات من بيانات QUL، ويُقاس مدى الحبر لكل سطر من الصورة
-نفسها (لا تخميناً)، ثم تُوزَّع عروض الكلمات من اليمين إلى اليسار — لأن العربية
-تقرأ من اليمين — بنسبة عرض كل كلمة إلى مجموع عروض السطر.
+## Where the data comes from
 
-الأسطر تُؤخذ من نطاقات الحبر المكتشفة في الصفحة، لا من شبكة متساوية: الصفحات
-الأولى والأخيرة فيها أسطر أقل من خمسة عشر، والشبكة المتساوية تضع النقرة على
-السطر الخطأ فيها. وحيث تعلو الصفحةُ رأسَ سورة وبسملة، تُطرح هذه النطاقات من
-الأعلى قبل الترقيم.
+The line and word data is QUL's page data for this edition (KFGQPC Madinah V4,
+1441H print, 15 lines a page), published under CC BY 4.0. The credit line is
+shown in the app's about/credits screen and in the README:
 
-## التحقق
+«KFGQPC V4 layout (1441H print) — QUL, CC BY 4.0»
 
-`test/ayah_map_test.dart` ينقر أول آية وآخر آية في كل صفحة من الـ٦٠٤ (١٢٠٨ نقرة)
-ويتأكد أن الآية التي تُفتح هي المطلوبة، ويتأكد أن النقر خارج النص لا يفتح شيئاً.
-وفوق ذلك رُسمت المدى على الصور وعُوين بالعين على صفحات متفرقة.
+The bands themselves are measured from the app's own page images
+(`assets/mushaf/pNNN.webp`), not from the data file.

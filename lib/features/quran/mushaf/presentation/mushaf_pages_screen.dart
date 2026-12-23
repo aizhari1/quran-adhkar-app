@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -339,7 +338,7 @@ class _PageSheetState extends State<_PageSheet> {
     }).catchError((_) {});
   }
 
-  void _onTapUp(TapUpDetails details, Rect imageRect) {
+  Future<void> _onTapUp(TapUpDetails details, Rect imageRect) async {
     final map = _map;
     if (map == null) return;
     final dx = (details.localPosition.dx - imageRect.left) / imageRect.width;
@@ -347,7 +346,14 @@ class _PageSheetState extends State<_PageSheet> {
     if (dx < 0 || dx > 1 || dy < 0 || dy > 1) return;
     final hit = map.hitTest(widget.page, dx, dy);
     if (hit == null) return;
-    AyahActionsSheet.show(context, hit);
+    final one = hit.ref;
+    if (one != null) {
+      AyahActionsSheet.show(context, one);
+      return;
+    }
+    final picked = await AyahLineChoiceSheet.show(context, hit.candidates);
+    if (picked == null || !mounted) return;
+    AyahActionsSheet.show(context, picked);
   }
 
   @override

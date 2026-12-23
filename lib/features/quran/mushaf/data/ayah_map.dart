@@ -2,26 +2,23 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 
-/// Where every ayah sits on every printed page.
+/// Which ayahs a tap on the printed page can mean.
 ///
-/// The plate is an image, so a tap has no idea which ayah is under it. This map
-/// is the answer: for each page, the line each ayah starts and ends on, and the
-/// horizontal span it occupies on each of those lines, as fractions of the page
-/// width and height, so it holds at any size the page is drawn.
+/// The plate is an image, so a tap has no idea which ayah is under it. What the
+/// page does give, measured from the page itself, is the band of each of its
+/// printed lines. A line that carries one ayah answers with it. A line that
+/// carries several does not guess which of them was meant: it offers them, and
+/// the reader picks. A wrong ayah is worse than a short choice.
 ///
-/// It is built from QUL's page data for this exact edition (KFGQPC Madinah V4,
-/// 15 lines a page) and the page's own glyph widths, not from guessing at
-/// pixels. QUL publishes that data under CC BY 4.0, and the credit belongs with
-/// it: «KFGQPC V4 layout (1441H print) — QUL, CC BY 4.0».
+/// The word data behind it is QUL's page data for this exact edition (KFGQPC
+/// Madinah V4, 1441H print, 15 lines a page), published under CC BY 4.0, and
+/// the credit belongs with it: «KFGQPC V4 layout (1441H print) — QUL, CC BY 4.0».
 class AyahMap {
   AyahMap._(this._pages);
 
   final Map<String, Map<String, dynamic>> _pages;
 
   static AyahMap? _cache;
-
-  /// Pages with no usable data: a tap there is refused rather than guessed.
-  static const Set<int> refusingPages = <int>{};
 
   static Future<AyahMap> load() async {
     final cached = _cache;
@@ -35,56 +32,63 @@ class AyahMap {
     return map;
   }
 
-  /// The ayah under a point, or null when the page cannot answer.
+  /// The line under a point, and what that line can mean.
   ///
-  /// [x] and [y] are fractions of the page image's width and height.
-  AyahRef? hitTest(int page, double x, double y) {
-    if (refusingPages.contains(page)) return null;
+  /// [x] and [y] are fractions of the page image's width and height. [x] is
+  /// accepted but decides nothing: the horizontal boundary between two ayahs
+  /// sharing a line is not measured, so no answer is built on it.
+  AyahHit? hitTest(int page, double x, double y) {
     final entry = _pages['$page'];
     if (entry == null) return null;
-    // Each line's own band, measured from the page, rather than an even grid:
-    // the first pages and the last carry fewer than fifteen lines, and a grid
-    // puts a tap on the wrong one there.
     final bands = entry['_b'] as Map<String, dynamic>?;
-    int? line;
-    if (bands != null) {
-      for (final e in bands.entries) {
-        final b = (e.value as List).cast<num>();
-        if (y >= b[0].toDouble() && y <= b[1].toDouble()) {
-          line = int.parse(e.key);
-          break;
-        }
-      }
-      if (line == null) return null;
-    } else {
-      final bounds = (entry['_y'] as List).cast<num>();
-      final top = bounds[0].toDouble();
-      final bottom = bounds[1].toDouble();
-      final lines = (entry['_n'] as num).toInt();
-      if (y < top || y > bottom) return null;
-      line = ((y - top) / ((bottom - top) / lines)).floor().clamp(0, lines - 1) + 1;
-    }
-    for (final e in entry.entries) {
-      if (e.key.startsWith('_')) continue;
-      final segs = e.value as List;
-      final surah = (segs[0] as num).toInt();
-      final ayah = (segs[1] as num).toInt();
-      for (final s in segs.skip(2)) {
-        final seg = s as List;
-        if ((seg[0] as num).toInt() != line) continue;
-        final x0 = (seg[1] as num).toDouble();
-        final x1 = (seg[2] as num).toDouble();
-        if (x >= x0 && x <= x1) return AyahRef(surah: surah, ayah: ayah);
+    final lines = entry['_l'] as Map<String, dynamic>?;
+    if (bands == null || lines == null) return null;
+    String? key;
+    for (final e in bands.entries) {
+      final b = (e.value as List).cast<num>();
+      if (y >= b[0].toDouble() && y <= b[1].toDouble()) {
+        key = e.key;
+        break;
       }
     }
-    return null;
+    if (key == null) return null;
+    final raw = lines[key] as List?;
+    if (raw == null || raw.isEmpty) return null;
+    final ayahs = raw
+        .map((e) => (e as List).cast<num>())
+        .map((p) => AyahRef(surah: p[0].toInt(), ayah: p[1].toInt()))
+        .toList(growable: false);
+    if (ayahs.length == 1) {
+      return AyahHit(line: int.parse(key), ref: ayahs.first, candidates: ayahs);
+    }
+    return AyahHit(line: int.parse(key), candidates: ayahs);
   }
+}
+
+/// What a tap on a line means: one ayah when the line carries one, otherwise a
+/// short choice among the ayahs that share the line.
+class AyahHit {
+  const AyahHit({required this.line, required this.candidates, this.ref});
+
+  final int line;
+  final List<AyahRef> candidates;
+  final AyahRef? ref;
+
+  bool get isChoice => ref == null;
 }
 
 class AyahRef {
   const AyahRef({required this.surah, required this.ayah});
+
   final int surah;
   final int ayah;
 
   String get key => '$surah:$ayah';
+
+  @override
+  bool operator ==(Object other) =>
+      other is AyahRef && other.surah == surah && other.ayah == ayah;
+
+  @override
+  int get hashCode => Object.hash(surah, ayah);
 }

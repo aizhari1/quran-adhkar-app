@@ -38,6 +38,9 @@ jobs:
       - name: 'Ayah sheet: tafsir with the ayah'
         run: flutter test --update-goldens test/ayah_tafsir_sheet_still_test.dart
 
+      - name: Prayed-prayer record
+        run: flutter test test/prayed_store_test.dart
+
       - name: Home ayah card route
         run: flutter test test/home_ayah_card_route_test.dart
 

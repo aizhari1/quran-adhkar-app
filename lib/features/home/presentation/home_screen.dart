@@ -16,6 +16,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../hijri/data/hijri_month.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../prayer_times/data/prayed_store.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart';
 import '../../quran/data/last_page.dart';
 import '../../quran/data/surah_metadata.dart';
@@ -250,10 +251,13 @@ class _NextPrayerCard extends ConsumerStatefulWidget {
 class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
   Timer? _ticker;
   DateTime _now = DateTime.now();
+  final _prayedStore = const PrayedStore();
+  Set<String> _prayed = {};
 
   @override
   void initState() {
     super.initState();
+    _loadPrayed();
     // The card carries a live countdown, so it ticks once a second rather than
     // freezing at whatever second the screen was built on.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -293,6 +297,25 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
   }
 
   bool get _onDark => AppColors.isDark || _now.hour < 4 || _now.hour >= 19;
+
+  Future<void> _loadPrayed() async {
+    final prayed = await _prayedStore.read(_now);
+    if (mounted) setState(() => _prayed = prayed);
+  }
+
+  /// Records that a prayer was prayed, or takes the record back. A prayer
+  /// whose time has not come cannot be marked: a tick that says «صليت» about a
+  /// prayer that is still ahead would be a claim that is not true.
+  Future<void> _togglePrayed(String id, DateTime time) async {
+    if (time.isAfter(_now)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('لسه ماجاش وقتها')),
+      );
+      return;
+    }
+    final prayed = await _prayedStore.toggle(_now, id);
+    if (mounted) setState(() => _prayed = prayed);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -430,14 +453,25 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        for (final entry in entries.take(5))
+                        // The five prayers, not the six entries: sunrise is on
+                        // the schedule but it is not a prayer and cannot be
+                        // marked as one.
+                        for (final (id, name, time) in [
+                          ('fajr', 'الفجر', times.fajr),
+                          ('dhuhr', 'الظهر', times.dhuhr),
+                          ('asr', 'العصر', times.asr),
+                          ('maghrib', 'المغرب', times.maghrib),
+                          ('isha', 'العشاء', times.isha),
+                        ])
                           _PrayerTick(
-                            name: entry.key,
-                            time: entry.value,
+                            name: name,
+                            time: time,
                             ink: ink,
                             muted: muted,
-                            isNext: entry.key == next.key,
+                            isNext: name == next.key,
                             now: _now,
+                            prayed: _prayed.contains(id),
+                            onTap: () => _togglePrayed(id, time),
                           ),
                       ],
                     ),
@@ -460,6 +494,8 @@ class _PrayerTick extends StatelessWidget {
     required this.muted,
     required this.isNext,
     required this.now,
+    required this.prayed,
+    required this.onTap,
   });
 
   final String name;
@@ -469,29 +505,61 @@ class _PrayerTick extends StatelessWidget {
   final bool isNext;
   final DateTime now;
 
+  /// He has marked this prayer as prayed today.
+  final bool prayed;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
     final past = time.isBefore(now);
-    return Column(
-      children: [
-        Text(
-          name,
-          style: TextStyle(
-            fontSize: 11,
-            color: isNext ? ink : muted,
-            fontWeight: isNext ? FontWeight.w700 : FontWeight.w400,
-          ),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Column(
+          children: [
+            Text(
+              name,
+              style: TextStyle(
+                fontSize: 11,
+                color: isNext ? ink : muted,
+                fontWeight: isNext ? FontWeight.w700 : FontWeight.w400,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              formatTimeArabic(time),
+              style: TextStyle(
+                fontSize: 11,
+                color: past ? muted.withOpacity(0.7) : ink.withOpacity(0.85),
+                fontWeight: isNext ? FontWeight.w700 : FontWeight.w400,
+              ),
+            ),
+            const SizedBox(height: 3),
+            // The mark is his, not the calculation's: a ring when the time has
+            // come and nothing is recorded, a filled tick when it has.
+            SizedBox(
+              height: 12,
+              child: prayed
+                  ? Icon(Icons.check_circle,
+                      size: 12,
+                      color: isNext ? ink : AppColors.mutedGold)
+                  : (past
+                      ? Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: muted.withOpacity(0.6), width: 1),
+                          ),
+                        )
+                      : const SizedBox.shrink()),
+            ),
+          ],
         ),
-        const SizedBox(height: 2),
-        Text(
-          formatTimeArabic(time),
-          style: TextStyle(
-            fontSize: 11,
-            color: past ? muted.withOpacity(0.7) : ink.withOpacity(0.85),
-            fontWeight: isNext ? FontWeight.w700 : FontWeight.w400,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

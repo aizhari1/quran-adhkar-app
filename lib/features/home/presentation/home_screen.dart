@@ -925,19 +925,22 @@ class TodayAyahCard extends StatefulWidget {
   /// today, and a still that did not fix the date would change every midnight.
   final DateTime? today;
 
-  static Future<List<(int, int, String)>>? _flat;
+  static Future<List<(int, int, String, int)>>? _flat;
 
-  static Future<List<(int, int, String)>> _load() {
+  /// Each ayah with the printed page it sits on, so tapping the card can open
+  /// the mushaf at that page instead of a text screen.
+  static Future<List<(int, int, String, int)>> _load() {
     return _flat ??= rootBundle.loadString('assets/quran/quran.json').then((raw) {
       final data = jsonDecode(raw) as List<dynamic>;
-      final flat = <(int, int, String)>[];
-      for (final page in data) {
-        for (final a in page as List<dynamic>) {
+      final flat = <(int, int, String, int)>[];
+      for (var p = 0; p < data.length; p++) {
+        for (final a in data[p] as List<dynamic>) {
           final ayah = a as List<dynamic>;
           flat.add((
             ayah[0] as int,
             ayah[1] as int,
             joinBrokenWords(ayah[2] as String),
+            p + 1,
           ));
         }
       }
@@ -945,21 +948,28 @@ class TodayAyahCard extends StatefulWidget {
     });
   }
 
+  /// The ayah this card shows on a given day, with the printed page it is on.
+  /// Public so a test can pin the day and check where a tap would land.
+  static Future<(int, int, String, int)> forDay(DateTime day) async {
+    final flat = await _load();
+    final index = day.difference(DateTime(2000)).inDays;
+    return flat[index % flat.length];
+  }
+
   @override
   State<TodayAyahCard> createState() => _TodayAyahCardState();
 }
 
 class _TodayAyahCardState extends State<TodayAyahCard> {
-  (int, int, String)? _ayah;
+  (int, int, String, int)? _ayah;
 
   @override
   void initState() {
     super.initState();
-    TodayAyahCard._load().then((flat) {
-      if (!mounted || flat.isEmpty) return;
-      final day =
-          (widget.today ?? DateTime.now()).difference(DateTime(2000)).inDays;
-      setState(() => _ayah = flat[day % flat.length]);
+    TodayAyahCard.forDay(widget.today ?? DateTime.now())
+        .then((ayah) {
+      if (!mounted) return;
+      setState(() => _ayah = ayah);
     }).catchError((_) {});
   }
 
@@ -974,11 +984,11 @@ class _TodayAyahCardState extends State<TodayAyahCard> {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
+        // Straight to the printed page the ayah is on: the card is an entry
+        // to his mushaf, not to a text screen about the ayah.
         onTap: ayah == null
             ? null
-            : () => context.push(
-                  '/ayah?surah=${ayah.$1}&ayah=${ayah.$2}',
-                ),
+            : () => context.push('/mushaf?page=${ayah.$4}'),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Column(

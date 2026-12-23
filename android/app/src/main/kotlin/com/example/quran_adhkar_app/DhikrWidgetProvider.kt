@@ -91,35 +91,6 @@ class DhikrWidgetProvider : AppWidgetProvider() {
 
         private fun arabic(n: Int): String = HijriDate.arabic(n)
 
-        /** The ring, drawn here so it carries the same break as the screen's. */
-        private fun ring(count: Int, target: Int, sizePx: Int, strokePx: Float): Bitmap {
-            val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            val inset = strokePx / 2f + 1f
-            val rect = RectF(inset, inset, sizePx - inset, sizePx - inset)
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = strokePx
-                strokeCap = Paint.Cap.ROUND
-            }
-            val progress = if (target <= 0) 0f else min(1f, count.toFloat() / target)
-            // Same geometry as the screen's GapRing: one break, ahead of the fill.
-            val sweep = if (progress > 0f) maxOf(360f * progress, 10f) else 0f
-            val gap = 26f
-
-            if (progress > 0f) {
-                paint.color = 0xFFC5A46D.toInt()
-                canvas.drawArc(rect, -90f, sweep, false, paint)
-            }
-            val trackStart = -90f + sweep + if (progress > 0f) gap else 0f
-            val trackSweep = 360f - sweep - (if (progress > 0f) gap else 0f)
-            if (trackSweep > 1f) {
-                paint.color = 0x55C5A46D.toInt()
-                canvas.drawArc(rect, trackStart, trackSweep, false, paint)
-            }
-            return bitmap
-        }
-
         /** The day's goal as a bar: gold on a faint gold track, round caps. */
         private fun bar(count: Int, target: Int, widthPx: Int, heightPx: Int): Bitmap {
             val w = maxOf(widthPx, 1)
@@ -161,13 +132,8 @@ class DhikrWidgetProvider : AppWidgetProvider() {
 
             views.setTextViewText(R.id.dhikrText, text ?: "أَسْتَغْفِرُ اللَّهَ")
             views.setTextViewText(R.id.dhikrCount, arabic(count))
-            views.setTextViewText(R.id.dhikrRingCount, arabic(count))
             views.setTextViewText(
                 R.id.dhikrOf,
-                if (target > 0) "/ ${arabic(target)}" else ""
-            )
-            views.setTextViewText(
-                R.id.dhikrRingOf,
                 if (target > 0) "/ ${arabic(target)}" else ""
             )
             views.setTextViewText(
@@ -186,23 +152,16 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.dhikrHeader, if (compact) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.dhikrBar, if (compact) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.dhikrPercent, if (compact) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.dhikrCountRow, if (compact) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.dhikrRingBox, if (compact) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.dhikrCountRow, View.VISIBLE)
             views.setViewVisibility(R.id.dhikrReset, if (compact) View.GONE else View.VISIBLE)
 
-            if (compact) {
-                val sizePx = (74 * density).toInt()
-                views.setImageViewBitmap(R.id.dhikrRing, ring(count, target, sizePx, 7 * density))
-            } else {
-                val widthPx = ((minWidth - 28) * density).toInt()
-                val heightPx = (7 * density).toInt()
-                views.setImageViewBitmap(R.id.dhikrBar, bar(count, target, widthPx, heightPx))
-            }
+            val widthPx = ((minWidth - 28) * density).toInt()
+            val heightPx = (7 * density).toInt()
+            views.setImageViewBitmap(R.id.dhikrBar, bar(count, target, widthPx, heightPx))
 
             val tap = pending(context, ACTION_COUNT)
             views.setOnClickPendingIntent(R.id.dhikrButton, tap)
             views.setOnClickPendingIntent(R.id.dhikrCountRow, tap)
-            views.setOnClickPendingIntent(R.id.dhikrRingBox, tap)
             views.setOnClickPendingIntent(R.id.dhikrReset, pending(context, ACTION_RESET))
             return views
         }

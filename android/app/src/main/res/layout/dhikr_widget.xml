@@ -90,47 +90,6 @@
                 android:textSize="15sp" />
         </LinearLayout>
 
-        <FrameLayout
-            android:id="@+id/dhikrRingBox"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:minHeight="88dp">
-
-            <ImageView
-                android:id="@+id/dhikrRing"
-                android:layout_width="88dp"
-                android:layout_height="88dp"
-                android:layout_gravity="center"
-                android:contentDescription="عدد الاستغفار" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/dhikrRingCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/plex_semibold"
-                    android:text="٠"
-                    android:textColor="#E7C77E"
-                    android:textSize="24sp" />
-
-                <TextView
-                    android:id="@+id/dhikrRingOf"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/plex"
-                    android:text="/ ٥٠٠"
-                    android:textColor="#C9CFBB"
-                    android:textSize="11sp" />
-            </LinearLayout>
-        </FrameLayout>
-
         <ImageView
             android:id="@+id/dhikrBar"
             android:layout_width="match_parent"
@@ -143,7 +102,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="@font/plex"
-            android:gravity="end"
+            android:gravity="start"
             android:paddingTop="3dp"
             android:text="٠٪ من هدفك اليومي"
             android:textColor="#C5A46D"

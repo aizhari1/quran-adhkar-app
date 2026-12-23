@@ -69,8 +69,11 @@ void main() {
 
     await tester.pumpWidget(_wrap(HijriCalendarScreen(initialDate: date)));
     await tester.pumpAndSettle();
+    // The whole app, not the Scaffold: the paper ground is painted by an
+    // ancestor of the screen, so a Scaffold-only capture comes out on
+    // transparency and the contrast cannot be judged.
     await expectLater(
-        find.byType(Scaffold).first, matchesGoldenFile('goldens/$golden'));
+        find.byType(MaterialApp), matchesGoldenFile('goldens/$golden'));
   }
 
   testWidgets('Rajab 1448, the month of the day this was built',

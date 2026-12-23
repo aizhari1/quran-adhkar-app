@@ -375,7 +375,7 @@ class NotificationService {
     await init();
     await _plugin.show(
       9999,
-      'Quran & Adhkar',
+      'مدكر',
       'الإشعارات تعمل بشكل صحيح',
       const NotificationDetails(
         android: AndroidNotificationDetails(

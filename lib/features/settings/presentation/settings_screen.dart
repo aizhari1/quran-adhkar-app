@@ -324,7 +324,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           ListTile(
             title: const Text('حول التطبيق'),
-            subtitle: Text('Quran & Adhkar · $kAppBuildLabel'),
+            subtitle: Text('مدكر · $kAppBuildLabel'),
             trailing: const Icon(Icons.chevron_left),
             onTap: () => context.go('/about'),
           ),

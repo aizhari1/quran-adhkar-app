@@ -145,7 +145,7 @@ class _QuranAdhkarAppState extends ConsumerState<QuranAdhkarApp>
       // its own. Keying the app to the theme rebuilds the whole tree when it
       // changes, so no part of the interface is left in the other theme.
       key: ValueKey('theme-$isDark-${season?.kind}'),
-      title: 'Quran & Adhkar',
+      title: 'مدكر',
       debugShowCheckedModeBanner: false,
       theme: isDark ? AppTheme.dark : AppTheme.light,
       builder: (context, child) => IslamicBackground(child: child!),

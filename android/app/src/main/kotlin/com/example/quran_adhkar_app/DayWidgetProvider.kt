@@ -84,7 +84,8 @@ class DayWidgetProvider : AppWidgetProvider() {
         fun defaults(context: Context): RemoteViews =
             RemoteViews(context.packageName, R.layout.day_widget).apply {
                 setTextViewText(R.id.day_hijri, "")
-                setTextViewText(R.id.day_greg, "")
+                setTextViewText(R.id.day_month, "")
+                setTextViewText(R.id.day_number, "")
                 setTextViewText(R.id.day_weekday, "")
             }
     }

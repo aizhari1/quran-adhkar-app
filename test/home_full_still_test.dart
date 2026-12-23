@@ -10,7 +10,6 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -22,22 +21,7 @@ import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/features/home/presentation/home_screen.dart';
 import 'package:quran_adhkar_app/features/prayer_times/presentation/prayer_times_screen.dart';
-
-/// Prayer times as the screen reads them on a phone that already knows where it
-/// is: Tanta, and a mid-afternoon moment so the next prayer is العصر.
-class _FixedPrayerTimes extends StateNotifier<PrayerTimesState> {
-  _FixedPrayerTimes()
-      : super(PrayerTimesState(
-          date: DateTime.now(),
-          coordinates: Coordinates(30.7865, 31.0004),
-          cityName: 'طنطا، الغربية',
-          times: PrayerTimes(
-            Coordinates(30.7865, 31.0004),
-            DateComponents.from(DateTime.now()),
-            CalculationMethod.egyptian.getParameters(),
-          ),
-        ));
-}
+import 'package:quran_adhkar_app/features/settings/presentation/settings_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
   final loader = FontLoader(family);
@@ -81,7 +65,11 @@ void main() {
 
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        prayerTimesProvider.overrideWith((ref) => _FixedPrayerTimes()),
+        // The real notifier with a fixed place: it never asks the platform
+        // for a location because setLocation is handed one.
+        prayerTimesProvider.overrideWith((ref) => PrayerTimesNotifier(
+              ref.read(appSettingsProvider),
+            )..setLocation(30.7865, 31.0004, 'طنطا، الغربية')),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

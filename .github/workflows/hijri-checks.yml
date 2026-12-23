@@ -41,7 +41,7 @@ jobs:
         with:
           name: hijri-stills
           path: |
-            test/goldens/hijri_calendar*.png
+            test/goldens/hijri*.png
             test/failures/*.png
           if-no-files-found: warn
           retention-days: 14

@@ -86,4 +86,19 @@ void main() {
     await render(
         tester, DateTime.utc(2027, 2, 20), 'hijri_calendar_ramadan_390.png');
   });
+
+  testWidgets('a day tapped open', (tester) async {
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_wrap(
+        HijriCalendarScreen(initialDate: DateTime.utc(2026, 12, 23))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('١٤').first);
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/hijri_day_sheet_390.png'));
+  });
 }

@@ -258,17 +258,20 @@ class _DayCell extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
-      child: Container(
-        decoration: isToday
-            ? BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.mutedGold, width: 1.1),
-                color: AppColors.goldGlow,
-              )
-            : null,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+      child: Center(
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: isToday
+              ? BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.mutedGold, width: 1.1),
+                  color: AppColors.goldGlow,
+                )
+              : null,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
             Text(
               arabicDigits(day.day),
               style: AppTypography.ui(14,
@@ -279,7 +282,7 @@ class _DayCell extends StatelessWidget {
             const SizedBox(height: 1),
             Text(
               arabicDigits(day.date.day),
-              style: AppTypography.ui(9.5, color: AppColors.textMuted, height: 1.1),
+              style: AppTypography.ui(9.5, color: AppColors.textSecondary, height: 1.1),
             ),
             const SizedBox(height: 3),
             Container(
@@ -290,7 +293,8 @@ class _DayCell extends StatelessWidget {
                 color: marked ? AppColors.mutedGold : Colors.transparent,
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -190,7 +190,11 @@ List<HijriOccasion> occasionsOfMonth(int year, int month) {
       previousTitle = null;
       continue;
     }
-    final note = fastingNoteOn(month, day.day);
+    // In Ramadan the white days are already fast days, so telling the reader
+    // they are recommended would be noise on a list where every day is one.
+    final note = (month == 9 && title == 'الأيام البيض')
+        ? null
+        : fastingNoteOn(month, day.day);
     if (title == previousTitle && occasions.isNotEmpty) {
       final last = occasions.removeLast();
       occasions.add(HijriOccasion(

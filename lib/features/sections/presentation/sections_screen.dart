@@ -168,7 +168,6 @@ class _GroupGrid extends StatelessWidget {
       rows.add(Padding(
         padding: EdgeInsets.only(bottom: i + 2 < sections.length ? 10 : 0),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: SizedBox(

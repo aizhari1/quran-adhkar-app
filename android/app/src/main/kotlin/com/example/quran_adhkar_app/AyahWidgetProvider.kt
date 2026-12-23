@@ -53,7 +53,7 @@ class AyahWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        for (id in ids) manager.updateAppWidget(id, build(context, id))
+        WidgetSafety.update(context, manager, ids, "آية من القرآن") { build(context, it) }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -98,7 +98,7 @@ class AyahWidgetProvider : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(
                 ComponentName(context, AyahWidgetProvider::class.java)
             )
-            for (id in ids) manager.updateAppWidget(id, build(context, id))
+            WidgetSafety.update(context, manager, ids, "آية من القرآن") { build(context, it) }
         }
 
         /// Moves through the pool. The pool is the app's own queue of ayahs, so

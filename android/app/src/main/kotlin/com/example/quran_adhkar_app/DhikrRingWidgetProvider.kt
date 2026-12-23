@@ -37,14 +37,14 @@ class DhikrRingWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        for (id in ids) manager.updateAppWidget(id, render(context))
+        WidgetSafety.update(context, manager, ids, "ذكر — عدّاد") { render(context) }
     }
 
     companion object {
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, DhikrRingWidgetProvider::class.java))
-            for (id in ids) manager.updateAppWidget(id, render(context))
+            WidgetSafety.update(context, manager, ids, "ذكر — عدّاد") { render(context) }
         }
 
         /** The day's goal as a ring: gold on a faint track, one break in it. */

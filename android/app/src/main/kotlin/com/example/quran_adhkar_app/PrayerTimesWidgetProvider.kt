@@ -18,7 +18,7 @@ import android.widget.RemoteViews
  */
 class PrayerTimesWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        for (id in ids) manager.updateAppWidget(id, render(context))
+        WidgetSafety.update(context, manager, ids, "مواقيت الصلاة") { render(context) }
     }
 
     companion object {

@@ -21,7 +21,7 @@ import java.util.Calendar
 class DayWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        for (id in ids) manager.updateAppWidget(id, render(context, id))
+        WidgetSafety.update(context, manager, ids, "اليوم والتاريخ") { render(context, it) }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -37,7 +37,7 @@ class DayWidgetProvider : AppWidgetProvider() {
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, DayWidgetProvider::class.java))
-            for (id in ids) manager.updateAppWidget(id, render(context, id))
+            WidgetSafety.update(context, manager, ids, "اليوم والتاريخ") { render(context, it) }
         }
 
         private val months = listOf(

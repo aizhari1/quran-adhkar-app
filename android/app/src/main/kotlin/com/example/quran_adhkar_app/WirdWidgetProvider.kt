@@ -41,7 +41,7 @@ class WirdWidgetProvider : AppWidgetProvider() {
         manager: AppWidgetManager,
         ids: IntArray
     ) {
-        for (id in ids) manager.updateAppWidget(id, build(context, manager.getAppWidgetOptions(id)))
+        WidgetSafety.update(context, manager, ids, "ورد القرآن والأذكار") { build(context, manager.getAppWidgetOptions(it)) }
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
@@ -64,7 +64,7 @@ class WirdWidgetProvider : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(
                 ComponentName(context, WirdWidgetProvider::class.java)
             )
-            for (id in ids) manager.updateAppWidget(id, build(context, manager.getAppWidgetOptions(id)))
+            WidgetSafety.update(context, manager, ids, "ورد القرآن والأذكار") { build(context, manager.getAppWidgetOptions(it)) }
         }
 
         private fun build(context: Context, options: Bundle): RemoteViews {

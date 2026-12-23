@@ -50,7 +50,7 @@ class DhikrWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        for (id in ids) manager.updateAppWidget(id, build(context, id))
+        WidgetSafety.update(context, manager, ids, "ذكر — كارت") { build(context, it) }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -78,7 +78,7 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(
                 ComponentName(context, DhikrWidgetProvider::class.java)
             )
-            for (id in ids) manager.updateAppWidget(id, build(context, id))
+            WidgetSafety.update(context, manager, ids, "ذكر — كارت") { build(context, it) }
         }
 
         internal fun rolloverIfNewDay(prefs: android.content.SharedPreferences) {

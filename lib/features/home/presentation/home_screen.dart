@@ -744,6 +744,12 @@ class _HomeKhatmaCards extends ConsumerWidget {
 
 // ------------------------------------------------------------------- adhkar
 
+/// Where the time-of-day adhkar card goes: the set itself, not the index of
+/// every category. The card already says which set it is, so landing on the
+/// index made the reader tap the same thing twice.
+String adhkarRouteFor(int hour) =>
+    hour < 15 ? '/adhkar?set=morning' : '/adhkar?set=evening';
+
 class _AdhkarCard extends StatelessWidget {
   const _AdhkarCard({required this.hour});
   final int hour;
@@ -756,7 +762,7 @@ class _AdhkarCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
-        onTap: () => context.go('/adhkar'),
+        onTap: () => context.go(adhkarRouteFor(hour)),
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(

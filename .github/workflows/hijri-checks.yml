@@ -32,6 +32,9 @@ jobs:
       - name: Calendar logic
         run: flutter test test/hijri_test.dart
 
+      - name: Adhkar deep link
+        run: flutter test test/adhkar_deeplink_test.dart
+
       - name: Render the stills
         run: flutter test --update-goldens test/hijri_calendar_still_test.dart
 

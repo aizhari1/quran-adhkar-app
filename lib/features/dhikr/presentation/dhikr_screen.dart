@@ -49,7 +49,9 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
 
   Future<void> _load() async {
     try {
-      final entries = await ref.read(dhikrEntriesProvider.future);
+      final builtIn = await ref.read(dhikrEntriesProvider.future);
+      final custom = await ref.read(customDhikrStoreProvider).load();
+      final entries = [...builtIn, ...custom];
       final state = await ref.read(dhikrStoreProvider).load(entries);
       if (mounted) {
         setState(() {
@@ -61,6 +63,76 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     }
+  }
+
+  /// Anything he writes himself, with the number he wants to reach.
+  Future<void> _addCustom() async {
+    final made = await showDialog<({String text, int target})>(
+      context: context,
+      builder: (_) => const _DhikrEditor(),
+    );
+    if (made == null || !mounted) return;
+    final entry = await ref
+        .read(customDhikrStoreProvider)
+        .add(text: made.text, target: made.target);
+    final builtIn = await ref.read(dhikrEntriesProvider.future);
+    final custom = await ref.read(customDhikrStoreProvider).load();
+    final state = await ref.read(dhikrStoreProvider).select(entry);
+    if (!mounted) return;
+    setState(() {
+      _entries = [...builtIn, ...custom];
+      _state = state;
+    });
+  }
+
+  Future<void> _editCustom(DhikrEntry entry) async {
+    final made = await showDialog<({String text, int target})>(
+      context: context,
+      builder: (_) => _DhikrEditor(text: entry.text, target: entry.target),
+    );
+    if (made == null || !mounted) return;
+    final updated = await ref
+        .read(customDhikrStoreProvider)
+        .update(entry.id, text: made.text, target: made.target);
+    final builtIn = await ref.read(dhikrEntriesProvider.future);
+    final custom = await ref.read(customDhikrStoreProvider).load();
+    final state = await ref.read(dhikrStoreProvider).select(updated);
+    if (!mounted) return;
+    setState(() {
+      _entries = [...builtIn, ...custom];
+      _state = state;
+    });
+  }
+
+  Future<void> _deleteCustom(DhikrEntry entry) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('تمسح الذكر ده؟'),
+        content: Text('«${entry.short}» هيتشال من اللستة، وعدّاده بيروح معاه.',
+            style: TextStyle(
+                fontFamily: AppTypography.arabicUiFontFamily, height: 1.7)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('رجوع')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('امسح')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await ref.read(customDhikrStoreProvider).remove(entry.id);
+    final builtIn = await ref.read(dhikrEntriesProvider.future);
+    final custom = await ref.read(customDhikrStoreProvider).load();
+    final entries = [...builtIn, ...custom];
+    final state = await ref.read(dhikrStoreProvider).select(entries.first);
+    if (!mounted) return;
+    setState(() {
+      _entries = entries;
+      _state = state;
+    });
   }
 
   void _retry() {
@@ -137,9 +209,32 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
               height: 40,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: entries.length,
+                itemCount: entries.length + 1,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, i) {
+                  if (i == entries.length) {
+                    return GestureDetector(
+                      onTap: _addCustom,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 9),
+                        decoration: BoxDecoration(
+                          color: AppColors.glassFill,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.mutedGold),
+                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(Icons.add, size: 15, color: AppColors.mutedGold),
+                          const SizedBox(width: 4),
+                          Text('أضف ذكرك',
+                              style: TextStyle(
+                                  fontFamily: AppTypography.arabicUiFontFamily,
+                                  fontSize: 12.5,
+                                  color: AppColors.mutedGold)),
+                        ]),
+                      ),
+                    );
+                  }
                   final e = entries[i];
                   final on = e.id == entry.id;
                   return GestureDetector(
@@ -251,19 +346,137 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              '${entry.bookName} · حديث ${arabicDigits(entry.number)}',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11.5,
-                  color: AppColors.textSecondary),
-            ),
+            if (entry.book == 'custom') ...[
+              Text(
+                'ذكر كتبته انت · عدده ${arabicDigits(entry.target)}',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 11.5,
+                    color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 8),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                TextButton.icon(
+                  onPressed: () => _editCustom(entry),
+                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  label: const Text('تعديل'),
+                ),
+                const SizedBox(width: 4),
+                TextButton.icon(
+                  onPressed: () => _deleteCustom(entry),
+                  icon: const Icon(Icons.delete_outline, size: 16),
+                  label: const Text('مسح'),
+                ),
+              ]),
+            ] else
+              Text(
+                '${entry.bookName} · حديث ${arabicDigits(entry.number)}',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 11.5,
+                    color: AppColors.textSecondary),
+              ),
           ],
         ),
       ),
     );
   }
+}
+
+/// The sheet that takes his own dhikr: the words and the number he wants.
+class _DhikrEditor extends StatefulWidget {
+  const _DhikrEditor({this.text, this.target});
+
+  final String? text;
+  final int? target;
+
+  @override
+  State<_DhikrEditor> createState() => _DhikrEditorState();
+}
+
+class _DhikrEditorState extends State<_DhikrEditor> {
+  late final TextEditingController _text =
+      TextEditingController(text: widget.text ?? '');
+  late final TextEditingController _target =
+      TextEditingController(text: '${widget.target ?? 33}');
+  String? _error;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _target.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final text = _text.text.trim();
+    final target = int.tryParse(arabicToLatinDigits(_target.text.trim()));
+    if (text.isEmpty) {
+      setState(() => _error = 'اكتب الذكر الأول');
+      return;
+    }
+    if (target == null || target < 1 || target > 100000) {
+      setState(() => _error = 'اكتب عدد صحيح من ١ لـ١٠٠٠٠٠');
+      return;
+    }
+    Navigator.pop(context, (text: text, target: target));
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(widget.text == null ? 'أضف ذكرك' : 'عدّل الذكر'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _text,
+              autofocus: true,
+              maxLines: 4,
+              minLines: 2,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                  fontFamily: AppTypography.quranFontFamily,
+                  fontSize: 20,
+                  height: 1.9),
+              decoration: const InputDecoration(
+                hintText: 'اكتب الذكر اللي عايزه',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _target,
+              keyboardType: TextInputType.number,
+              textDirection: TextDirection.rtl,
+              decoration: const InputDecoration(
+                labelText: 'العدد',
+                hintText: '٣٣',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 10),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(_error!,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 12,
+                        color: AppColors.error)),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('رجوع')),
+          FilledButton(onPressed: _save, child: const Text('احفظ')),
+        ],
+      );
 }
 
 /// What the screen shows when the words cannot be read at all. It names the

@@ -101,9 +101,12 @@ class DhikrStore {
     final p = await SharedPreferences.getInstance();
     final day = p.getString(kDay);
     final entryId = p.getString(kEntry) ?? entries.first.id;
+    final known = entries.any((e) => e.id == entryId);
     final entry = entries.firstWhere((e) => e.id == entryId,
         orElse: () => entries.first);
-    if (day != today()) {
+    // A dhikr he deleted must not hand its count to whichever entry takes its
+    // place: the store starts again at zero for the one now selected.
+    if (day != today() || !known) {
       await _write(p, entry, 0);
       return DhikrState(
           entryId: entry.id, count: 0, target: entry.target, text: entry.text, day: today());
@@ -158,3 +161,95 @@ class DhikrStore {
 }
 
 final dhikrStoreProvider = Provider<DhikrStore>((ref) => DhikrStore());
+
+/// The dhikr he writes himself: any words, any number.
+///
+/// They live in the same store as everything else and are handed back as
+/// [DhikrEntry] with a `custom` book, so the list, the counter and the widget
+/// treat them exactly like the ones that came with the app — the only
+/// difference is that these can be edited and deleted, and the built-in ones
+/// cannot, because their words and numbers are a narration's, not ours.
+class CustomDhikrStore {
+  static const kCustom = 'dhikr_custom';
+
+  Future<List<DhikrEntry>> load() async {
+    final p = await SharedPreferences.getInstance();
+    final raw = p.getString(kCustom);
+    if (raw == null || raw.trim().isEmpty) return const [];
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return [
+        for (final item in list)
+          if (item is Map<String, dynamic>) _entry(item),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static DhikrEntry _entry(Map<String, dynamic> map) {
+    final text = (map['text'] as String? ?? '').trim();
+    final target = (map['target'] as num?)?.toInt() ?? 0;
+    return DhikrEntry(
+      id: (map['id'] as String?) ?? 'custom_${text.hashCode}',
+      text: text,
+      target: target <= 0 ? 33 : target,
+      book: 'custom',
+      bookName: 'ذكر كتبته انت',
+      number: '',
+      label: text,
+      short: text.length > 24 ? '${text.substring(0, 24)}…' : text,
+    );
+  }
+
+  Future<DhikrEntry> add({required String text, required int target}) async {
+    final p = await SharedPreferences.getInstance();
+    final list = await _raw(p);
+    final entry = _entry({
+      'id': 'custom_${DateTime.now().microsecondsSinceEpoch}',
+      'text': text.trim(),
+      'target': target,
+    });
+    list.add({'id': entry.id, 'text': entry.text, 'target': entry.target});
+    await p.setString(kCustom, jsonEncode(list));
+    return entry;
+  }
+
+  Future<DhikrEntry> update(String id,
+      {required String text, required int target}) async {
+    final p = await SharedPreferences.getInstance();
+    final list = await _raw(p);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i]['id'] == id) {
+        list[i] = {'id': id, 'text': text.trim(), 'target': target};
+        break;
+      }
+    }
+    await p.setString(kCustom, jsonEncode(list));
+    return _entry({'id': id, 'text': text, 'target': target});
+  }
+
+  Future<void> remove(String id) async {
+    final p = await SharedPreferences.getInstance();
+    final list = await _raw(p);
+    list.removeWhere((item) => item['id'] == id);
+    await p.setString(kCustom, jsonEncode(list));
+  }
+
+  Future<List<Map<String, dynamic>>> _raw(SharedPreferences p) async {
+    final raw = p.getString(kCustom);
+    if (raw == null || raw.trim().isEmpty) return <Map<String, dynamic>>[];
+    try {
+      return [
+        for (final item in jsonDecode(raw) as List<dynamic>)
+          if (item is Map<String, dynamic>)
+            {'id': item['id'], 'text': item['text'], 'target': item['target']},
+      ];
+    } catch (_) {
+      return <Map<String, dynamic>>[];
+    }
+  }
+}
+
+final customDhikrStoreProvider =
+    Provider<CustomDhikrStore>((ref) => CustomDhikrStore());

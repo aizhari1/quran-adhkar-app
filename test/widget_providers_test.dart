@@ -89,6 +89,17 @@ void main() {
     });
   }
 
+  test('every provider can draw a card with nothing stored', () {
+    for (final provider in _providers.keys) {
+      final source = _read('$_kt/$provider.kt');
+      expect(
+          source.contains('fallbackBuilder') || source.contains('fallbackText'),
+          isTrue,
+          reason: '$provider has no data-free card, so a fresh install can show '
+              'the safety card instead of the widget');
+    }
+  });
+
   test('the safety card itself opens the app', () {
     final source = _read('$_kt/WidgetSafety.kt');
     expect(source.contains('setOnClickPendingIntent'), isTrue);

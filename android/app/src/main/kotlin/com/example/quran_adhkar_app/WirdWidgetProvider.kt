@@ -47,7 +47,8 @@ class WirdWidgetProvider : AppWidgetProvider() {
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
         WidgetSafety.update(
             context, manager, intArrayOf(id), "ورد القرآن والأذكار",
-            fallbackText = null, fallbackReference = null
+            fallbackText = null, fallbackReference = null,
+            fallbackBuilder = { defaults(it) }
         ) { build(context, options) }
     }
 
@@ -67,8 +68,26 @@ class WirdWidgetProvider : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(
                 ComponentName(context, WirdWidgetProvider::class.java)
             )
-            WidgetSafety.update(context, manager, ids, "ورد القرآن والأذكار") { build(context, manager.getAppWidgetOptions(it)) }
+            WidgetSafety.update(
+                context, manager, ids, "ورد القرآن والأذكار",
+                fallbackBuilder = { defaults(it) }
+            ) { build(context, manager.getAppWidgetOptions(it)) }
         }
+
+        /// The card with nothing stored behind it: the three lines the widget
+        /// always has, written from constants. A fresh install must not show a
+        /// card that asks him to open the app first.
+        fun defaults(context: Context): RemoteViews =
+            RemoteViews(context.packageName, R.layout.adhkar_widget).apply {
+                setTextViewText(R.id.prayer, "مواقيت الصلاة")
+                setTextViewText(R.id.wird, "أذكار الصباح")
+                setTextViewText(R.id.streak, "ابدأ سلسلة وردك")
+                setViewVisibility(R.id.ayahBox, View.GONE)
+                setOnClickPendingIntent(
+                    R.id.root,
+                    PrayerSchedule.openPrayer(context)
+                )
+            }
 
         private fun build(context: Context, options: Bundle): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.adhkar_widget)

@@ -18,7 +18,10 @@ import android.widget.RemoteViews
  */
 class PrayerTimesWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        WidgetSafety.update(context, manager, ids, "مواقيت الصلاة") { render(context) }
+        WidgetSafety.update(
+            context, manager, ids, "مواقيت الصلاة",
+            fallbackBuilder = { defaults(it) }
+        ) { render(context) }
     }
 
     companion object {
@@ -39,7 +42,10 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, PrayerTimesWidgetProvider::class.java))
-            if (ids.isNotEmpty()) manager.updateAppWidget(ids, render(context))
+            WidgetSafety.update(
+                context, manager, ids, "مواقيت الصلاة",
+                fallbackBuilder = { defaults(it) }
+            ) { render(context) }
         }
 
         private fun render(context: Context): RemoteViews {
@@ -82,5 +88,27 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             view.setOnClickPendingIntent(R.id.prayers_widget_root, PrayerSchedule.openPrayer(context))
             return view
         }
+
+        /// The six prayers with no times behind them: the card still reads as
+        /// the prayer card, and says plainly that the times are not in yet.
+        fun defaults(context: Context): RemoteViews =
+            RemoteViews(context.packageName, R.layout.prayer_times_widget).apply {
+                setTextViewText(R.id.prayers_widget_hijri, "")
+                setTextViewText(R.id.prayers_widget_greg, "")
+                setTextViewText(R.id.prayers_widget_day, "—")
+                for ((i, key) in order.withIndex()) {
+                    setTextViewText(nameIds[i], PrayerSchedule.cardLabels[key] ?: "")
+                    setTextViewText(timeIds[i], "–")
+                    setImageViewResource(dotIds[i], R.drawable.w_dot_off)
+                }
+                setTextViewText(
+                    R.id.prayers_widget_next,
+                    "افتح التطبيق لتحديث المواقيت"
+                )
+                setOnClickPendingIntent(
+                    R.id.prayers_widget_root,
+                    PrayerSchedule.openPrayer(context)
+                )
+            }
     }
 }

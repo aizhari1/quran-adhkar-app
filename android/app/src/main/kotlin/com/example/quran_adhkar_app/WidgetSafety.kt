@@ -30,6 +30,7 @@ object WidgetSafety {
         fallbackText: String? = null,
         fallbackReference: String? = null,
         flip: Flip? = null,
+        fallbackBuilder: ((Context) -> RemoteViews)? = null,
         build: (Int) -> RemoteViews,
     ) {
         for (id in ids) {
@@ -37,7 +38,15 @@ object WidgetSafety {
                 build(id)
             } catch (t: Throwable) {
                 Log.e(TAG, "$name: could not be built", t)
-                fallback(context, name, fallbackText, fallbackReference, flip)
+                // A card drawn from constants alone: the widget shows real
+                // content even when every stored value is missing or unreadable.
+                val static = try {
+                    fallbackBuilder?.invoke(context)
+                } catch (inner: Throwable) {
+                    Log.e(TAG, "$name: defaults card failed too", inner)
+                    null
+                }
+                static ?: fallback(context, name, fallbackText, fallbackReference, flip)
             }
             try {
                 manager.updateAppWidget(id, views)

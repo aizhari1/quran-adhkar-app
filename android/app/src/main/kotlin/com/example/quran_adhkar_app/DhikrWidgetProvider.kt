@@ -50,7 +50,10 @@ class DhikrWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        WidgetSafety.update(context, manager, ids, "ذكر — كارت") { build(context, it) }
+        WidgetSafety.update(
+                context, manager, ids, "ذكر — كارت",
+                fallbackBuilder = { defaults(it) }
+            ) { build(context, it) }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -61,7 +64,8 @@ class DhikrWidgetProvider : AppWidgetProvider() {
     ) {
         WidgetSafety.update(
             context, manager, intArrayOf(id), "ذكر — كارت",
-            fallbackText = null, fallbackReference = null
+            fallbackText = null, fallbackReference = null,
+            fallbackBuilder = { defaults(it) }
         ) { build(context, id) }
     }
 
@@ -81,7 +85,10 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(
                 ComponentName(context, DhikrWidgetProvider::class.java)
             )
-            WidgetSafety.update(context, manager, ids, "ذكر — كارت") { build(context, it) }
+            WidgetSafety.update(
+                context, manager, ids, "ذكر — كارت",
+                fallbackBuilder = { defaults(it) }
+            ) { build(context, it) }
         }
 
         internal fun rolloverIfNewDay(prefs: android.content.SharedPreferences) {
@@ -172,5 +179,28 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.dhikrReset, pending(context, ACTION_RESET))
             return views
         }
+
+        /// The card with nothing stored: the default dhikr and its target,
+        /// written from constants so a fresh install shows a real card.
+        fun defaults(context: Context): RemoteViews =
+            RemoteViews(context.packageName, R.layout.dhikr_widget).apply {
+                setTextViewText(R.id.dhikrText, "أستغفر الله")
+                setTextViewText(R.id.dhikrCount, "٠")
+                setTextViewText(R.id.dhikrOf, "من ١٠٠")
+                setTextViewText(R.id.dhikrPercent, "٠٪")
+                setOnClickPendingIntent(
+                    R.id.dhikrRoot,
+                    PendingIntent.getActivity(
+                        context, 301,
+                        Intent(context, MainActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                                Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            putExtra("route", "/dhikr")
+                        },
+                        PendingIntent.FLAG_UPDATE_CURRENT or
+                            PendingIntent.FLAG_IMMUTABLE
+                    )
+                )
+            }
     }
 }

@@ -37,14 +37,20 @@ class DhikrRingWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        WidgetSafety.update(context, manager, ids, "ذكر — عدّاد") { render(context) }
+        WidgetSafety.update(
+            context, manager, ids, "ذكر — عدّاد",
+            fallbackBuilder = { defaults(it) }
+        ) { render(context) }
     }
 
     companion object {
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, DhikrRingWidgetProvider::class.java))
-            WidgetSafety.update(context, manager, ids, "ذكر — عدّاد") { render(context) }
+            WidgetSafety.update(
+                context, manager, ids, "ذكر — عدّاد",
+                fallbackBuilder = { defaults(it) }
+            ) { render(context) }
         }
 
         /** The day's goal as a ring: gold on a faint track, one break in it. */
@@ -121,5 +127,14 @@ class DhikrRingWidgetProvider : AppWidgetProvider() {
             )
             return views
         }
+
+        /// The ring with nothing stored: the default dhikr, zero of a hundred.
+        fun defaults(context: Context): RemoteViews =
+            RemoteViews(context.packageName, R.layout.dhikr_ring_widget).apply {
+                setTextViewText(R.id.ringText, "أستغفر الله")
+                setTextViewText(R.id.ringCount, "٠")
+                setTextViewText(R.id.ringOf, "من ١٠٠")
+                setTextViewText(R.id.ringPercent, "٠٪")
+            }
     }
 }

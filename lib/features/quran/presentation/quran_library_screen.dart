@@ -287,47 +287,62 @@ class _Shortcuts extends StatelessWidget {
   const _Shortcuts({required this.onTap});
   final void Function(String route) onTap;
 
-  @override
-  Widget build(BuildContext context) {
-    const items = [
-      ('المصحف', AppIcon.mushafOpen, '/mushaf'),
-      ('الختمة', AppIcon.flag, '/quran/khatma'),
-      ('القراء', AppIcon.mic, '/quran/reciters'),
-      ('الإشارات', AppIcon.bookmark, '/quran/bookmarks'),
-    ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final item in items)
-            GestureDetector(
-              onTap: () => onTap(item.$3),
-              child: Container(
-                height: 36,
-                padding: const EdgeInsets.symmetric(horizontal: 13),
-                decoration: BoxDecoration(
-                  color: AppColors.glassFill,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.glassBorder),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  AppIconView(item.$2,
-                      size: 16, color: AppColors.mutedGold, strokeWidth: 1.5),
-                  const SizedBox(width: 6),
-                  Text(item.$1,
-                      style: TextStyle(
-                          fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 12.5,
-                          color: AppColors.textPrimary)),
-                ]),
-              ),
+  static const _items = [
+    ('المصحف', AppIcon.mushafOpen, '/mushaf'),
+    ('الختمة', AppIcon.flag, '/quran/khatma'),
+    ('القراء', AppIcon.mic, '/quran/reciters'),
+    ('الإشارات', AppIcon.bookmark, '/quran/bookmarks'),
+  ];
+
+  Widget _chip(BuildContext context, (String, AppIcon, String) item) =>
+      GestureDetector(
+        onTap: () => onTap(item.$3),
+        child: Container(
+          height: 38,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: AppColors.glassFill,
+            borderRadius: BorderRadius.circular(19),
+            border: Border.all(color: AppColors.glassBorder),
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            AppIconView(item.$2,
+                size: 16, color: AppColors.mutedGold, strokeWidth: 1.5),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(item.$1,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 12.5,
+                      color: AppColors.textPrimary)),
             ),
-        ],
-      ),
-    );
-  }
+          ]),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 2),
+        // Two even columns, so all four fit without a scroll row cutting the
+        // last one and without one chip stranded on a row of its own.
+        child: Column(
+          children: [
+            Row(children: [
+              Expanded(child: _chip(context, _items[0])),
+              const SizedBox(width: 8),
+              Expanded(child: _chip(context, _items[1])),
+            ]),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: _chip(context, _items[2])),
+              const SizedBox(width: 8),
+              Expanded(child: _chip(context, _items[3])),
+            ]),
+          ],
+        ),
+      );
 }
 
 // ------------------------------------------------------------------- tabs

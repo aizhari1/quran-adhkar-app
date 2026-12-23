@@ -206,7 +206,7 @@ class KidsEntryScreen extends ConsumerWidget {
                     step: entry.steps[i],
                   )
               else
-                _QuoteCard(text: entry.quote),
+                _QuoteCard(text: entry.quote, image: entry.image),
               const SizedBox(height: 18),
               Text(
                 'النصّ من ${_bookName(entry.book)}، حديث '
@@ -340,9 +340,10 @@ class _StepCard extends StatelessWidget {
 }
 
 class _QuoteCard extends StatelessWidget {
-  const _QuoteCard({required this.text});
+  const _QuoteCard({required this.text, this.image});
 
   final String text;
+  final String? image;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -352,14 +353,32 @@ class _QuoteCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.glassBorder),
         ),
-        child: Text(
-          text,
-          textAlign: TextAlign.right,
-          style: TextStyle(
-              fontFamily: AppTypography.quranFontFamily,
-              fontSize: 21,
-              height: 1.95,
-              color: AppColors.textPrimary),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (image != null) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  height: 220,
+                  width: double.infinity,
+                  child: Image.asset(image!,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+            Text(
+              text,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                  fontFamily: AppTypography.quranFontFamily,
+                  fontSize: 21,
+                  height: 1.95,
+                  color: AppColors.textPrimary),
+            ),
+          ],
         ),
       );
 }

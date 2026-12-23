@@ -210,6 +210,27 @@ def main():
                 'ومن البطاقة يُفتح الحديث كاملًا.',
         'entries': entries,
     }
+    # The illustrations are attached to the generated file by hand, one card
+    # per step the set he sent covers. Regenerating the words must not drop
+    # them, so carry any image already on disk onto the matching step.
+    if os.path.exists(OUT):
+        with open(OUT, encoding='utf-8') as fh:
+            old = json.load(fh)
+        by_step, by_entry = {}, {}
+        for e in old.get('entries', []):
+            if e.get('image'):
+                by_entry[e['id']] = e['image']
+            for st in e.get('steps', []):
+                if st.get('image'):
+                    by_step[(e['id'], st['label'])] = st['image']
+        for e in entries:
+            if e['id'] in by_entry:
+                e['image'] = by_entry[e['id']]
+            for st in e.get('steps', []):
+                img = by_step.get((e['id'], st['label']))
+                if img:
+                    st['image'] = img
+
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as fh:
         json.dump(payload, fh, ensure_ascii=False, separators=(',', ':'))

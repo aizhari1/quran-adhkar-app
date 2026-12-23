@@ -37,6 +37,7 @@ class KidsEntry {
     required this.number,
     required this.steps,
     required this.quote,
+    this.image,
   });
 
   final String id;
@@ -51,6 +52,9 @@ class KidsEntry {
 
   /// A single passage, when the entry is one sentence rather than a sequence.
   final String quote;
+
+  /// The entry's own illustration, for a single passage that has one.
+  final String? image;
 
   bool get isSequence => steps.isNotEmpty;
 }
@@ -81,6 +85,7 @@ KidsSection parseKidsSection(String raw) {
           book: e['book'] as String,
           number: '${e['number']}',
           quote: (e['quote'] as String?) ?? '',
+          image: e['image'] as String?,
           steps: [
             for (final s in ((e['steps'] as List<dynamic>?) ?? const []))
               KidsStep(

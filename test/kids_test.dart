@@ -375,7 +375,17 @@ void main() {
       if (scrollTo != null) {
         await tester.scrollUntilVisible(find.text(scrollTo), 400,
             scrollable: find.byType(Scrollable).first);
-        for (var i = 0; i < 6; i++) {
+        // Cards built by the scroll decode their picture asynchronously; give
+        // the decoder real time before the frame is captured, or the still
+        // shows an empty card.
+        await tester.runAsync(() async {
+          for (final element in find.byType(Image).evaluate()) {
+            final widget = element.widget as Image;
+            await precacheImage(widget.image, element);
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+        });
+        for (var i = 0; i < 8; i++) {
           await tester.pump(const Duration(milliseconds: 50));
         }
       }
@@ -402,7 +412,7 @@ void main() {
     testWidgets('the bowing and rising', (tester) async {
       await shoot(tester, const KidsEntryScreen(id: 'prayer'),
           'kids_prayer_bow_390',
-          scrollTo: 'الاعتدال قائمًا');
+          scrollTo: 'الركوع');
     });
 
     testWidgets('the tashahhud', (tester) async {

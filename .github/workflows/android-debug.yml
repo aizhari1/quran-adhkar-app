@@ -65,17 +65,20 @@ jobs:
         env:
           GRADLE_ENV: ${{ matrix.gradle_env }}
         run: |
-          for attempt in 1 2 3; do
+          # Maven Central answers 429 to shared runner IPs often enough that a
+          # single attempt is a coin toss, so a failed build is retried with a
+          # longer wait each time rather than failing the run.
+          for attempt in 1 2 3 4; do
             # ARM only: x86_64 native libraries are code nothing on his device
             # runs. Which ARM ABIs go in is the difference between the two APKs.
             if env $GRADLE_ENV flutter build apk --release \
                 --target-platform ${{ matrix.platforms }}; then
               exit 0
             fi
-            echo "::warning::attempt $attempt failed, retrying in 45s"
-            sleep 45
+            echo "::warning::attempt $attempt failed, retrying in $((attempt * 45))s"
+            sleep $((attempt * 45))
           done
-          echo "::error::release APK build failed after three attempts"
+          echo "::error::release APK build failed after four attempts"
           exit 1
 
       - name: Sign with the project's key and check the fingerprint

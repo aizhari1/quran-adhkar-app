@@ -13,13 +13,24 @@ internal object PrayerSchedule {
     data class Entry(val key: String, val label: String, val at: Long)
     val names = linkedMapOf("fajr" to "الفجر", "dhuhr" to "الظهر", "asr" to "العصر", "maghrib" to "المغرب", "isha" to "العشاء")
 
+    /// The six entries the prayer card prints, in the order it prints them:
+    /// sunrise rides between fajr and dhuhr, as it does on the home screen.
+    val cardLabels = linkedMapOf(
+        "fajr" to "الفجر",
+        "sunrise" to "الشروق",
+        "dhuhr" to "الظهر",
+        "asr" to "العصر",
+        "maghrib" to "المغرب",
+        "isha" to "العشاء"
+    )
+
     fun preferences(context: Context) = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
     fun city(context: Context): String = preferences(context).let { prefs ->
         prefs.getString("flutter.place", null) ?: prefs.getString("flutter.adhkar_times_city", "").orEmpty()
     }
     fun read(context: Context): List<Entry> {
         val json = preferences(context).getString("flutter.widget_prayers", null) ?: return emptyList()
-        val keys = names.entries.associate { it.value to it.key }
+        val keys = cardLabels.entries.associate { it.value to it.key }
         return try {
             val arr = JSONArray(json)
             (0 until arr.length()).mapNotNull { i ->

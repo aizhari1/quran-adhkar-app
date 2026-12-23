@@ -32,6 +32,9 @@ Future<List<(DateTime, DateTime)>> syncAdhkarTimes({int days = 14}) async {
   for (final t in prayerDays) {
     prayers.addAll([
       {'n': 'الفجر', 't': t.fajr.millisecondsSinceEpoch},
+      // The prayer card prints sunrise between fajr and dhuhr, as the home
+      // screen does; without it here the widget would have five entries.
+      {'n': 'الشروق', 't': t.sunrise.millisecondsSinceEpoch},
       {'n': 'الظهر', 't': t.dhuhr.millisecondsSinceEpoch},
       {'n': 'العصر', 't': t.asr.millisecondsSinceEpoch},
       {'n': 'المغرب', 't': t.maghrib.millisecondsSinceEpoch},

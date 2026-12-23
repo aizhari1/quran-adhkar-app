@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «اضغط للتسبيح»: a gold gradient pill. Deep green label, because a pale one
+     disappeared into the card at launcher size. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:startColor="#E7C77E"
+        android:endColor="#C5A46D"
+        android:angle="270" />
+    <corners android:radius="24dp" />
+    <stroke android:width="1dp" android:color="#F0D9A0" />
+</shape>

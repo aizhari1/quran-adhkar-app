@@ -2,7 +2,8 @@
 <resources>
     <string name="ayah_widget_description">آية من القرآن، وكل لمسة تجيب الآية اللي بعدها</string>
     <string name="wird_widget_description">الصلاة القادمة، ووردك، وآية قصيرة</string>
-    <string name="prayer_widget_description">مواقيت الصلاة الخمسة، مع التاريخ الهجري واسم اليوم</string>
-    <string name="dhikr_widget_description">ذكر وعدّاد، واللمسة بتعدّ من غير ما تفتح التطبيق</string>
-    <string name="day_widget_description">اسم اليوم والتاريخ الميلادي والهجري والساعة</string>
+    <string name="prayer_widget_description">مواقيت الصلاة الستة، مع التاريخ الهجري واسم اليوم</string>
+    <string name="dhikr_widget_description">ذكر وعدّاد وهدف اليوم، واللمسة بتعدّ من غير ما تفتح التطبيق</string>
+    <string name="dhikr_ring_widget_description">عدّاد الذكر بالنسبة المئوية في حلقة</string>
+    <string name="day_widget_description">الساعة والتاريخ الميلادي والهجري واسم اليوم</string>
 </resources>

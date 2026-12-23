@@ -96,6 +96,14 @@
             <meta-data android:name="android.appwidget.provider"
                 android:resource="@xml/prayer_times_widget_info" />
         </receiver>
+        <receiver android:name=".DhikrRingWidgetProvider" android:exported="true"
+            android:label="ذكر — عدّاد">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/dhikr_ring_widget_info" />
+        </receiver>
         <receiver android:name=".DayWidgetProvider" android:exported="true"
             android:label="اليوم والتاريخ">
             <intent-filter>
@@ -131,7 +139,8 @@
             android:value="2" />
             <receiver
             android:name=".DhikrWidgetProvider"
-            android:exported="false">
+            android:label="ذكر — كارت"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.example.quran_adhkar_app.DHIKR_COUNT" />

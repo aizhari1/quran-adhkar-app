@@ -63,11 +63,11 @@ class DhikrWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        private const val PREFS = "FlutterSharedPreferences"
-        private const val KEY_COUNT = "flutter.dhikr_count"
-        private const val KEY_TARGET = "flutter.dhikr_target"
-        private const val KEY_TEXT = "flutter.dhikr_text"
-        private const val KEY_DAY = "flutter.dhikr_day"
+        const val PREFS = "FlutterSharedPreferences"
+        const val KEY_COUNT = "flutter.dhikr_count"
+        const val KEY_TARGET = "flutter.dhikr_target"
+        const val KEY_TEXT = "flutter.dhikr_text"
+        const val KEY_DAY = "flutter.dhikr_day"
 
         const val ACTION_COUNT = "com.example.quran_adhkar_app.DHIKR_COUNT"
         const val ACTION_RESET = "com.example.quran_adhkar_app.DHIKR_RESET"
@@ -81,7 +81,7 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             for (id in ids) manager.updateAppWidget(id, build(context, id))
         }
 
-        private fun rolloverIfNewDay(prefs: android.content.SharedPreferences) {
+        internal fun rolloverIfNewDay(prefs: android.content.SharedPreferences) {
             val today = SimpleDateFormat("yyyy-MM-dd", Locale.US)
                 .format(Calendar.getInstance().time)
             if (prefs.getString(KEY_DAY, null) != today) {
@@ -132,10 +132,10 @@ class DhikrWidgetProvider : AppWidgetProvider() {
 
             views.setTextViewText(R.id.dhikrText, text ?: "أَسْتَغْفِرُ اللَّهَ")
             views.setTextViewText(R.id.dhikrCount, arabic(count))
-            views.setTextViewText(
-                R.id.dhikrOf,
-                if (target > 0) "/ ${arabic(target)}" else ""
-            )
+            // The slash is its own view: inside one string the bidi run puts it
+            // on the wrong side of the number.
+            views.setTextViewText(R.id.dhikrOf, if (target > 0) arabic(target) else "")
+            views.setViewVisibility(R.id.dhikrSlash, if (target > 0) View.VISIBLE else View.GONE)
             views.setTextViewText(
                 R.id.dhikrPercent,
                 if (target > 0) "${arabic(percent)}٪ من هدفك اليومي" else "حدّد هدفك من التطبيق"
@@ -149,6 +149,10 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             val compact = minWidth < 250 || minHeight < 150
 
             val density = context.resources.displayMetrics.density
+            views.setImageViewResource(
+                R.id.dhikrBg,
+                if (compact) R.drawable.w_bg_dhikr_small else R.drawable.w_bg_dhikr_card
+            )
             views.setViewVisibility(R.id.dhikrHeader, if (compact) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.dhikrBar, if (compact) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.dhikrPercent, if (compact) View.GONE else View.VISIBLE)

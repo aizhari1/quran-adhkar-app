@@ -8,11 +8,13 @@ import android.graphics.Color
 import android.widget.RemoteViews
 
 /**
- * The prayer card, shaped like the one on the home screen: the two dates, the
- * day's name in the calligraphic face, then the five prayers with the next one
- * washed in gold. Times come from the schedule the app already wrote, so the
- * card keeps working while the app is closed; it refreshes on the half hour and
- * whenever the app itself refreshes.
+ * The prayer card, shaped like the card on the home screen: the two dates on
+ * top, the day's name as the hero, then the six entries of the day — sunrise
+ * among them — in two rows of three, with the next one's mark filled.
+ *
+ * The times come from the schedule the app already wrote, so the card keeps
+ * working while the app is closed; it refreshes on the half hour and whenever
+ * the app itself refreshes.
  */
 class PrayerTimesWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -20,17 +22,18 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        private val cells = listOf(
-            R.id.prayer_cell_fajr, R.id.prayer_cell_dhuhr, R.id.prayer_cell_asr,
-            R.id.prayer_cell_maghrib, R.id.prayer_cell_isha
+        private val order = listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")
+        private val nameIds = listOf(
+            R.id.prayer_fajr, R.id.prayer_sunrise, R.id.prayer_dhuhr,
+            R.id.prayer_asr, R.id.prayer_maghrib, R.id.prayer_isha
         )
-        private val names = listOf(
-            R.id.prayer_fajr, R.id.prayer_dhuhr, R.id.prayer_asr,
-            R.id.prayer_maghrib, R.id.prayer_isha
+        private val timeIds = listOf(
+            R.id.prayer_fajr_time, R.id.prayer_sunrise_time, R.id.prayer_dhuhr_time,
+            R.id.prayer_asr_time, R.id.prayer_maghrib_time, R.id.prayer_isha_time
         )
-        private val times = listOf(
-            R.id.prayer_fajr_time, R.id.prayer_dhuhr_time, R.id.prayer_asr_time,
-            R.id.prayer_maghrib_time, R.id.prayer_isha_time
+        private val dotIds = listOf(
+            R.id.prayer_fajr_dot, R.id.prayer_sunrise_dot, R.id.prayer_dhuhr_dot,
+            R.id.prayer_asr_dot, R.id.prayer_maghrib_dot, R.id.prayer_isha_dot
         )
 
         fun refreshAll(context: Context) {
@@ -53,21 +56,21 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             view.setTextViewText(R.id.prayers_widget_day, date.weekday)
 
             val active = Color.parseColor("#E7C77E")
-            val plain = Color.parseColor("#F8FAF0")
-            val plainLabel = Color.parseColor("#C9CFBB")
-            for ((i, entry) in PrayerSchedule.names.entries.withIndex()) {
-                val prayer = todayPrayers[entry.key]
+            val plainTime = Color.parseColor("#FBF8EE")
+            val plainName = Color.parseColor("#D8DCCB")
+            for ((i, key) in order.withIndex()) {
+                val prayer = todayPrayers[key]
                 val isNext = prayer != null && prayer == next
-                view.setTextViewText(names[i], entry.value)
+                view.setTextViewText(nameIds[i], PrayerSchedule.cardLabels[key] ?: "")
                 view.setTextViewText(
-                    times[i],
+                    timeIds[i],
                     prayer?.let { PrayerSchedule.timeLabel(it.at) } ?: "–"
                 )
-                view.setTextColor(names[i], if (isNext) active else plainLabel)
-                view.setTextColor(times[i], if (isNext) active else plain)
-                view.setInt(
-                    cells[i], "setBackgroundResource",
-                    if (isNext) R.drawable.widget_chip_next else android.R.color.transparent
+                view.setTextColor(nameIds[i], if (isNext) active else plainName)
+                view.setTextColor(timeIds[i], if (isNext) active else plainTime)
+                view.setImageViewResource(
+                    dotIds[i],
+                    if (isNext) R.drawable.w_dot_on else R.drawable.w_dot_off
                 )
             }
             view.setTextViewText(

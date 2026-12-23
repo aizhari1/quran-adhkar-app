@@ -35,6 +35,9 @@ jobs:
       - name: Adhkar deep link
         run: flutter test test/adhkar_deeplink_test.dart
 
+      - name: Ayah sheet: tafsir with the ayah
+        run: flutter test --update-goldens test/ayah_tafsir_sheet_still_test.dart
+
       - name: Render the stills
         run: flutter test --update-goldens test/hijri_calendar_still_test.dart
 
@@ -45,6 +48,7 @@ jobs:
           name: hijri-stills
           path: |
             test/goldens/hijri*.png
+            test/goldens/ayah_tafsir_sheet_390.png
             test/failures/*.png
           if-no-files-found: warn
           retention-days: 14

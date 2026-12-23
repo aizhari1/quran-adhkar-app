@@ -312,7 +312,7 @@ class _Shortcuts extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: AppColors.glassBorder),
                 ),
-                child: Row(children: [
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
                   AppIconView(item.$2,
                       size: 16, color: AppColors.mutedGold, strokeWidth: 1.5),
                   const SizedBox(width: 6),

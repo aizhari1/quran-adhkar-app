@@ -674,16 +674,13 @@ class _AppIconPainter extends CustomPainter {
           ..moveTo(15.4, 3.6)
           ..lineTo(15.4, 7.2);
       case AppIcon.star:
+        // No star anywhere in the app: this mark was a four-point sparkle and
+        // is now a small ring with a dot, which reads as a marker rather than
+        // a star. Every place that asked for it gets the ring.
         path
-          ..moveTo(12, 3.4)
-          ..lineTo(14.4, 9.6)
-          ..lineTo(20.6, 12)
-          ..lineTo(14.4, 14.4)
-          ..lineTo(12, 20.6)
-          ..lineTo(9.6, 14.4)
-          ..lineTo(3.4, 12)
-          ..lineTo(9.6, 9.6)
-          ..close();
+          ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 6.4))
+          ..moveTo(12, 12)
+          ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 1.6));
       case AppIcon.bookmark:
         // A ribbon mark, the same weight as the rest of the set.
         path

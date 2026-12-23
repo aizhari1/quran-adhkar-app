@@ -85,7 +85,15 @@ void main() {
       backgroundColor: AppColors.cardDark,
       body: AyahActionsSheet(target: const AyahRef(surah: 2, ayah: 255)),
     )));
-    await tester.pumpAndSettle();
+    // The sheet shows a spinner while the bundled tafsir is read, so settling
+    // would wait for an animation that never ends. Let the asset read finish in
+    // real time, then draw the result.
+    await tester.pump();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     // The tafsir is on the sheet with the ayah, named, and the actions carry
     // it: that is the whole point of the change.

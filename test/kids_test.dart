@@ -372,12 +372,9 @@ void main() {
       for (var i = 0; i < 12; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
-      if (scrollTo != null) {
-        await tester.scrollUntilVisible(find.text(scrollTo), 400,
-            scrollable: find.byType(Scrollable).first);
-        // Cards built by the scroll decode their picture asynchronously; give
-        // the decoder real time before the frame is captured, or the still
-        // shows an empty card.
+      // Cards decode their picture asynchronously; give the decoder real time
+      // before the frame is captured, or the still shows an empty card.
+      Future<void> settle() async {
         await tester.runAsync(() async {
           for (final element in find.byType(Image).evaluate()) {
             final widget = element.widget as Image;
@@ -388,6 +385,13 @@ void main() {
         for (var i = 0; i < 8; i++) {
           await tester.pump(const Duration(milliseconds: 50));
         }
+      }
+
+      await settle();
+      if (scrollTo != null) {
+        await tester.scrollUntilVisible(find.text(scrollTo), 400,
+            scrollable: find.byType(Scrollable).first);
+        await settle();
       }
       await expectLater(
         find.byType(MaterialApp),

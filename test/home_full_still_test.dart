@@ -58,7 +58,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('dexterous.com/flutter/local_notifications');
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(channel, (call) async => null);
+      .setMockMethodCallHandler(channel, (call) async => true);
 
   testWidgets('home, whole screen', (tester) async {
     SharedPreferences.setMockInitialValues({

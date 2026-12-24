@@ -123,7 +123,6 @@ void main() {
     await expectLater(find.byType(AppBottomNav),
         matchesGoldenFile('goldens/audio_nav_390.png'));
   });
-}
 
   testWidgets('the icon set at real size', (tester) async {
     tester.view.physicalSize = const Size(390 * 2, 200 * 2);

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_adhkar_app/features/quran/mushaf/data/ayah_map.dart';
+import 'package:quran_adhkar_app/features/quran/mushaf/data/ayah_x.dart';
 import 'package:quran_adhkar_app/features/quran/mushaf/presentation/mushaf_pages_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -35,6 +36,13 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    // The page and its map are assets: they decode on the real event loop, so
+    // the still has to wait for them or it photographs an empty page.
+    await tester.runAsync(() async {
+      await AyahMap.load();
+      await AyahX.load();
+    });
+
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
@@ -45,7 +53,13 @@ void main() {
         ),
       ),
     ));
-    for (var i = 0; i < 10; i++) {
+    await tester.runAsync(() async {
+      await precacheImage(
+        const AssetImage('assets/mushaf/p3.webp'),
+        tester.element(find.byType(MushafPageSheet)),
+      );
+    });
+    for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 150));
     }
     await expectLater(find.byType(MushafPageSheet),

@@ -313,10 +313,28 @@ class PrayerTimesScreen extends ConsumerWidget {
               ),
             )
           else
-            IconButton(
-              icon: const Icon(Icons.my_location),
-              tooltip: 'استخدم موقعي',
-              onPressed: () => notifier.useCurrentLocation(),
+            // A bare crosshair read as a target. It is the "read my location"
+            // action, so it says so.
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: TextButton.icon(
+                onPressed: () => notifier.useCurrentLocation(),
+                icon: const Icon(Icons.my_location, size: 17),
+                label: const Text('موقعي'),
+                style: TextButton.styleFrom(
+                  foregroundColor: Ex.green,
+                  backgroundColor: AppColors.glassFill,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  minimumSize: const Size(0, 36),
+                  textStyle: const TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
+                ),
+              ),
             ),
         ],
       ),

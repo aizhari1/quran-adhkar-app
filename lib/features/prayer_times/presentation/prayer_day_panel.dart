@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/expressive.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../settings/data/adhan_voices.dart';
@@ -128,8 +129,10 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
     final lastThird = t.maghrib.add(night * 2 ~/ 3);
     final number = remaining.inSeconds.clamp(0, 86399).toInt();
     String two(int n) => n.toString().padLeft(2, '0');
+    // Hours unpadded: a padded «٠٥:٣٨:١٦» reads as a wall clock, and this is
+    // the time left, not a time of day.
     final clock =
-        '\u2066${arabicDigits('${two(number ~/ 3600)}:${two(number ~/ 60 % 60)}:${two(number % 60)}')}\u2069';
+        '\u2066${arabicDigits('${number ~/ 3600}:${two(number ~/ 60 % 60)}:${two(number % 60)}')}\u2069';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
           height: 255,
@@ -139,9 +142,12 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
             gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF162D3B), Color(0xFF272A3B)]),
+                colors: [Ex.greenDeep, Color(0xFF1A2B16)]),
           ),
           child: Stack(children: [
+            Positioned.fill(
+                child: CustomPaint(
+                    painter: ArchOrnament(opacity: 0.5, feetOnly: true))),
             Positioned.fill(child: CustomPaint(painter: _PrayerArc(nextIndex))),
             PositionedDirectional(
                 top: 16,
@@ -166,7 +172,7 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
                           height: 1.4)),
                   DecoratedBox(
                       decoration: BoxDecoration(
-                          color: const Color(0xFF142B31),
+                          color: const Color(0xFF16250F),
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(color: const Color(0x50E7CB94))),
                       child: Padding(
@@ -227,10 +233,18 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
             ))
         ]),
         const SizedBox(height: 7),
-        Text(
-            'علّم على الصلاة بعد ما تصلّيها · ${arabicDigits(_done.length)} من ٥ اليوم',
+        Text('علّم على الصلاة بعد ما تصلّيها',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+        const SizedBox(height: 2),
+        // The count on its own line, away from the separator: ٥ and ٠ are both
+        // circles in this face, and «٠ · ٥» read as three zeros at 11px.
+        Text('${arabicDigits(_done.length)} من ٥ اليوم',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                color: AppColors.mutedGold,
+                fontSize: 13,
+                fontWeight: FontWeight.w700)),
       ])),
       const SizedBox(height: 12),
       if (night > Duration.zero)
@@ -292,7 +306,7 @@ class _PrayerArc extends CustomPainter {
       canvas.drawCircle(spot, i == selected ? 5.2 : 3.5,
           Paint()..color = const Color(0xFFE7CB94));
       if (i != selected)
-        canvas.drawCircle(spot, 2.4, Paint()..color = const Color(0xFF26313D));
+        canvas.drawCircle(spot, 2.4, Paint()..color = const Color(0xFF16250F));
       final label = TextPainter(
           text: TextSpan(
             text: _PrayerDayPanelState._names[i],

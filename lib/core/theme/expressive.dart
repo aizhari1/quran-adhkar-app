@@ -30,7 +30,7 @@ class Ex {
   /// Room a scrolling screen must leave under its last item: the dock's own
   /// height, its margin, and the reach of its shadow. Every screen that carries
   /// the dock pads its list by this, so nothing is cut through its text.
-  static const double dockInset = 54 + 14 + 24 + 12;
+  static const double dockInset = 62 + 12 + 24 + 12;
 
   static ThemeData theme() {
     const scheme = ColorScheme(
@@ -154,6 +154,181 @@ class IconTile extends StatelessWidget {
             size: size * 0.46,
             color: onDark ? Ex.groundLift : color,
             strokeWidth: 1.6),
+      );
+}
+
+/// A card with no border: it lifts off the ground on a soft shadow and a
+/// slightly warmer surface, which is how the references make depth.
+class SoftCard extends StatelessWidget {
+  const SoftCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(14),
+    this.color = Ex.groundLift,
+  });
+
+  final Widget child;
+  final EdgeInsets padding;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(Ex.rCard),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 8)),
+            BoxShadow(
+                color: Color(0x0A000000), blurRadius: 3, offset: Offset(0, 1)),
+          ],
+        ),
+        child: child,
+      );
+}
+
+/// A number in a square, set big in the display face: the references count
+/// things in tiles rather than in sentences.
+class NumberTile extends StatelessWidget {
+  const NumberTile({
+    super.key,
+    required this.number,
+    required this.label,
+    this.tint = Ex.groundLift,
+    this.onTint = Ex.ink,
+  });
+
+  final String number;
+  final String label;
+  final Color tint;
+  final Color onTint;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+        decoration: BoxDecoration(
+          color: tint,
+          borderRadius: BorderRadius.circular(Ex.rCard),
+          boxShadow: tint == Ex.groundLift
+              ? const [
+                  BoxShadow(
+                      color: Color(0x12000000),
+                      blurRadius: 14,
+                      offset: Offset(0, 6))
+                ]
+              : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(number,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                      fontFamily: AppTypography.classicArabic,
+                      fontSize: 30,
+                      height: 1.05,
+                      fontWeight: FontWeight.w700,
+                      color: onTint)),
+            ),
+            const SizedBox(height: 4),
+            Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 10.5,
+                    color: onTint.withOpacity(0.75))),
+          ],
+        ),
+      );
+}
+
+/// The floating dock: inset from the edges, rounded, shadowed, one item in a
+/// filled pill and one raised round action in the middle — the shape every
+/// reference uses in place of a full-width bar.
+class Dock extends StatelessWidget {
+  const Dock({super.key, required this.active, this.onDark = false});
+
+  /// Index into home / mushaf / search / sections, or -1 for none.
+  final int active;
+  final bool onDark;
+
+  /// The shipped bar's destinations, unchanged: same six, same order, same
+  /// labels, same routes. The restyle changes how they look, not what is there.
+  /// Search is an action and stays in the header of the screens that have
+  /// something to search.
+  static const _items = [
+    (AppIcon.home, 'الرئيسية'),
+    (AppIcon.prayer, 'الصلاة'),
+    (AppIcon.quran, 'المصحف'),
+    (AppIcon.adhkar, 'الأذكار'),
+    (AppIcon.headphones, 'الصوتيات'),
+    (AppIcon.sections, 'الأقسام'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        decoration: BoxDecoration(
+          color: onDark ? Ex.greenDeep : Ex.groundLift,
+          borderRadius: BorderRadius.circular(Ex.rDock),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x26000000), blurRadius: 24, offset: Offset(0, 12))
+          ],
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < _items.length; i++)
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 1),
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  decoration: BoxDecoration(
+                    color: i == active
+                        ? (onDark ? Ex.goldLight : Ex.green)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppIconView(_items[i].$1,
+                          size: 19.5,
+                          color: i == active
+                              ? (onDark ? Ex.greenDeep : Ex.groundLift)
+                              : (onDark ? Ex.goldLight : Ex.mist),
+                          strokeWidth: i == active ? 1.85 : 1.6),
+                      const SizedBox(height: 3),
+                      Text(
+                        _items[i].$2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 9.5,
+                          height: 1.15,
+                          fontWeight: i == active
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: i == active
+                              ? (onDark ? Ex.greenDeep : Ex.groundLift)
+                              : Ex.mist,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       );
 }
 

@@ -56,7 +56,9 @@ String formatTimeArabic(DateTime time, {String? timeZone}) {
   final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
   final minute = time.minute.toString().padLeft(2, '0');
   final meridiem = time.hour < 12 ? 'ص' : 'م';
-  return '\u2066${arabicDigits(hour)}:${arabicDigits(minute)}\u2069 $meridiem';
+  // The meridiem goes inside the isolate with the digits: outside it, an RTL
+  // paragraph puts ص before the time, and «ص ٥:١٠» is not how a time is read.
+  return '\u2066${arabicDigits(hour)}:${arabicDigits(minute)} $meridiem\u2069';
 }
 
 const List<String> _weekdays = [

@@ -11,29 +11,29 @@ void main() {
 
   test('midnight is twelve, in the morning', () {
     expect(at(0, 0), contains('١٢:٠٠'));
-    expect(at(0, 0), endsWith('ص'));
+    expect(at(0, 0), endsWith('ص\u2069'));
     expect(at(0, 30), contains('١٢:٣٠'));
   });
 
   test('one in the morning', () {
     expect(at(1, 5), contains('١:٠٥'));
-    expect(at(1, 5), endsWith('ص'));
+    expect(at(1, 5), endsWith('ص\u2069'));
   });
 
   test('noon is twelve, in the afternoon', () {
     expect(at(12, 0), contains('١٢:٠٠'));
-    expect(at(12, 0), endsWith('م'));
+    expect(at(12, 0), endsWith('م\u2069'));
   });
 
   test('one in the afternoon is ١ not ١٣', () {
     expect(at(13, 4), contains('١:٠٤'));
     expect(at(13, 4), isNot(contains('١٣')));
-    expect(at(13, 4), endsWith('م'));
+    expect(at(13, 4), endsWith('م\u2069'));
   });
 
   test('eleven at night', () {
     expect(at(23, 50), contains('١١:٥٠'));
-    expect(at(23, 50), endsWith('م'));
+    expect(at(23, 50), endsWith('م\u2069'));
   });
 
   test('a whole day of times never shows 13 through 23', () {

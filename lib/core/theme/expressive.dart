@@ -293,9 +293,9 @@ class Dock extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                  color: Color(0x33000000),
-                  blurRadius: 14,
-                  offset: Offset(0, 6))
+                  color: Color(0x1A000000),
+                  blurRadius: 12,
+                  offset: Offset(0, 3))
             ],
           ),
           child: AppIconView(AppIcon.play,

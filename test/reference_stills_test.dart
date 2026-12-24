@@ -128,16 +128,14 @@ class _Home extends StatelessWidget {
                             Text(now.moment.title,
                                 style: _display(30, color: Ex.groundLift)),
                             const SizedBox(height: 2),
-                            Row(
-                              children: [
-                                Text(now.moment.time, style: _onHead(13)),
-                                if (now.moment.due) ...[
-                                  const SizedBox(width: 6),
-                                  Text('· ${now.moment.detail}',
-                                      style: _onHead(13)),
-                                ],
-                              ],
-                            ),
+                            // One fact per line: when a prayer's window is open
+                            // the line is the next one's countdown, otherwise it
+                            // is this prayer's clock time.
+                            Text(
+                                now.moment.due
+                                    ? now.moment.detail
+                                    : now.moment.time,
+                                style: _onHead(13)),
                             const Spacer(),
                           ],
                         ),

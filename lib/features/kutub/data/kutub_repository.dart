@@ -23,6 +23,9 @@ class KutubBookInfo {
     required this.nameAr,
     required this.authorAr,
     required this.count,
+    this.asset,
+    this.numbering,
+    this.note,
   });
 
   final String id;
@@ -33,6 +36,17 @@ class KutubBookInfo {
   /// number itself (402.2), so this is the number of things a reader can open,
   /// not the collection's published hadith count.
   final int count;
+
+  /// The bundled asset, when it does not live under the six books' directory.
+  final String? asset;
+
+  /// How this collection numbers itself, when the app has to say so.
+  final String? numbering;
+
+  /// What a reader has to know about this collection's place on the shelf.
+  final String? note;
+
+  String get assetPath => asset ?? kutubAssetFor(id);
 }
 
 class KutubShelf {
@@ -42,6 +56,7 @@ class KutubShelf {
     required this.license,
     required this.fetched,
     required this.books,
+    this.compilations = const [],
   });
 
   final String title;
@@ -50,7 +65,24 @@ class KutubShelf {
   final String fetched;
   final List<KutubBookInfo> books;
 
+  /// Collections bundled beside the six, with their own numbering. رياض
+  /// الصالحين is النووي's compilation, not one of the six, so its 1,896
+  /// narrations are counted here and never in [total].
+  final List<KutubBookInfo> compilations;
+
+  /// The six books only: 34,532 narrations. Every place that prints this number
+  /// means the six.
   int get total => books.fold(0, (sum, book) => sum + book.count);
+
+  int get compilationsTotal =>
+      compilations.fold(0, (sum, book) => sum + book.count);
+
+  KutubBookInfo? infoFor(String id) {
+    for (final b in [...books, ...compilations]) {
+      if (b.id == id) return b;
+    }
+    return null;
+  }
 }
 
 /// One narration, as the source prints it.
@@ -137,6 +169,21 @@ KutubShelf parseKutubShelf(String raw) {
           nameAr: b['name_ar'] as String,
           authorAr: b['author_ar'] as String,
           count: b['count'] as int,
+          asset: b['asset'] as String?,
+          numbering: b['numbering'] as String?,
+          note: b['note'] as String?,
+        ),
+    ],
+    compilations: [
+      for (final b in ((map['compilations'] as List<dynamic>?) ?? const []))
+        KutubBookInfo(
+          id: (b as Map<String, dynamic>)['id'] as String,
+          nameAr: b['name_ar'] as String,
+          authorAr: b['author_ar'] as String,
+          count: b['count'] as int,
+          asset: b['asset'] as String?,
+          numbering: b['numbering'] as String?,
+          note: b['note'] as String?,
         ),
     ],
   );
@@ -238,8 +285,14 @@ class KutubLibrary {
   Future<KutubShelf> shelf() async =>
       _shelf ??= parseKutubShelf(await load(kKutubIndexAsset));
 
-  Future<KutubBook> book(String id) async =>
-      _books[id] ??= parseKutubBook(await load(kutubAssetFor(id)));
+  Future<KutubBook> book(String id) async {
+    final cached = _books[id];
+    if (cached != null) return cached;
+    final shelf = await this.shelf();
+    final info = shelf.infoFor(id);
+    return _books[id] = parseKutubBook(
+        await load(info?.assetPath ?? kutubAssetFor(id)));
+  }
 
   void clear() => _books.clear();
 
@@ -252,12 +305,20 @@ class KutubLibrary {
     String query, {
     int perBook = 60,
     int cap = 300,
+    List<String>? only,
+    bool withCompilations = false,
   }) async {
     final q = plainArabic(query.trim());
     if (q.isEmpty) return const [];
     final shelf = await this.shelf();
+    final scope = only == null
+        ? [...shelf.books, if (withCompilations) ...shelf.compilations]
+        : [
+            for (final id in only)
+              if (shelf.infoFor(id) != null) shelf.infoFor(id)!,
+          ];
     final hits = <KutubHit>[];
-    for (final info in shelf.books) {
+    for (final info in scope) {
       final parsed = await book(info.id);
       final plains = parsed.plainTexts();
       var found = 0;

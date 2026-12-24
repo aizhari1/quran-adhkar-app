@@ -65,6 +65,9 @@ jobs:
       - name: Mushaf recitation bar
         run: flutter test --update-goldens test/mushaf_player_bar_still_test.dart
 
+      - name: رياض الصالحين
+        run: flutter test test/riyad_test.dart
+
       - name: Hadith fields
         run: flutter test test/hadith_fields_test.dart
 

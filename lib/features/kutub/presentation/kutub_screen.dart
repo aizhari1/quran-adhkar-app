@@ -128,6 +128,44 @@ class _KutubScreenState extends ConsumerState<KutubScreen> {
             itemBuilder: (context, i) => _BookRow(book: shelf.books[i]),
           ),
         ),
+        if (shelf.compilations.isNotEmpty) ...[
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                children: [
+                  Text(
+                    'كتب أخرى',
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'بترقيمها الخاص، خارج مجموع الستة',
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 11.5,
+                          color: AppColors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+            sliver: SliverList.separated(
+              itemCount: shelf.compilations.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, i) =>
+                  _BookRow(book: shelf.compilations[i]),
+            ),
+          ),
+        ],
       ];
 
   List<Widget> _resultSlivers(List<KutubHit> hits) => [
@@ -320,7 +358,9 @@ class _BookRow extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        '${book.authorAr} · ${arabicThousands(book.count)} حديثًا',
+                        book.note == null
+                            ? '${book.authorAr} · ${arabicThousands(book.count)} حديثًا'
+                            : '${book.authorAr} · ${arabicThousands(book.count)} حديثًا · ترقيم ${book.numbering ?? ""}',
                         style: TextStyle(
                             fontFamily: AppTypography.arabicUiFontFamily,
                             fontSize: 12,

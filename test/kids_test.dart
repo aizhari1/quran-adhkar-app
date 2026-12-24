@@ -222,11 +222,11 @@ void main() {
     }
   });
 
-  test('the seven stories are there, each with its pages and its passages', () {
+  test('the eight stories are there, each with its pages and its passages', () {
     expect([for (final s in _stories) s.id],
-        ['adam', 'nuh', 'ibrahim', 'yusuf', 'musa', 'isa', 'muhammad']);
+        ['adam', 'nuh', 'ibrahim', 'yusuf', 'yunus', 'musa', 'isa', 'muhammad']);
     expect([for (final s in _stories) s.scenes.length],
-        [7, 12, 11, 10, 20, 7, 10]);
+        [7, 12, 11, 10, 8, 20, 7, 10]);
     for (final story in _stories) {
       expect(story.title, isNotEmpty);
       expect(story.ranges, isNotEmpty, reason: '${story.id} names no passage');
@@ -264,7 +264,7 @@ void main() {
         reason: 'these pages hide their last control below the fold');
   });
 
-  testWidgets('the stories list shows the seven, and one opens', (tester) async {
+  testWidgets('the stories list shows the eight, and one opens', (tester) async {
     await tester.pumpWidget(_wrap(const KidsStoriesScreen()));
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 50));

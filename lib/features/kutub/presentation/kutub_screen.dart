@@ -15,7 +15,11 @@ import '../data/kutub_repository.dart';
 /// diacritic-free form of the text but shows the source's own words around the
 /// match, so a result reads as the narration reads.
 class KutubScreen extends ConsumerStatefulWidget {
-  const KutubScreen({super.key});
+  const KutubScreen({super.key, this.focusSearch = false});
+
+  /// Opened from the hadith section's search door: the field is ready for a
+  /// query instead of waiting to be found.
+  final bool focusSearch;
 
   @override
   ConsumerState<KutubScreen> createState() => _KutubScreenState();
@@ -88,6 +92,7 @@ class _KutubScreenState extends ConsumerState<KutubScreen> {
               sliver: SliverToBoxAdapter(
                 child: _SearchField(
                   controller: _search,
+                  autofocus: widget.focusSearch,
                   hint: 'ابحث في الكتب الستة',
                   query: _query,
                   onChanged: _onChanged,
@@ -183,11 +188,13 @@ class _SearchField extends StatelessWidget {
   final String query;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) => TextField(
         controller: controller,
         onChanged: onChanged,
+        autofocus: autofocus,
         style: TextStyle(
             fontFamily: AppTypography.arabicUiFontFamily,
             fontSize: 14,

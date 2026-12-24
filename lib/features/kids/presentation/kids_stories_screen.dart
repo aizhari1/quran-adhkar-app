@@ -8,7 +8,7 @@ import '../../../core/theme/app_typography.dart';
 import '../data/kids_repository.dart';
 import '../../../core/widgets/back_text_button.dart';
 
-/// قصص الأنبياء: the seven stories, each as the Quran tells it.
+/// قصص الأنبياء: the eight stories, each as the Quran tells it.
 ///
 /// The list is the stories and their length, nothing else: no order of merit,
 /// no pictures, and no sentence about a prophet that the pages do not carry.

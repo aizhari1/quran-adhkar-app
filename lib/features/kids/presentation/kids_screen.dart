@@ -75,7 +75,7 @@ class KidsScreen extends ConsumerWidget {
                   if (i == section.entries.length) {
                     return const _Row(
                       title: 'قصص الأنبياء',
-                      subtitle: 'سبع قصص من القرآن، آياتها بنصّ المصحف وتفسيرها '
+                      subtitle: 'ثماني قصص من القرآن، آياتها بنصّ المصحف وتفسيرها '
                           'الميسر، ولا سطر فيها لم يقله القرآن',
                       route: '/kids/stories',
                     );

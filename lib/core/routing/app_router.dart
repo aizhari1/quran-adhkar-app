@@ -354,7 +354,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/kutub',
-        builder: (context, state) => const KutubScreen(),
+        builder: (context, state) => KutubScreen(
+          focusSearch: state.uri.queryParameters['search'] == '1',
+        ),
       ),
       GoRoute(
         path: '/kutub/:book',

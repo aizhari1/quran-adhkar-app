@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../kutub/data/kutub_repository.dart';
 import '../data/hadith_repository.dart';
 
 /// The hadith library: the collection's own numbering, its own text, and a
@@ -63,6 +64,10 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                 sliver: SliverToBoxAdapter(child: _Header(collection: collection)),
+              ),
+              const SliverPadding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                sliver: SliverToBoxAdapter(child: _SixBooksDoor()),
               ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
@@ -259,4 +264,64 @@ class _HadithCard extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// The door from the forty to the six books.
+///
+/// He asked to search the hadith, and the field on this screen searches the
+/// forty it sits on. The six books are bundled whole and already searchable, so
+/// the way in is a card above the field rather than a section further down the
+/// app.
+class _SixBooksDoor extends ConsumerWidget {
+  const _SixBooksDoor();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shelf = ref.watch(kutubShelfProvider).valueOrNull;
+    final total = shelf == null ? null : arabicThousands(shelf.total);
+    return InkWell(
+      onTap: () => context.push('/kutub?search=1'),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.cardDark,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.mutedGold.withOpacity(0.5)),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.search, size: 20, color: AppColors.mutedGold),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('ابحث في الكتب الستة',
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary)),
+                  const SizedBox(height: 2),
+                  Text(
+                      total == null
+                          ? 'البخاري ومسلم والسنن الأربعة، بحث واحد فيها كلها'
+                          : 'البخاري ومسلم والسنن الأربعة، $total حديثًا، بحث '
+                              'واحد فيها كلها',
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 11.5,
+                          height: 1.5,
+                          color: AppColors.textSecondary)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, size: 18, color: AppColors.textSecondary),
+          ],
+        ),
+      ),
+    );
+  }
 }

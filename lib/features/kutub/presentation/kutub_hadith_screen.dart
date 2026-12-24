@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../data/hadith_fields.dart';
 import '../data/kutub_repository.dart';
 
 /// One narration, whole.
@@ -53,6 +55,8 @@ class KutubHadithScreen extends ConsumerWidget {
         }
         final position = at;
         final narration = data.narrations[position];
+        final narrator = narratorOf(narration.text);
+        final grade = gradeOf(narration.text);
         return Scaffold(
           appBar: AppBar(
             title: Text(
@@ -86,6 +90,27 @@ class KutubHadithScreen extends ConsumerWidget {
                       fontSize: 11.5,
                       color: AppColors.mutedGold),
                 ),
+                if (narrator != null || grade != null) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 8,
+                    children: [
+                      if (narrator != null)
+                        _Fact(
+                          label: 'الراوي',
+                          value: narrator,
+                          note: 'آخر من سمّاه الإسناد',
+                        ),
+                      if (grade != null)
+                        _Fact(
+                          label: 'الحكم',
+                          value: grade,
+                          note: 'بنصّ المصدر',
+                        ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 16),
                 Text(
                   narration.text,
@@ -106,6 +131,25 @@ class KutubHadithScreen extends ConsumerWidget {
                       fontFamily: AppTypography.arabicUiFontFamily,
                       fontSize: 12,
                       height: 1.7,
+                      color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => launchUrl(
+                    dorarSearchUri(dorarQueryOf(narration.text)),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('الحكم والدرجة في الدرر السنية'),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'الكتب الستة هنا بنصّها وبلا حكم؛ الدرر السنية تعرض حكم '
+                  'المحدّثين على هذا الحديث، وهذا الباب يحتاج اتصالًا.',
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 11.5,
+                      height: 1.6,
                       color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 18),
@@ -138,6 +182,47 @@ class KutubHadithScreen extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// One of the two facts the text itself gives: a label, the words, and where
+/// they were read from, so the reader can tell the app's reading from the
+/// book's own sentence.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.label, required this.value, required this.note});
+
+  final String label;
+  final String value;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.cardDark,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.glassBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$label · $note',
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 10.5,
+                  color: AppColors.mutedGold)),
+          const SizedBox(height: 2),
+          Text(value,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary)),
+        ],
+      ),
     );
   }
 }

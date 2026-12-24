@@ -23,7 +23,7 @@ STORIES = 'tool/stories'
 QURAN = 'assets/quran/quran.json'
 TAFSIR = 'assets/tafsir/muyassar.json'
 OUT = 'assets/kids/stories.json'
-ORDER = ['adam', 'nuh', 'ibrahim', 'yusuf', 'musa', 'isa', 'muhammad']
+ORDER = ['adam', 'nuh', 'ibrahim', 'yusuf', 'yunus', 'musa', 'isa', 'muhammad']
 
 NOTE = ('الآيات بنصّ المصحف في ترتيبها، والتفسير الميسر خلف زرّه، وسطر واحد قبل '
         'كل مشهد يقول ما تقوله آياته ولا يزيد.')
@@ -106,10 +106,14 @@ def main():
                 if ref not in tafsir:
                     raise SystemExit(f'{sid}: {ref} has no tafsir in the bundle')
 
+        labels = []
+        for ref in story['ranges']:
+            s1, a1, s2, a2 = REF.match(ref).groups()
+            labels.append(f'{s1}:{a1}' if (s1, a1) == (s2, a2) else ref)
         stories.append({
             'id': sid,
             'title': story['title'],
-            'range': '، '.join(story['ranges']),
+            'range': '، '.join(labels),
             'ranges': story['ranges'],
             'scenes': story['scenes'],
         })

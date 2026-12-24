@@ -181,6 +181,7 @@ class _SearchField extends StatelessWidget {
     required this.query,
     required this.onChanged,
     required this.onClear,
+    this.autofocus = false,
   });
 
   final TextEditingController controller;

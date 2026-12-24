@@ -87,6 +87,15 @@ class SectionsScreen extends ConsumerWidget {
             elevation: 0,
             automaticallyImplyLeading: false,
             toolbarHeight: 56,
+            titleSpacing: 18,
+            centerTitle: false,
+            title: Text('الأقسام',
+                style: TextStyle(
+                    fontFamily: AppTypography.classicArabic,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                    color: AppColors.textPrimary)),
             actions: [
               _RoundAction(
                   tooltip: 'تغيير المظهر',
@@ -110,21 +119,9 @@ class SectionsScreen extends ConsumerWidget {
             bottom: false,
             child: CustomScrollView(
               slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-                  sliver: SliverToBoxAdapter(
-                    child: Text('الأقسام',
-                        style: TextStyle(
-                            fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 27,
-                            height: 1.25,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary)),
-                  ),
-                ),
                 for (var g = 0; g < _groups.length; g++) ...[
                   SliverPadding(
-                    padding: EdgeInsets.fromLTRB(18, g == 0 ? 0 : 14, 18, 10),
+                    padding: EdgeInsets.fromLTRB(18, g == 0 ? 10 : 14, 18, 10),
                     sliver: SliverToBoxAdapter(
                         child: _GroupHeading(_groups[g].heading)),
                   ),
@@ -217,9 +214,10 @@ class _GroupHeading extends StatelessWidget {
         children: [
           Text(text,
               style: TextStyle(
-                  fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 16,
+                  fontFamily: AppTypography.classicArabic,
+                  fontSize: 21,
                   fontWeight: FontWeight.w700,
+                  height: 1.3,
                   color: AppColors.mutedGold)),
           const SizedBox(width: 10),
           Expanded(

@@ -513,7 +513,6 @@ class _SettingsTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: AppColors.glassBorder),

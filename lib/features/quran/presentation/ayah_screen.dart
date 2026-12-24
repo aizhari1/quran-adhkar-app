@@ -514,7 +514,6 @@ class _CircleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),

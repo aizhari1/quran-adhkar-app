@@ -160,7 +160,6 @@ class _RoundIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
       shape: CircleBorder(
           side: BorderSide(color: AppColors.borderLight)),
       child: InkWell(
@@ -621,7 +620,6 @@ class _ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -815,7 +813,6 @@ class _HomeKhatmaCards extends ConsumerWidget {
       ],
       Material(
           color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
           borderRadius: BorderRadius.circular(20),
           child: ListTile(
             shape: RoundedRectangleBorder(
@@ -855,7 +852,6 @@ class _AdhkarCard extends StatelessWidget {
     final morning = hour < 15;
     return Material(
       color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),

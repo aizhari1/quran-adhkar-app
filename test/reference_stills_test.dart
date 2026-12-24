@@ -337,7 +337,7 @@ class _AudioLibrary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DockScaffold(
-        dock: const Dock(active: -1),
+        dock: const Dock(active: 4),
         child: ListView(
           padding: const EdgeInsets.only(bottom: Ex.dockInset),
               children: [

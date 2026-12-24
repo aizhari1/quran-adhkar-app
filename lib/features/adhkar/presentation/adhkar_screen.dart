@@ -144,18 +144,26 @@ class AdhkarScreen extends ConsumerWidget {
   const AdhkarScreen({super.key, this.requestedSet});
   final String? requestedSet;
 
+  // One family, not six: the greens of the app's own ground with the clay
+  // beside them, so the row reads as one set and the icon and the word carry
+  // the difference. Every gradient ends dark enough for white text.
   static const _featured = [
-    (0, 'الصباح', AppIcon.sun, [Color(0xFF8A683C), Color(0xFF28291B)]),
-    (1, 'المساء', AppIcon.moon, [Color(0xFF715146), Color(0xFF202225)]),
-    (2, 'النوم', AppIcon.sleep, [Color(0xFF444665), Color(0xFF171D27)]),
+    (0, 'الصباح', AppIcon.sun, [Color(0xFF3A5730), Color(0xFF1E3019)]),
+    (1, 'المساء', AppIcon.moon, [Color(0xFF2C4527), Color(0xFF16200F)]),
+    (2, 'النوم', AppIcon.sleep, [Color(0xFF233A20), Color(0xFF101A0D)]),
     (
       27,
       'بعد الصلاة',
       AppIcon.mosqueDoor,
-      [Color(0xFF4B6454), Color(0xFF1C2C27)]
+      [Color(0xFF33502C), Color(0xFF1A2A15)]
     ),
-    (3, 'الاستيقاظ', AppIcon.sunrise, [Color(0xFF486666), Color(0xFF182C32)]),
-    (96, 'السفر', AppIcon.travel, [Color(0xFF725640), Color(0xFF262522)]),
+    (
+      3,
+      'الاستيقاظ',
+      AppIcon.sunrise,
+      [Color(0xFF7A4E30), Color(0xFF2C1D13)]
+    ),
+    (96, 'السفر', AppIcon.travel, [Color(0xFF8A5836), Color(0xFF2E1E15)]),
   ];
 
   void _open(BuildContext context, AdhkarSection section) => Navigator.push(

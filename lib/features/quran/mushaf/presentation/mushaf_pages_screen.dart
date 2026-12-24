@@ -284,11 +284,17 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
         child: Column(
           children: [
             Expanded(
-              child: PageView.builder(
+              // The page is a sheet of paper, not a card on the cream ground:
+              // the printed page's own white margin runs edge to edge, and the
+              // cream stays on the bar above it.
+              child: ColoredBox(
+                color: Colors.white,
+                child: PageView.builder(
           controller: _controller,
-          // Left is forward: he reads by pushing the page away to the left, so
-          // the next page is the one that comes from the right. This is the
-          // printed reader only; the rest of the app's navigation is untouched.
+          // An Arabic page turns to the right: the reader drags the sheet from
+          // the left towards the right and the next page comes with it. The
+          // still test asserts this on every run. This is the printed reader
+          // only; the rest of the app's navigation is untouched.
           reverse: false,
           itemCount: pageCount,
           onPageChanged: (i) {
@@ -306,6 +312,7 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
                     if (mounted) setState(() => _tappedAyah = ref);
                   },
                 ),
+              ),
               ),
             ),
             if (_loadingAudio || _playingAudio) _audioBar(),

@@ -17,6 +17,7 @@ import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/features/audio/data/audio_library.dart';
 import 'package:quran_adhkar_app/features/audio/presentation/audio_library_screen.dart';
+import 'package:quran_adhkar_app/features/audio/presentation/reciter_shelf.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
   final loader = FontLoader(family);
@@ -186,4 +187,33 @@ void main() {
     await expectLater(find.byType(Scaffold),
         matchesGoldenFile('goldens/audio_icons_390.png'));
   });
+
+  for (final direction in const [
+    ShelfStyle.rows,
+    ShelfStyle.mosaic,
+    ShelfStyle.tickets,
+  ]) {
+    testWidgets('the shelf as ${direction.name}', (tester) async {
+      tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          audioCatalogueProvider
+              .overrideWith((ref) async => parseReciters(_sample)),
+        ],
+        child: _wrap(Scaffold(
+          backgroundColor: Colors.transparent,
+          body: AudioLibraryScreen(style: direction),
+        )),
+      ));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+      await expectLater(find.byType(AudioLibraryScreen),
+          matchesGoldenFile('goldens/audio_shelf_${direction.name}_390.png'));
+    });
+  }
 }

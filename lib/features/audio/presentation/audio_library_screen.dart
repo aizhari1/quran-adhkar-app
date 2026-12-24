@@ -8,6 +8,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/back_text_button.dart';
 import '../data/audio_library.dart';
+import 'reciter_shelf.dart';
 
 /// The audio library: the reciters, and the surahs already on the phone.
 ///
@@ -16,7 +17,11 @@ import '../data/audio_library.dart';
 /// style he recites in, and a ring — and a surah becomes available offline only
 /// when the reader taps its download.
 class AudioLibraryScreen extends ConsumerStatefulWidget {
-  const AudioLibraryScreen({super.key});
+  const AudioLibraryScreen({super.key, this.style = ShelfStyle.grid});
+
+  /// Which shelf shape to draw. The three new directions are rendered by the
+  /// stills so he can pick one; the grid is what ships until he does.
+  final ShelfStyle style;
 
   @override
   ConsumerState<AudioLibraryScreen> createState() => _AudioLibraryScreenState();
@@ -190,18 +195,13 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
                   ),
                 ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 28),
-                sliver: SliverGrid(
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 14,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 0.78,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, i) => ReciterCard(reciter: shown[i]),
-                    childCount: shown.length,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+                sliver: SliverToBoxAdapter(
+                  child: ReciterShelf(
+                    style: widget.style,
+                    reciters: shown,
+                    onOpen: (reciter) =>
+                        context.push('/audio/${reciter.id}'),
                   ),
                 ),
               ),
@@ -321,202 +321,6 @@ class _Chip extends StatelessWidget {
                       : AppColors.textSecondary)),
         ),
       );
-}
-
-/// One reciter on the shelf.
-///
-/// The card is built around a portrait: the photo fills it, a scrim grades up
-/// from the foot, the name sits on the scrim, and the style is a small mark in
-/// the corner rather than a second label. A reciter with no photo gets a card
-/// of type — his name in the display face over a drawn ground, with the same
-/// mark — so the shelf never shows an empty ring.
-class ReciterCard extends StatelessWidget {
-  const ReciterCard({super.key, required this.reciter, this.photoUrl});
-
-  final AudioReciter reciter;
-
-  /// A portrait we are allowed to show. Null until a source is agreed, and the
-  /// card then falls back to type rather than to a placeholder face.
-  final String? photoUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    final photo = photoUrl;
-    return InkWell(
-      onTap: () => context.push('/audio/${reciter.id}'),
-      borderRadius: BorderRadius.circular(16),
-      child: AspectRatio(
-        aspectRatio: 0.86,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (photo != null)
-                Image.network(
-                  photo,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => _TypeGround(reciter: reciter),
-                )
-              else
-                _TypeGround(reciter: reciter),
-              if (photo != null)
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: [0.35, 1.0],
-                      colors: [Color(0x00000000), Color(0xE6101B14)],
-                    ),
-                  ),
-                ),
-              Positioned(
-                top: 6,
-                left: 6,
-                child: _StyleMark(style: reciter.primary.style),
-              ),
-              Positioned(
-                left: 8,
-                right: 8,
-                bottom: 7,
-                child: Text(
-                  reciter.name,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 11.5,
-                      height: 1.35,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      shadows: photo != null
-                          ? const [
-                              Shadow(color: Color(0x99000000), blurRadius: 6)
-                            ]
-                          : null),
-                ),
-              ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                          color: AppColors.mutedGold.withOpacity(0.45),
-                          width: 1.1),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The card's ground when there is no portrait: the name's first letter set
-/// large in the display face behind a wash of the app's own green, and a gold
-/// rule. Drawn, not templated — two cards side by side differ because the
-/// names differ.
-class _TypeGround extends StatelessWidget {
-  const _TypeGround({required this.reciter});
-
-  final AudioReciter reciter;
-
-  @override
-  Widget build(BuildContext context) {
-    // The family name, not the first letter: every reader here is محمد or
-    // محمود, so a monogram made six identical cards. The family name differs
-    // and is what a reader actually calls them.
-    final words = reciter.name.split(' ').where((w) => w.isNotEmpty).toList();
-    final mark = words.isEmpty ? reciter.name : words.last;
-    return DecoratedBox(
-      // A dark ground of its own, whatever the app's theme: the shelf is a
-      // hall of readers, and the wash of green with the letter in gold is what
-      // makes it read as one place rather than a row of empty cards.
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [Color(0xFF2C4230), Color(0xFF17251E)],
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            top: 16,
-            right: 8,
-            left: 8,
-            child: Text(
-              mark,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontFamily: AppTypography.classicArabic,
-                  fontSize: 30,
-                  height: 1.2,
-                  color: const Color(0xFFE4BF71).withOpacity(0.30)),
-            ),
-          ),
-          Positioned(
-            left: 14,
-            right: 14,
-            bottom: 30,
-            child: Container(
-              height: 1,
-              color: const Color(0xFFE4BF71).withOpacity(0.35),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// مرتل / مجوّد as a mark: the app's own glyph and three letters, one weight
-/// with the rest of the icon set, never a second label under the name.
-class _StyleMark extends StatelessWidget {
-  const _StyleMark({required this.style});
-
-  final String style;
-
-  @override
-  Widget build(BuildContext context) {
-    final murattal = style.contains('مرتل');
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-      decoration: BoxDecoration(
-        color: const Color(0xCC101B14),
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: AppColors.mutedGold.withOpacity(0.55)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppIconView(
-            murattal ? AppIcon.mic : AppIcon.mushafOpen,
-            size: 11,
-            strokeWidth: 1.5,
-            color: AppColors.mutedGold,
-          ),
-          const SizedBox(width: 3),
-          Text(
-            murattal ? 'مرتل' : 'مجوّد',
-            style: TextStyle(
-                fontFamily: AppTypography.arabicUiFontFamily,
-                fontSize: 8.5,
-                height: 1.0,
-                color: AppColors.mutedGold),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _SavedRow extends StatelessWidget {

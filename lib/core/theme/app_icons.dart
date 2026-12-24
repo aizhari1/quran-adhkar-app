@@ -58,6 +58,9 @@ enum AppIcon {
   headphones,
   textSize,
   reset,
+  download,
+  check,
+  trash,
 }
 
 class AppIconView extends StatelessWidget {
@@ -773,6 +776,36 @@ class _AppIconPainter extends CustomPainter {
           ..moveTo(2.8, 9.6)
           ..lineTo(5.1, 12.2)
           ..lineTo(7.9, 9.6);
+      case AppIcon.download:
+        // An arrow into a tray: the same weight as the rest of the set, and
+        // the tray is a single open line rather than a filled bar.
+        path
+          ..moveTo(12, 4.6)
+          ..lineTo(12, 14.2)
+          ..moveTo(8.2, 10.6)
+          ..lineTo(12, 14.4)
+          ..lineTo(15.8, 10.6)
+          ..moveTo(4.8, 17.2)
+          ..lineTo(4.8, 19.2)
+          ..lineTo(19.2, 19.2)
+          ..lineTo(19.2, 17.2);
+      case AppIcon.check:
+        path
+          ..moveTo(5.4, 12.6)
+          ..lineTo(9.8, 17)
+          ..lineTo(18.6, 7.4);
+      case AppIcon.trash:
+        path
+          ..moveTo(5.2, 7.4)
+          ..lineTo(18.8, 7.4)
+          ..moveTo(9.6, 7.4)
+          ..lineTo(9.6, 4.9)
+          ..lineTo(14.4, 4.9)
+          ..lineTo(14.4, 7.4)
+          ..moveTo(7.2, 7.4)
+          ..lineTo(8.2, 19.4)
+          ..lineTo(15.8, 19.4)
+          ..lineTo(16.8, 7.4);
       case AppIcon.chevron:
         // Points left: the Arabic layout reads right to left, so "forward"
         // at the trailing edge of a row points left.

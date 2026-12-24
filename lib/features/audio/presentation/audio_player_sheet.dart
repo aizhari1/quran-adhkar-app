@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../quran/data/quran_pages.dart';
 import '../../quran/data/surah_metadata.dart';
@@ -133,8 +134,8 @@ class _AudioPlayerSheetState extends ConsumerState<AudioPlayerSheet> {
                   onPressed: now.previous == null
                       ? null
                       : () => playback.step(now.previous!),
-                  icon: Icon(Icons.skip_previous,
-                      size: 30,
+                  icon: AppIconView(AppIcon.back,
+                      size: 22,
                       color: now.previous == null
                           ? AppColors.textSecondary.withOpacity(0.4)
                           : AppColors.textPrimary),
@@ -143,11 +144,10 @@ class _AudioPlayerSheetState extends ConsumerState<AudioPlayerSheet> {
                 IconButton(
                   tooltip: now.playing ? 'وقف' : 'كمّل',
                   onPressed: playback.toggle,
-                  icon: Icon(
-                      now.playing
-                          ? Icons.pause_circle_filled
-                          : Icons.play_circle_fill,
-                      size: 54,
+                  icon: AppIconView(
+                      now.playing ? AppIcon.stop : AppIcon.play,
+                      size: 34,
+                      filled: true,
                       color: AppColors.mutedGold),
                 ),
                 const SizedBox(width: 14),
@@ -155,8 +155,8 @@ class _AudioPlayerSheetState extends ConsumerState<AudioPlayerSheet> {
                   tooltip: 'اللي بعدها',
                   onPressed:
                       now.next == null ? null : () => playback.step(now.next!),
-                  icon: Icon(Icons.skip_next,
-                      size: 30,
+                  icon: AppIconView(AppIcon.next,
+                      size: 22,
                       color: now.next == null
                           ? AppColors.textSecondary.withOpacity(0.4)
                           : AppColors.textPrimary),
@@ -281,7 +281,7 @@ class _SaveButtonState extends ConsumerState<_SaveButton> {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.offline_pin, size: 16, color: AppColors.mutedGreen),
+          AppIconView(AppIcon.check, size: 15, color: AppColors.mutedGreen),
           const SizedBox(width: 6),
           Text('محفوظة على التليفون',
               style: TextStyle(
@@ -298,7 +298,7 @@ class _SaveButtonState extends ConsumerState<_SaveButton> {
               width: 16,
               height: 16,
               child: CircularProgressIndicator(strokeWidth: 2))
-          : const Icon(Icons.download, size: 18),
+          : const AppIconView(AppIcon.download, size: 16),
       label: Text(_busy
           ? 'بتتحمّل… ${arabicDigits((_progress * 100).round())}٪'
           : 'حمّل السورة للاستماع من غير نت'),

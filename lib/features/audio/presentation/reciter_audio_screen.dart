@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/back_text_button.dart';
 import '../../quran/data/surah_metadata.dart';
@@ -356,8 +357,8 @@ class _SurahRow extends StatelessWidget {
           IconButton(
             tooltip: playing ? 'وقف' : 'اسمّع',
             onPressed: playing ? onToggle : onPlay,
-            icon: Icon(playing ? Icons.pause_circle : Icons.play_circle,
-                size: 30, color: AppColors.mutedGold),
+            icon: AppIconView(playing ? AppIcon.stop : AppIcon.play,
+                size: 24, color: AppColors.mutedGold),
           ),
           if (busy)
             const SizedBox(
@@ -368,15 +369,15 @@ class _SurahRow extends StatelessWidget {
             IconButton(
               tooltip: 'امسحها من التليفون',
               onPressed: onDelete,
-              icon: Icon(Icons.offline_pin,
-                  size: 20, color: AppColors.mutedGreen),
+              icon: AppIconView(AppIcon.check,
+                  size: 18, color: AppColors.mutedGreen),
             )
           else
             IconButton(
               tooltip: 'حمّلها',
               onPressed: onDownload,
-              icon: Icon(Icons.download,
-                  size: 20, color: AppColors.textSecondary),
+              icon: AppIconView(AppIcon.download,
+                  size: 18, color: AppColors.textSecondary),
             ),
         ],
       ),
@@ -484,8 +485,8 @@ class SavedAudioScreen extends ConsumerWidget {
                               await store.delete(item);
                               ref.invalidate(audioStoreProvider);
                             },
-                            icon: Icon(Icons.delete_outline,
-                                size: 20, color: AppColors.textSecondary),
+                            icon: AppIconView(AppIcon.trash,
+                                size: 18, color: AppColors.textSecondary),
                           ),
                         ],
                       ),

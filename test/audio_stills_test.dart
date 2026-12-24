@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quran_adhkar_app/core/routing/app_router.dart';
+import 'package:quran_adhkar_app/core/theme/app_colors.dart';
+import 'package:quran_adhkar_app/core/theme/app_icons.dart';
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/features/audio/data/audio_library.dart';
@@ -120,5 +122,68 @@ void main() {
     }
     await expectLater(find.byType(AppBottomNav),
         matchesGoldenFile('goldens/audio_nav_390.png'));
+  });
+}
+
+  testWidgets('the icon set at real size', (tester) async {
+    tester.view.physicalSize = const Size(390 * 2, 200 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const used = [
+      AppIcon.home,
+      AppIcon.prayer,
+      AppIcon.quran,
+      AppIcon.adhkar,
+      AppIcon.headphones,
+      AppIcon.sections,
+      AppIcon.mic,
+      AppIcon.mushafOpen,
+      AppIcon.play,
+      AppIcon.stop,
+      AppIcon.back,
+      AppIcon.next,
+      AppIcon.download,
+      AppIcon.check,
+      AppIcon.trash,
+      AppIcon.search,
+      AppIcon.chevron,
+    ];
+
+    await tester.pumpWidget(ProviderScope(
+      child: _wrap(Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Wrap(
+                spacing: 16,
+                runSpacing: 14,
+                children: [
+                  for (final icon in used)
+                    AppIconView(icon, size: 24, color: AppColors.textPrimary),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Wrap(
+                spacing: 16,
+                runSpacing: 14,
+                children: [
+                  for (final icon in used)
+                    AppIconView(icon, size: 34, color: AppColors.mutedGold),
+                ],
+              ),
+            ],
+          ),
+        ),
+      )),
+    ));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await expectLater(find.byType(Scaffold),
+        matchesGoldenFile('goldens/audio_icons_390.png'));
   });
 }

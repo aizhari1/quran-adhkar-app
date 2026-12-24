@@ -340,7 +340,12 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
     var index = entries.indexWhere((e) => e.value.isAfter(_now));
     var next = index == -1 ? entries.first : entries[index];
     var previous = index <= 0 ? null : entries[index - 1];
+    // After isha the card is about tomorrow's fajr, and it says so: the row of
+    // five under it still carries today's times, and the two can differ by a
+    // minute across midnight without either being wrong.
+    var tomorrow = false;
     if (index == -1) {
+      tomorrow = true;
       final params = state.method.getParameters()..madhab = state.madhab;
       final tomorrow = PrayerTimes(
         state.coordinates,
@@ -406,6 +411,14 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
+                        if (tomorrow)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Text('غدًا',
+                                style: TextStyle(
+                                    fontSize: 12, color: muted)),
+                          ),
+                        if (tomorrow) const SizedBox(width: 6),
                         Text(
                           next.key,
                           style: TextStyle(

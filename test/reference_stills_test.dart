@@ -300,7 +300,6 @@ class _Home extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
               ],
-            ),
         ),
       );
 }
@@ -416,7 +415,6 @@ class _AudioLibrary extends StatelessWidget {
                   ),
                 const SizedBox(height: 4),
               ],
-            ),
         ),
       );
 }
@@ -648,7 +646,6 @@ class _HadithSearch extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
               ],
-            ),
         ),
       );
 }

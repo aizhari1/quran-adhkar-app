@@ -172,20 +172,31 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
                               ),
                               prefixIconConstraints: const BoxConstraints(
                                   minWidth: 0, minHeight: 0),
+                              // The count belongs to the field, not to the
+                              // ground beside it: every other block on the page
+                              // sits between the same two margins, and a number
+                              // hanging outside the card read as if it fell off.
+                              suffixIcon: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 13),
+                                child: Text(
+                                  '${arabicDigits(shown.length)} قارئ',
+                                  style: TextStyle(
+                                      fontFamily:
+                                          AppTypography.arabicUiFontFamily,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.mutedGold),
+                                ),
+                              ),
+                              suffixIconConstraints: const BoxConstraints(
+                                  minWidth: 0, minHeight: 0),
                               border: InputBorder.none,
                               contentPadding:
                                   const EdgeInsets.symmetric(vertical: 13),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        '${arabicDigits(shown.length)} قارئ',
-                        style: TextStyle(
-                            fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 12,
-                            color: AppColors.mutedGold),
                       ),
                     ],
                   ),

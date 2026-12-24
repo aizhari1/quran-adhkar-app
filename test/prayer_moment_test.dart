@@ -39,14 +39,18 @@ void main() {
     expect(m.time, contains('٥:١٠'));
   });
 
-  test('each of the five flips at its own time', () {
+  test('each of the five flips to itself at its own time, never before', () {
     for (final p in dayPrayers(day)) {
       final before = prayerMoment(day, p.$2.subtract(const Duration(seconds: 1)));
       final at = prayerMoment(day, p.$2);
-      expect(before.due, isFalse, reason: '${p.$1} was already due a second early');
-      expect(before.name, p.$1);
+      // A second early the head is about the prayer before it, or — for fajr,
+      // which has none — about fajr itself as still ahead.
+      expect(before.name, isNot(p.$1),
+          reason: '${p.$1} was named before its time arrived');
       expect(at.due, isTrue, reason: '${p.$1} did not flip at its time');
       expect(at.name, p.$1);
+      // And from that instant the countdown under it belongs to the next one.
+      expect(at.detail, isNot(startsWith(p.$1)));
     }
   });
 

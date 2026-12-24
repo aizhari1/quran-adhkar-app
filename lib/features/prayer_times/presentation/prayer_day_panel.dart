@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../settings/data/adhan_voices.dart';
 
@@ -296,6 +297,10 @@ class _PrayerArc extends CustomPainter {
           text: TextSpan(
             text: _PrayerDayPanelState._names[i],
             style: TextStyle(
+                // Named explicitly: an arc label with no family falls back to
+                // whatever the device calls default, and on a runner with no
+                // Arabic fallback it paints as empty boxes.
+                fontFamily: AppTypography.arabicUiFontFamily,
                 color: i == selected
                     ? const Color(0xFFFFE1A5)
                     : const Color(0xFFCFD8D4),

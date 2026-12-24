@@ -160,6 +160,10 @@ class _RoundIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.glassFill,
+      // The gear is the only control on this header; without a surface under it
+      // it looked orphaned once the card borders went.
+      elevation: 2,
+      shadowColor: const Color(0x33000000),
       shape: CircleBorder(
           side: BorderSide(color: AppColors.borderLight)),
       child: InkWell(
@@ -522,7 +526,8 @@ class _PrayerTick extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        // A daily tap: the target is the whole cell, never the dot.
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
         child: Column(
           children: [
             Text(
@@ -546,19 +551,19 @@ class _PrayerTick extends StatelessWidget {
             // The mark is his, not the calculation's: a ring when the time has
             // come and nothing is recorded, a filled tick when it has.
             SizedBox(
-              height: 12,
+              height: 18,
               child: prayed
                   ? Icon(Icons.check_circle,
-                      size: 12,
+                      size: 17,
                       color: isNext ? ink : AppColors.mutedGold)
                   : (past
                       ? Container(
-                          width: 8,
-                          height: 8,
+                          width: 11,
+                          height: 11,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                                color: muted.withOpacity(0.6), width: 1),
+                                color: muted.withOpacity(0.75), width: 1.2),
                           ),
                         )
                       : const SizedBox.shrink()),

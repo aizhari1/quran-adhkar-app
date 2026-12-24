@@ -12,6 +12,10 @@ on:
 jobs:
   hijri:
     runs-on: ubuntu-latest
+    env:
+      # The app's clock is the reader's: a still rendered on a UTC runner would
+      # show Cairo's prayers two hours early. Every still runs in Cairo time.
+      TZ: Africa/Cairo
     steps:
       - uses: actions/checkout@v4
 

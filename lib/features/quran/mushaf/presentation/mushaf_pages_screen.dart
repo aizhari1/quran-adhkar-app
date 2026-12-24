@@ -235,7 +235,7 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const AppIconView(AppIcon.search,
+            icon: AppIconView(AppIcon.search,
                 size: 22, color: AppColors.textPrimary),
             tooltip: 'دور في المصحف',
             onPressed: () => context.push('/quransearch'),

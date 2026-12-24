@@ -36,10 +36,12 @@ class PrayerDayPanel extends StatefulWidget {
 
 class _PrayerDayPanelState extends State<PrayerDayPanel> {
   static const _names = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
+  // الظهر and العصر are both daylight prayers but not the same mark: the noon
+  // sun stands, the afternoon sun has reached the horizon.
   static const _icons = [
     AppIcon.sunrise,
     AppIcon.sun,
-    AppIcon.sun,
+    AppIcon.sunLow,
     AppIcon.mosqueDoor,
     AppIcon.moon
   ];

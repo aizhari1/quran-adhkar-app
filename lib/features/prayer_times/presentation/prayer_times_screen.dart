@@ -359,7 +359,7 @@ class PrayerTimesScreen extends ConsumerWidget {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20)),
               leading: const IconTile(
-                  icon: AppIcon.mosqueDoor, color: Ex.green),
+                  icon: AppIcon.mosqueDoor, color: Ex.green, size: 46),
               title: Text(state.cityName,
                   style: const TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,

@@ -17,6 +17,7 @@ enum AppIcon {
   moon,
   sleep,
   sunrise,
+  sunLow,
   water,
   waterIn,
   waterOut,
@@ -268,6 +269,23 @@ class _AppIconPainter extends CustomPainter {
           ..lineTo(7.6, 8.8)
           ..moveTo(18.1, 7.1)
           ..lineTo(16.4, 8.8);
+      case AppIcon.sunLow:
+        // A sun already on its way down: same horizon as sunrise, the disc cut
+        // by it, and the rays out to the sides instead of upward.
+        path
+          ..moveTo(4.2, 18.6)
+          ..lineTo(19.8, 18.6)
+          ..moveTo(7.9, 18.6)
+          ..arcToPoint(const Offset(16.1, 18.6),
+              radius: const Radius.circular(4.1), clockwise: false)
+          ..moveTo(2.9, 14.4)
+          ..lineTo(5.4, 14.4)
+          ..moveTo(18.6, 14.4)
+          ..lineTo(21.1, 14.4)
+          ..moveTo(5.4, 10.2)
+          ..lineTo(7.2, 11.6)
+          ..moveTo(18.6, 10.2)
+          ..lineTo(16.8, 11.6);
       case AppIcon.water:
         path
           ..moveTo(12, 3.8)

@@ -141,6 +141,7 @@ void main() {
       AppIcon.mushafOpen,
       AppIcon.play,
       AppIcon.stop,
+      AppIcon.pause,
       AppIcon.back,
       AppIcon.next,
       AppIcon.download,

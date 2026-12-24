@@ -61,6 +61,7 @@ enum AppIcon {
   download,
   check,
   trash,
+  pause,
 }
 
 class AppIconView extends StatelessWidget {
@@ -794,6 +795,14 @@ class _AppIconPainter extends CustomPainter {
           ..moveTo(5.4, 12.6)
           ..lineTo(9.8, 17)
           ..lineTo(18.6, 7.4);
+      case AppIcon.pause:
+        // Two bars, the same weight as the strokes around it. A stop sign here
+        // read as a cross, which looks like "close" rather than "pause".
+        path
+          ..moveTo(9.2, 5.6)
+          ..lineTo(9.2, 18.4)
+          ..moveTo(14.8, 5.6)
+          ..lineTo(14.8, 18.4);
       case AppIcon.trash:
         path
           ..moveTo(5.2, 7.4)

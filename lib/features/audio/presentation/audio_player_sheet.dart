@@ -145,7 +145,7 @@ class _AudioPlayerSheetState extends ConsumerState<AudioPlayerSheet> {
                   tooltip: now.playing ? 'وقف' : 'كمّل',
                   onPressed: playback.toggle,
                   icon: AppIconView(
-                      now.playing ? AppIcon.stop : AppIcon.play,
+                      now.playing ? AppIcon.pause : AppIcon.play,
                       size: 34,
                       filled: true,
                       color: AppColors.mutedGold),

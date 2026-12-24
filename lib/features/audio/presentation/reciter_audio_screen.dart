@@ -357,7 +357,7 @@ class _SurahRow extends StatelessWidget {
           IconButton(
             tooltip: playing ? 'وقف' : 'اسمّع',
             onPressed: playing ? onToggle : onPlay,
-            icon: AppIconView(playing ? AppIcon.stop : AppIcon.play,
+            icon: AppIconView(playing ? AppIcon.pause : AppIcon.play,
                 size: 24, color: AppColors.mutedGold),
           ),
           if (busy)

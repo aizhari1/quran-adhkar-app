@@ -17,6 +17,7 @@ import 'package:quran_adhkar_app/core/format/arabic_numbers.dart';
 import 'package:quran_adhkar_app/core/theme/app_icons.dart';
 import 'package:quran_adhkar_app/core/time/city_clock.dart';
 import 'package:quran_adhkar_app/features/city_prayers/data/month_table.dart';
+import 'package:quran_adhkar_app/features/home/data/prayer_moment.dart';
 import 'package:quran_adhkar_app/features/prayer_times/data/cities.dart';
 import 'package:quran_adhkar_app/core/theme/app_typography.dart';
 import 'package:quran_adhkar_app/core/theme/expressive.dart';
@@ -75,7 +76,7 @@ TextStyle _ui(double size,
 /// real countdown, because a Qur'an app that misstates the day is worse than one
 /// that looks plain.
 class _Now {
-  _Now._(this.date, this.prayer, this.time, this.countdown);
+  _Now._(this.date, this.moment);
 
   factory _Now.at(DateTime instant) {
     const city = PrayerCity('القاهرة', 30.0444, 31.2357);
@@ -87,28 +88,11 @@ class _Now {
       year: cairo.year,
       month: cairo.month,
     ).firstWhere((r) => r.date.day == cairo.day);
-    final order = <(String, DateTime)>[
-      ('الفجر', row.fajr),
-      ('الظهر', row.dhuhr),
-      ('العصر', row.asr),
-      ('المغرب', row.maghrib),
-      ('العشاء', row.isha),
-    ];
-    var next = order.firstWhere((p) => p.$2.isAfter(cairo),
-        orElse: () => ('الفجر', row.fajr.add(const Duration(days: 1))));
-    final countdown = next.$2.difference(cairo);
-    return _Now._(
-      formatDateArabic(cairo),
-      next.$1,
-      formatTimeArabic(next.$2),
-      formatCountdownArabic(countdown),
-    );
+    return _Now._(formatDateArabic(cairo), prayerMoment(row, cairo));
   }
 
   final String date;
-  final String prayer;
-  final String time;
-  final String countdown;
+  final PrayerMoment moment;
 }
 
 /// Small text sitting on the head's wash.
@@ -123,11 +107,10 @@ class _Home extends StatelessWidget {
   final _Now now;
 
   @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
+  Widget build(BuildContext context) => DockScaffold(
+        dock: const Dock(active: 0),
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: Ex.dockInset),
               children: [
                 SizedBox(
                   height: 268,
@@ -142,15 +125,17 @@ class _Home extends StatelessWidget {
                           children: [
                             Text(now.date, style: _onHead(12)),
                             const SizedBox(height: 6),
-                            Text('حان وقت ${now.prayer}',
+                            Text(now.moment.title,
                                 style: _display(30, color: Ex.groundLift)),
                             const SizedBox(height: 2),
                             Row(
                               children: [
-                                Text(now.time, style: _onHead(13)),
-                                const SizedBox(width: 6),
-                                Text('· بعد ${now.countdown}',
-                                    style: _onHead(13)),
+                                Text(now.moment.time, style: _onHead(13)),
+                                if (now.moment.due) ...[
+                                  const SizedBox(width: 6),
+                                  Text('· ${now.moment.detail}',
+                                      style: _onHead(13)),
+                                ],
                               ],
                             ),
                             const Spacer(),
@@ -316,9 +301,7 @@ class _Home extends StatelessWidget {
                 const SizedBox(height: 16),
               ],
             ),
-          ),
-          const Dock(active: 0),
-        ],
+        ),
       );
 }
 
@@ -356,11 +339,10 @@ class _AudioLibrary extends StatelessWidget {
   const _AudioLibrary();
 
   @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
+  Widget build(BuildContext context) => DockScaffold(
+        dock: const Dock(active: -1),
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: Ex.dockInset),
               children: [
                 SizedBox(
                   height: 190,
@@ -435,9 +417,7 @@ class _AudioLibrary extends StatelessWidget {
                 const SizedBox(height: 4),
               ],
             ),
-          ),
-          const Dock(active: -1),
-        ],
+        ),
       );
 }
 
@@ -501,11 +481,10 @@ class _HadithSearch extends StatelessWidget {
   const _HadithSearch();
 
   @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
+  Widget build(BuildContext context) => DockScaffold(
+        dock: const Dock(active: 2),
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: Ex.dockInset),
               children: [
                 SizedBox(
                   height: 178,
@@ -670,9 +649,7 @@ class _HadithSearch extends StatelessWidget {
                 const SizedBox(height: 6),
               ],
             ),
-          ),
-          const Dock(active: 2),
-        ],
+        ),
       );
 }
 
@@ -685,8 +662,8 @@ void main() {
     final today = wallClock(DateTime.now(), 'Africa/Cairo');
     expect(now.date, contains(arabicDigits(today.day)));
     expect(now.date, contains(formatDateArabic(today).split(' ')[0]));
-    expect(now.prayer, isNotEmpty);
-    expect(now.countdown, isNotEmpty);
+    expect(now.moment.name, isNotEmpty);
+    expect(now.moment.title, contains(now.moment.name));
   });
 
   final screens = <String, Widget>{

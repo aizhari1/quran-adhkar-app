@@ -27,6 +27,11 @@ class Ex {
   static const double rTile = 14;
   static const double rDock = 30;
 
+  /// Room a scrolling screen must leave under its last item: the dock's own
+  /// height, its margin, and the reach of its shadow. Every screen that carries
+  /// the dock pads its list by this, so nothing is cut through its text.
+  static const double dockInset = 54 + 14 + 24 + 12;
+
   static ThemeData theme() {
     const scheme = ColorScheme(
       brightness: Brightness.light,
@@ -101,6 +106,23 @@ class Ex {
       ),
     );
   }
+}
+
+/// The dock floats over the screen rather than sitting beside it, so the list
+/// underneath scrolls behind it and keeps [Ex.dockInset] of room at the end.
+class DockScaffold extends StatelessWidget {
+  const DockScaffold({super.key, required this.child, required this.dock});
+
+  final Widget child;
+  final Widget dock;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        children: [
+          Positioned.fill(child: child),
+          Positioned(left: 0, right: 0, bottom: 0, child: dock),
+        ],
+      );
 }
 
 /// A small rounded tile that carries a colour of its own — the references put

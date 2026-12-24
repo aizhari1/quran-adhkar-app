@@ -86,15 +86,17 @@ class SectionsScreen extends ConsumerWidget {
             backgroundColor: Colors.transparent,
             elevation: 0,
             automaticallyImplyLeading: false,
-            toolbarHeight: 56,
+            toolbarHeight: 62,
             titleSpacing: 18,
             centerTitle: false,
             title: Text('الأقسام',
                 style: TextStyle(
                     fontFamily: AppTypography.classicArabic,
-                    fontSize: 26,
+                    fontSize: 24,
                     fontWeight: FontWeight.w700,
-                    height: 1.2,
+                    // Amiri's ascenders run past its em box, so the line needs
+                    // headroom or the bar clips the top of the word.
+                    height: 1.6,
                     color: AppColors.textPrimary)),
             actions: [
               _RoundAction(

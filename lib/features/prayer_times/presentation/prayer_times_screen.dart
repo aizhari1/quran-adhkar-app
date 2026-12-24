@@ -297,7 +297,7 @@ class PrayerTimesScreen extends ConsumerWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text('مواقيت الصلاة',
-            style: const TextStyle(
+            style: TextStyle(
                 fontFamily: AppTypography.classicArabic,
                 fontSize: 26,
                 fontWeight: FontWeight.w700,

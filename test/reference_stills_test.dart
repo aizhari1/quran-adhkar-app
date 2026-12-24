@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:adhan/adhan.dart';
@@ -46,13 +47,22 @@ Future<void> _loadFonts() async {
   }
 }
 
-Widget _frame(Widget child) => Directionality(
-      textDirection: TextDirection.rtl,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: Ex.theme(),
-        home: Scaffold(body: child),
-      ),
+/// The app's own frame: MaterialApp with an Arabic locale and the global
+/// delegates, exactly as `lib/main.dart` builds it. Without the locale the
+/// MaterialApp resolves to English and inserts a left-to-right Directionality
+/// above every screen, which mirrors the dock — the outer Directionality in a
+/// test does not reach inside MaterialApp.
+Widget _frame(Widget child) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: Ex.theme(),
+      locale: const Locale('ar'),
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      home: Scaffold(body: child),
     );
 
 TextStyle _display(double size, {Color color = Ex.ink}) => TextStyle(

@@ -275,7 +275,7 @@ class Dock extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
           color: onDark ? Ex.greenDeep : Ex.groundLift,
           borderRadius: BorderRadius.circular(Ex.rDock),

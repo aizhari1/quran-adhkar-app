@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/expressive.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_typography.dart';
 import '../../features/home/presentation/home_screen.dart';
@@ -591,24 +592,29 @@ class AppBottomNav extends ConsumerWidget {
       if (location.startsWith(items[i].$1)) index = i;
     }
 
+    // The expressive dock: cream, floating, one filled pill on the active
+    // destination, labels under every icon. Same six entries, same routes, same
+    // taps — only the skin changed.
+    final dark = AppColors.isDark;
+    final surface = dark ? Ex.greenDeep : Ex.groundLift;
+    final activeFill = dark ? Ex.goldLight : Ex.green;
+    final activeInk = dark ? Ex.greenDeep : Ex.groundLift;
+    final restInk = dark ? Ex.goldLight : Ex.mist;
+
     return SafeArea(
       minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       child: Container(
         height: 66,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
+          color: surface,
+          borderRadius: BorderRadius.circular(Ex.rDock),
+          boxShadow: const [
             BoxShadow(
-              color: Colors.black.withOpacity(AppColors.isDark ? 0.35 : 0.10),
-              blurRadius: 26,
-              offset: const Offset(0, 10),
-            ),
+                color: Color(0x26000000), blurRadius: 24, offset: Offset(0, 12))
           ],
         ),
-        child: GlassSurface(
-          radius: 24,
-          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
-          child: Row(
+        child: Row(
           children: [
             for (var i = 0; i < items.length; i++)
               Expanded(
@@ -620,9 +626,7 @@ class AppBottomNav extends ConsumerWidget {
                     curve: Curves.easeOutCubic,
                     margin: const EdgeInsets.symmetric(horizontal: 1),
                     decoration: BoxDecoration(
-                      color: i == index
-                          ? AppColors.deepEmerald
-                          : Colors.transparent,
+                      color: i == index ? activeFill : Colors.transparent,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Column(
@@ -633,8 +637,8 @@ class AppBottomNav extends ConsumerWidget {
                           size: 19.5,
                           strokeWidth: i == index ? 1.85 : 1.6,
                           color: i == index
-                              ? AppColors.warmIvory
-                              : AppColors.textSecondary.withOpacity(0.62),
+                              ? activeInk
+                              : restInk.withOpacity(0.85),
                         ),
                         const SizedBox(height: 3),
                         Text(
@@ -643,14 +647,12 @@ class AppBottomNav extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 10,
+                            fontSize: 9.5,
                             height: 1.15,
                             fontWeight: i == index
-                                ? FontWeight.w600
+                                ? FontWeight.w700
                                 : FontWeight.w500,
-                            color: i == index
-                                ? AppColors.warmIvory
-                                : AppColors.textSecondary.withOpacity(0.72),
+                            color: i == index ? activeInk : restInk,
                           ),
                         ),
                       ],
@@ -661,7 +663,5 @@ class AppBottomNav extends ConsumerWidget {
           ],
         ),
       ),
-      ),
     );
-  }
 }

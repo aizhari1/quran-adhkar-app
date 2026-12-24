@@ -557,39 +557,42 @@ class _MainShellState extends State<MainShell> {
       },
       child: Scaffold(
         body: widget.child,
-        bottomNavigationBar: const _AppBottomNav(),
+        bottomNavigationBar: AppBottomNav(
+            location: GoRouterState.of(context).uri.toString()),
       ),
     );
   }
 }
 
-class _AppBottomNav extends ConsumerWidget {
-  const _AppBottomNav();
+/// The app's five doors plus the audio library.
+///
+/// Six is the most this bar holds at a phone's width without the labels
+/// crowding, so the extra seat went to the audio library — he asked for it
+/// there — and nothing moved out: «الأقسام» is the only door to the sections
+/// that are not in the bar, and folding it away would bury them.
+class AppBottomNav extends ConsumerWidget {
+  const AppBottomNav({super.key, required this.location});
+
+  final String location;
+
+  static const items = [
+    ('/home', AppIcon.home, 'الرئيسية'),
+    ('/prayer', AppIcon.prayer, 'الصلاة'),
+    ('/quran', AppIcon.quran, 'المصحف'),
+    ('/adhkar', AppIcon.adhkar, 'الأذكار'),
+    ('/audio', AppIcon.headphones, 'الصوتيات'),
+    ('/sections', AppIcon.sections, 'الأقسام'),
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final location = GoRouterState.of(context).uri.toString();
-    final index = location.startsWith('/prayer')
-        ? 1
-        : location.startsWith('/quran')
-            ? 2
-            : location.startsWith('/adhkar')
-                ? 3
-                : location.startsWith('/sections') ||
-                        location.startsWith('/tasbeeh')
-                    ? 4
-                    : 0;
-
-    const items = [
-      ('/home', AppIcon.home, 'الرئيسية'),
-      ('/prayer', AppIcon.prayer, 'الصلاة'),
-      ('/quran', AppIcon.quran, 'المصحف'),
-      ('/adhkar', AppIcon.adhkar, 'الأذكار'),
-      ('/sections', AppIcon.sections, 'الأقسام'),
-    ];
+    var index = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (location.startsWith(items[i].$1)) index = i;
+    }
 
     return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       child: Container(
         height: 66,
         decoration: BoxDecoration(
@@ -604,7 +607,7 @@ class _AppBottomNav extends ConsumerWidget {
         ),
         child: GlassSurface(
           radius: 24,
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
           child: Row(
           children: [
             for (var i = 0; i < items.length; i++)
@@ -615,7 +618,7 @@ class _AppBottomNav extends ConsumerWidget {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 260),
                     curve: Curves.easeOutCubic,
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    margin: const EdgeInsets.symmetric(horizontal: 1),
                     decoration: BoxDecoration(
                       color: i == index
                           ? AppColors.deepEmerald
@@ -627,7 +630,7 @@ class _AppBottomNav extends ConsumerWidget {
                       children: [
                         AppIconView(
                           items[i].$2,
-                          size: 21,
+                          size: 19.5,
                           strokeWidth: i == index ? 1.85 : 1.6,
                           color: i == index
                               ? AppColors.warmIvory

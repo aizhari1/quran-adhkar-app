@@ -306,6 +306,7 @@ class AudioNow {
     required this.surah,
     required this.surahs,
     required this.localFile,
+    this.playing = false,
   });
 
   final AudioReciter reciter;
@@ -316,7 +317,20 @@ class AudioNow {
   final List<int> surahs;
   final File? localFile;
 
+  /// Whether the player is running. It rides in the state rather than beside
+  /// it so every screen that shows the button agrees on which way it faces.
+  final bool playing;
+
   bool get offline => localFile != null;
+
+  AudioNow copyWith({bool? playing}) => AudioNow(
+        reciter: reciter,
+        edition: edition,
+        surah: surah,
+        surahs: surahs,
+        localFile: localFile,
+        playing: playing ?? this.playing,
+      );
 
   String get surahName {
     for (final meta in allSurahs) {
@@ -336,9 +350,6 @@ class AudioPlayback extends StateNotifier<AudioNow?> {
 
   final Future<AudioStore> _store;
   final AudioPlayer player = AudioPlayer();
-  bool _playing = false;
-
-  bool get playing => _playing;
 
   Future<void> play({
     required AudioReciter reciter,
@@ -363,31 +374,28 @@ class AudioPlayback extends StateNotifier<AudioNow?> {
         await player.setUrl(edition.urlFor(surah).toString());
       }
       await player.play();
-      _playing = true;
-      notifyListeners();
+      state = state?.copyWith(playing: true);
     } catch (_) {
-      _playing = false;
-      notifyListeners();
+      state = state?.copyWith(playing: false);
       rethrow;
     }
   }
 
   Future<void> toggle() async {
-    if (_playing) {
+    final now = state;
+    if (now == null) return;
+    if (now.playing) {
       await player.pause();
-      _playing = false;
+      state = now.copyWith(playing: false);
     } else {
       await player.play();
-      _playing = true;
+      state = now.copyWith(playing: true);
     }
-    notifyListeners();
   }
 
   Future<void> stop() async {
     await player.stop();
-    _playing = false;
     state = null;
-    notifyListeners();
   }
 
   Future<void> step(int surah) async {

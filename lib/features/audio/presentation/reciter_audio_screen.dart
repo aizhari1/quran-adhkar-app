@@ -105,16 +105,19 @@ class _ReciterAudioScreenState extends ConsumerState<ReciterAudioScreen> {
           if (reciter == null) {
             return const Center(child: Text('القارئ مش موجود'));
           }
-          final edition = _edition ?? reciter.primary;
+          // Held in a final local: a captured nullable is not promoted inside
+          // the item builders below.
+          final reader = reciter;
+          final edition = _edition ?? reader.primary;
           return CustomScrollView(
             slivers: [
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
                 sliver: SliverToBoxAdapter(
-                  child: _Header(reciter: reciter),
+                  child: _Header(reciter: reader),
                 ),
               ),
-              if (reciter.editions.length > 1)
+              if (reader.editions.length > 1)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                   sliver: SliverToBoxAdapter(
@@ -122,7 +125,7 @@ class _ReciterAudioScreenState extends ConsumerState<ReciterAudioScreen> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final e in reciter.editions)
+                        for (final e in reader.editions)
                           _EditionChip(
                             label: e.style,
                             selected: e.id == edition.id,
@@ -152,21 +155,21 @@ class _ReciterAudioScreenState extends ConsumerState<ReciterAudioScreen> {
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, i) {
                     final surah = edition.surahs[i];
-                    final saved = store?.find(reciter!.id, edition.id, surah);
-                    final isNow = now?.surah == surah &&
-                        now?.reciter.id == reciter.id &&
-                        now?.edition.id == edition.id;
+                    final saved = store?.find(reader.id, edition.id, surah);
+                    final isNow = now != null &&
+                        now.surah == surah &&
+                        now.reciter.id == reader.id &&
+                        now.edition.id == edition.id;
                     return _SurahRow(
                       surah: surah,
                       name: _surahName(surah),
                       savedBytes: saved?.bytes,
                       progress: _progress[surah],
                       busy: _busy.contains(surah),
-                      playing: isNow &&
-                          ref.read(audioPlaybackProvider.notifier).playing,
+                      playing: isNow && now.playing,
                       onPlay: () async {
                         await ref.read(audioPlaybackProvider.notifier).play(
-                              reciter: reciter!,
+                              reciter: reader,
                               edition: edition,
                               surah: surah,
                             );
@@ -175,7 +178,7 @@ class _ReciterAudioScreenState extends ConsumerState<ReciterAudioScreen> {
                       },
                       onToggle: () =>
                           ref.read(audioPlaybackProvider.notifier).toggle(),
-                      onDownload: () => _download(reciter!, edition, surah),
+                      onDownload: () => _download(reader, edition, surah),
                       onDelete: saved == null ? null : () => _delete(saved),
                     );
                   },
@@ -365,7 +368,7 @@ class _SurahRow extends StatelessWidget {
             IconButton(
               tooltip: 'امسحها من التليفون',
               onPressed: onDelete,
-              icon: const Icon(Icons.offline_pin,
+              icon: Icon(Icons.offline_pin,
                   size: 20, color: AppColors.mutedGreen),
             )
           else

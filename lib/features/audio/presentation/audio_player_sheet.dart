@@ -141,10 +141,10 @@ class _AudioPlayerSheetState extends ConsumerState<AudioPlayerSheet> {
                 ),
                 const SizedBox(width: 14),
                 IconButton(
-                  tooltip: playback.playing ? 'وقف' : 'كمّل',
+                  tooltip: now.playing ? 'وقف' : 'كمّل',
                   onPressed: playback.toggle,
                   icon: Icon(
-                      playback.playing
+                      now.playing
                           ? Icons.pause_circle_filled
                           : Icons.play_circle_fill,
                       size: 54,

@@ -378,7 +378,8 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
               // The drawn arch, at the foot of the card, where the references
               // put their photograph. Words sit above it.
               Positioned.fill(
-                child: CustomPaint(painter: ArchOrnament()),
+                child: CustomPaint(
+                  painter: ArchOrnament(opacity: 0.5, feetOnly: true)),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),

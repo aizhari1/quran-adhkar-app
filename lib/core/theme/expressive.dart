@@ -372,15 +372,25 @@ class ArchHead extends StatelessWidget {
 }
 
 class ArchOrnament extends CustomPainter {
+  ArchOrnament({this.opacity = 1, this.feetOnly = false});
+
+  /// Overall strength. A card that carries words over the ornament uses a
+  /// fraction of it, so the drawing never competes with the text.
+  final double opacity;
+
+  /// Draw only the feet of the arches, low in the frame: what a card wants
+  /// behind its bottom edge rather than a full silhouette behind its middle.
+  final bool feetOnly;
+
   @override
   void paint(Canvas canvas, Size size) {
     // A horizon of arches at the foot of the head: ornament where the
     // references put a photograph, and out of the way of the words above it.
-    final wash = Paint()..color = Ex.groundLift.withOpacity(0.13);
+    final wash = Paint()..color = Ex.groundLift.withOpacity(0.13 * opacity);
     final edge = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
-      ..color = Ex.goldLight.withOpacity(0.45);
+      ..color = Ex.goldLight.withOpacity(0.45 * opacity);
 
     void arch(double cx, double width, double height) {
       final half = width / 2;
@@ -397,21 +407,23 @@ class ArchOrnament extends CustomPainter {
       canvas.drawPath(path, edge);
     }
 
-    arch(size.width * 0.16, size.width * 0.30, size.height * 0.34);
-    arch(size.width * 0.50, size.width * 0.36, size.height * 0.52);
-    arch(size.width * 0.84, size.width * 0.30, size.height * 0.34);
+    final reach = feetOnly ? 0.22 : 1.0;
+    arch(size.width * 0.16, size.width * 0.30, size.height * 0.34 * reach);
+    arch(size.width * 0.50, size.width * 0.36, size.height * 0.52 * reach);
+    arch(size.width * 0.84, size.width * 0.30, size.height * 0.34 * reach);
 
     // A ring of light behind the middle arch, the way the references put a
     // glow under their hero numbers.
-    canvas.drawCircle(
+    if (!feetOnly) canvas.drawCircle(
         Offset(size.width * 0.50, size.height * 0.52),
         size.width * 0.17,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
-          ..color = Ex.goldLight.withOpacity(0.30));
+          ..color = Ex.goldLight.withOpacity(0.30 * opacity));
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant ArchOrnament oldDelegate) =>
+      oldDelegate.opacity != opacity || oldDelegate.feetOnly != feetOnly;
 }

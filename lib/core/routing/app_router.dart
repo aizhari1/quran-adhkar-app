@@ -665,3 +665,4 @@ class AppBottomNav extends ConsumerWidget {
       ),
     );
 }
+  }

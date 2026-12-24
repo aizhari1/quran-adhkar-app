@@ -63,6 +63,38 @@ class AyahMap {
     }
     return AyahHit(line: int.parse(key), candidates: ayahs);
   }
+
+  /// The vertical span of one printed line, as fractions of the page height.
+  List<double>? bandOf(int page, int line) {
+    final entry = _pages['$page'];
+    final bands = entry?['_b'] as Map<String, dynamic>?;
+    final raw = bands?['$line'];
+    if (raw is! List || raw.length != 2) return null;
+    return [(raw[0] as num).toDouble(), (raw[1] as num).toDouble()];
+  }
+
+  /// The lines an ayah is printed on, in page order. Empty when the page does
+  /// not carry that ayah at all.
+  List<int> linesOf(int page, AyahRef ref) {
+    final entry = _pages['$page'];
+    final lines = entry?['_l'] as Map<String, dynamic>?;
+    if (lines == null) return const [];
+    final out = <int>[];
+    for (final e in lines.entries) {
+      final raw = e.value;
+      if (raw is! List) continue;
+      final carries = raw.any((p) {
+        if (p is! List || p.length < 2) return false;
+        return (p[0] as num).toInt() == ref.surah &&
+            (p[1] as num).toInt() == ref.ayah;
+      });
+      if (!carries) continue;
+      final line = int.tryParse(e.key);
+      if (line != null) out.add(line);
+    }
+    out.sort();
+    return out;
+  }
 }
 
 /// What a tap on a line means: one ayah when the line carries one, otherwise a

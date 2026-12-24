@@ -15,6 +15,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/back_text_button.dart';
 import '../../data/last_page.dart';
 import '../data/ayah_map.dart';
+import '../data/ayah_x.dart';
 import 'ayah_actions_sheet.dart';
 import '../../data/recitation_repository.dart';
 import '../../khatma/presentation/khatma_screen.dart';
@@ -54,6 +55,16 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
   bool _playingAudio = false;
   int _audioRequest = 0;
 
+  /// The ayahs of the page being recited, in the order the clips play, so the
+  /// player's current clip can be turned back into the ayah under it.
+  List<AyahRef> _pageAyahs = const [];
+  StreamSubscription<int?>? _indexSub;
+
+  /// The ayah the recitation is on, and the ayah a tap just landed on. One of
+  /// them, never both, is what the page draws a band over.
+  AyahRef? _playingAyah;
+  AyahRef? _tappedAyah;
+
   @override
   void initState() {
     super.initState();
@@ -79,12 +90,16 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
     final events = _audioEvents;
     _audioEvents = null;
     _player = null;
+    final indexSub = _indexSub;
+    _indexSub = null;
     if (events != null) unawaited(events.cancel());
+    if (indexSub != null) unawaited(indexSub.cancel());
     if (player != null) unawaited(player.dispose());
     if (updateUi && mounted && (_loadingAudio || _playingAudio)) {
       setState(() {
         _loadingAudio = false;
         _playingAudio = false;
+        _playingAyah = null;
       });
     }
   }
@@ -114,10 +129,22 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
           reciter.id, page, [for (final row in rows) '${row[0]}:${row[1]}']);
       if (!current()) return;
       final player = _player = AudioPlayer();
+      _pageAyahs = [
+        for (final row in rows)
+          AyahRef(
+              surah: (row[0] as num).toInt(), ayah: (row[1] as num).toInt()),
+      ];
       await player.setAudioSource(ConcatenatingAudioSource(children: [
         for (final url in clips) AudioSource.uri(url),
       ]));
       if (!current()) return;
+      // The clip that is playing names the ayah: the page's clips were built in
+      // the page's ayah order, so the index is the position in _pageAyahs.
+      _indexSub = player.currentIndexStream.listen((index) {
+        if (!current() || index == null) return;
+        if (index < 0 || index >= _pageAyahs.length) return;
+        setState(() => _playingAyah = _pageAyahs[index]);
+      });
       setState(() {
         _loadingAudio = false;
         _playingAudio = true;
@@ -255,10 +282,19 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
           itemCount: pageCount,
           onPageChanged: (i) {
             _stopAudio();
-            setState(() => _page = i + 1);
+            setState(() {
+              _page = i + 1;
+              _tappedAyah = null;
+            });
             ref.read(lastPageProvider.notifier).save(i + 1);
           },
-                itemBuilder: (context, i) => _PageSheet(page: i + 1),
+                itemBuilder: (context, i) => MushafPageSheet(
+                  page: i + 1,
+                  highlight: i + 1 == _page ? (_tappedAyah ?? _playingAyah) : null,
+                  onHighlight: (ref) {
+                    if (mounted) setState(() => _tappedAyah = ref);
+                  },
+                ),
               ),
             ),
             if (_loadingAudio || _playingAudio) _audioBar(),
@@ -383,16 +419,26 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
 /// One printed page, alone on the app's ground: the plate as published, with
 /// nothing drawn around it. He asked for it without a frame and he is right:
 /// the printed page already carries its own border and its own page number.
-class _PageSheet extends StatefulWidget {
-  const _PageSheet({required this.page});
+class MushafPageSheet extends StatefulWidget {
+  const MushafPageSheet({required this.page, this.highlight, this.onHighlight});
+
   final int page;
 
+  /// The one ayah this page draws a band over: the ayah being recited, or the
+  /// ayah a tap landed on. Never more than one.
+  final AyahRef? highlight;
+
+  /// Called with the ayah a tap resolved to, and with null when the sheet it
+  /// opened has gone away.
+  final ValueChanged<AyahRef?>? onHighlight;
+
   @override
-  State<_PageSheet> createState() => _PageSheetState();
+  State<MushafPageSheet> createState() => MushafPageSheetState();
 }
 
-class _PageSheetState extends State<_PageSheet> {
+class MushafPageSheetState extends State<MushafPageSheet> {
   AyahMap? _map;
+  AyahX? _x;
 
   @override
   void initState() {
@@ -400,6 +446,15 @@ class _PageSheetState extends State<_PageSheet> {
     AyahMap.load().then((m) {
       if (mounted) setState(() => _map = m);
     }).catchError((_) {});
+    AyahX.load().then((m) {
+      if (mounted) setState(() => _x = m);
+    }).catchError((_) {});
+  }
+
+  Future<void> _open(AyahRef target) async {
+    widget.onHighlight?.call(target);
+    await AyahActionsSheet.show(context, target);
+    if (mounted) widget.onHighlight?.call(null);
   }
 
   Future<void> _onTapUp(TapUpDetails details, Rect imageRect) async {
@@ -412,12 +467,37 @@ class _PageSheetState extends State<_PageSheet> {
     if (hit == null) return;
     final one = hit.ref;
     if (one != null) {
-      AyahActionsSheet.show(context, one);
+      await _open(one);
+      return;
+    }
+    // The line carries more than one ayah. Where the printed page let the
+    // split be measured, the position of the finger decides and the reader is
+    // not asked anything; only an unmeasured line falls back to the choice.
+    final measured = _x?.refAt(widget.page, hit.line, dx);
+    if (measured != null) {
+      await _open(measured);
       return;
     }
     final picked = await AyahLineChoiceSheet.show(context, hit.candidates);
     if (picked == null || !mounted) return;
-    AyahActionsSheet.show(context, picked);
+    await _open(picked);
+  }
+
+  /// The bands the highlighted ayah occupies, in image fractions.
+  List<AyahBand> _bands() {
+    final ref = widget.highlight;
+    final map = _map;
+    if (ref == null || map == null) return const [];
+    final bands = <AyahBand>[];
+    for (final line in map.linesOf(widget.page, ref)) {
+      final band = map.bandOf(widget.page, line);
+      if (band == null) continue;
+      final span = _x?.rangeOf(widget.page, line, ref) ??
+          _x?.extentOf(widget.page, line) ??
+          const [0.045, 0.96];
+      bands.add(AyahBand(line, band[0], band[1], span[0], span[1]));
+    }
+    return bands;
   }
 
   @override
@@ -435,6 +515,7 @@ class _PageSheetState extends State<_PageSheet> {
             final left = (constraints.maxWidth - w) / 2;
             final top = (constraints.maxHeight - h) / 2;
             final rect = Rect.fromLTWH(left, top, w, h);
+            final bands = _bands();
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTapUp: (details) => _onTapUp(details, rect),
@@ -458,6 +539,27 @@ class _PageSheetState extends State<_PageSheet> {
                       ),
                     ),
                   ),
+                  // The band sits on the printed words, not beside them: the
+                  // yellow is light enough to read the ayah through it.
+                  for (final band in bands)
+                    Positioned(
+                      left: left + band.x0 * w,
+                      top: top + band.y0 * h,
+                      width: (band.x1 - band.x0) * w,
+                      height: (band.y1 - band.y0) * h,
+                      child: IgnorePointer(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0C24B).withOpacity(0.26),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                                color: const Color(0xFFF0C24B)
+                                    .withOpacity(0.55),
+                                width: 1),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             );

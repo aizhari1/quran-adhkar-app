@@ -65,6 +65,12 @@ jobs:
       - name: Mushaf recitation bar
         run: flutter test --update-goldens test/mushaf_player_bar_still_test.dart
 
+      - name: Mushaf ayah map and highlight
+        run: flutter test test/mushaf_ayah_x_test.dart
+
+      - name: Mushaf recitation band
+        run: flutter test --update-goldens test/mushaf_highlight_still_test.dart
+
       - name: Render the stills
         run: flutter test --update-goldens test/hijri_calendar_still_test.dart
 
@@ -78,6 +84,7 @@ jobs:
             test/goldens/ayah_tafsir_sheet_390.png
             test/goldens/home_full_390.png
             test/goldens/sections_*.png
+            test/goldens/mushaf_highlight_390.png
             test/goldens/quran_library_390.png
             test/goldens/mushaf_player_bar_390.png
             test/goldens/kids_*.png

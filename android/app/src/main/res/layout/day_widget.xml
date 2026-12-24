@@ -12,7 +12,8 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:contentDescription="@null"
-        android:src="@drawable/w_bg_day" />
+        android:src="@drawable/w_bg_day"
+        android:id="@+id/day_bg" />
 
     <TextClock
         android:id="@+id/day_clock"
@@ -71,15 +72,15 @@
         </FrameLayout>
     </LinearLayout>
 
-    <TextView
+    <ImageView
         android:id="@+id/day_weekday"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:scaleType="fitCenter"
         android:layout_gravity="bottom|end"
         android:layout_marginBottom="14dp"
         android:layout_marginEnd="16dp"
         android:background="@drawable/widget_pill"
-        android:fontFamily="sans-serif"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
         android:paddingTop="5dp"

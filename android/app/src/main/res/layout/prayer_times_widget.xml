@@ -13,7 +13,8 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:contentDescription="@null"
-        android:src="@drawable/w_bg_prayer" />
+        android:src="@drawable/w_bg_prayer"
+        android:id="@+id/prayer_bg" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -55,8 +56,9 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/prayers_widget_day"
+        <ImageView
+        android:id="@+id/prayers_widget_day"
+        android:scaleType="fitCenter"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"

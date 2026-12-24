@@ -58,8 +58,9 @@
                 android:src="@drawable/w_orn_right" />
         </LinearLayout>
 
-        <TextView
+        <ImageView
             android:id="@+id/dhikrText"
+            android:scaleType="fitCenter"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"

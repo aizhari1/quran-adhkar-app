@@ -50,6 +50,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
 
         private fun render(context: Context): RemoteViews {
             val view = RemoteViews(context.packageName, R.layout.prayer_times_widget)
+            view.setFloat(R.id.prayer_bg, "setAlpha", 0.86f)
             val now = System.currentTimeMillis()
             val prayers = PrayerSchedule.read(context)
             val today = PrayerSchedule.dayKey(now)
@@ -59,7 +60,8 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             val date = HijriDate.today(context)
             view.setTextViewText(R.id.prayers_widget_hijri, date.hijri)
             view.setTextViewText(R.id.prayers_widget_greg, date.gregorian)
-            view.setTextViewText(R.id.prayers_widget_day, date.weekday)
+            view.setImageViewBitmap(R.id.prayers_widget_day,
+                WidgetText.bitmap(context, date.weekday, 96f, 0xFFFBF8EE))
 
             val active = Color.parseColor("#E7C77E")
             val plainTime = Color.parseColor("#FBF8EE")
@@ -95,7 +97,9 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             RemoteViews(context.packageName, R.layout.prayer_times_widget).apply {
                 setTextViewText(R.id.prayers_widget_hijri, "")
                 setTextViewText(R.id.prayers_widget_greg, "")
-                setTextViewText(R.id.prayers_widget_day, "—")
+                setImageViewBitmap(R.id.prayers_widget_day,
+                    WidgetText.bitmap(context, "—", 96f, 0xFFFBF8EE))
+                setFloat(R.id.prayer_bg, "setAlpha", 0.86f)
                 for ((i, key) in order.withIndex()) {
                     setTextViewText(nameIds[i], PrayerSchedule.cardLabels[key] ?: "")
                     setTextViewText(timeIds[i], "–")

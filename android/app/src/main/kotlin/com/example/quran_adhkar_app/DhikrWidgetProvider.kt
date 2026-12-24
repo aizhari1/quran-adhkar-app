@@ -143,6 +143,7 @@ class DhikrWidgetProvider : AppWidgetProvider() {
 
         private fun build(context: Context, id: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.dhikr_widget)
+            views.setFloat(R.id.dhikrBg, "setAlpha", 0.86f)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             // A redraw must never zero the day's count. The rollover runs on a
             // tap, which is the moment the count is about to change anyway.
@@ -152,7 +153,8 @@ class DhikrWidgetProvider : AppWidgetProvider() {
             val text = prefs.getString(KEY_TEXT, null)
             val percent = if (target <= 0) 0 else min(100, count * 100 / target)
 
-            views.setTextViewText(R.id.dhikrText, text ?: "أَسْتَغْفِرُ اللَّهَ")
+            views.setImageViewBitmap(R.id.dhikrText,
+                WidgetText.bitmap(context, text ?: "أَسْتَغْفِرُ اللَّهَ", 46f, 0xFFFBF8EE))
             views.setTextViewText(R.id.dhikrCount, count.toString())
             // The slash is its own view: inside one string the bidi run puts it
             // on the wrong side of the number.
@@ -196,7 +198,9 @@ class DhikrWidgetProvider : AppWidgetProvider() {
         /// written from constants so a fresh install shows a real card.
         fun defaults(context: Context): RemoteViews =
             RemoteViews(context.packageName, R.layout.dhikr_widget).apply {
-                setTextViewText(R.id.dhikrText, "أستغفر الله")
+                setImageViewBitmap(R.id.dhikrText,
+                    WidgetText.bitmap(context, "أستغفر الله", 46f, 0xFFFBF8EE))
+                setFloat(R.id.dhikrBg, "setAlpha", 0.86f)
                 setTextViewText(R.id.dhikrCount, "0")
                 setTextViewText(R.id.dhikrOf, "من 100")
                 setTextViewText(R.id.dhikrPercent, "0%")

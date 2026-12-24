@@ -57,11 +57,14 @@ class DayWidgetProvider : AppWidgetProvider() {
 
         private fun render(context: Context, id: Int): RemoteViews {
             val view = RemoteViews(context.packageName, R.layout.day_widget)
+            // Translucent card: the wallpaper reads through it, the gold stays solid.
+            view.setFloat(R.id.day_bg, "setAlpha", 0.86f)
             val line = HijriDate.today(context)
             val now = Calendar.getInstance()
             view.setTextViewText(R.id.day_month, months[now.get(Calendar.MONTH)])
             view.setTextViewText(R.id.day_number, HijriDate.arabic(now.get(Calendar.DAY_OF_MONTH)))
-            view.setTextViewText(R.id.day_weekday, "اليوم ${line.weekday}")
+            view.setImageViewBitmap(R.id.day_weekday,
+                WidgetText.bitmap(context, "اليوم ${line.weekday}", 44f, 0xFFF3EEE1))
             view.setTextViewText(R.id.day_hijri, line.hijri)
 
             val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
@@ -86,7 +89,8 @@ class DayWidgetProvider : AppWidgetProvider() {
                 setTextViewText(R.id.day_hijri, "")
                 setTextViewText(R.id.day_month, "")
                 setTextViewText(R.id.day_number, "")
-                setTextViewText(R.id.day_weekday, "")
+                setImageViewBitmap(R.id.day_weekday,
+                    WidgetText.bitmap(context, "", 44f, 0xFFF3EEE1))
             }
     }
 }

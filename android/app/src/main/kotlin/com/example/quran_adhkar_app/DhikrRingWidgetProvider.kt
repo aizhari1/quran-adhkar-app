@@ -82,6 +82,7 @@ class DhikrRingWidgetProvider : AppWidgetProvider() {
 
         private fun render(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.dhikr_ring_widget)
+            views.setFloat(R.id.ring_bg, "setAlpha", 0.86f)
             val prefs = context.getSharedPreferences(DhikrWidgetProvider.PREFS, Context.MODE_PRIVATE)
             DhikrWidgetProvider.rolloverIfNewDay(prefs)
 

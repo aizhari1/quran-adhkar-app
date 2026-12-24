@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/features/prayer_times/presentation/prayer_times_screen.dart';
+import 'package:quran_adhkar_app/features/settings/presentation/settings_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
   final loader = FontLoader(family);

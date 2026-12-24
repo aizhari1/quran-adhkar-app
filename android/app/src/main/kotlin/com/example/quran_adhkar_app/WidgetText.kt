@@ -45,13 +45,16 @@ object WidgetText {
         context: Context,
         text: String,
         sizePx: Float,
-        color: Int,
+        // Long, because every caller passes an ARGB literal and Kotlin types a
+        // literal above Int.MAX_VALUE as Long: the widget code did not compile
+        // until this took the type the callers actually write.
+        color: Long,
         maxWidthPx: Int = 900,
     ): Bitmap {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = typeface(context)
             textSize = sizePx
-            this.color = color
+            this.color = color.toInt()
         }
         val metrics = paint.fontMetrics
         val measured = ceil(paint.measureText(text)).toInt().coerceAtLeast(1)

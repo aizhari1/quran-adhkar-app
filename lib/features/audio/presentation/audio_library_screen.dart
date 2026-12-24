@@ -148,12 +148,17 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
                                   fontSize: 13,
                                   color: AppColors.textSecondary
                                       .withOpacity(0.8)),
-                              prefixIcon: AppIconView(AppIcon.search,
-                                  size: 17, color: AppColors.textSecondary),
-                              // Without this the decoration forces its 48px
-                              // minimum on the icon and the glyph draws huge.
+                              // The icon sits inside padding: the decoration's
+                              // minimum applies to the slot, not to the glyph,
+                              // which otherwise draws at the slot's size.
+                              prefixIcon: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12),
+                                child: AppIconView(AppIcon.search,
+                                    size: 17, color: AppColors.textSecondary),
+                              ),
                               prefixIconConstraints: const BoxConstraints(
-                                  minWidth: 40, minHeight: 40),
+                                  minWidth: 0, minHeight: 0),
                               border: InputBorder.none,
                               contentPadding:
                                   const EdgeInsets.symmetric(vertical: 13),

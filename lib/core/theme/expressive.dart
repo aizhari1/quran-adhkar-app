@@ -201,13 +201,19 @@ class NumberTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(number,
-                style: TextStyle(
-                    fontFamily: AppTypography.classicArabic,
-                    fontSize: 30,
-                    height: 1.05,
-                    fontWeight: FontWeight.w700,
-                    color: onTint)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(number,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                      fontFamily: AppTypography.classicArabic,
+                      fontSize: 30,
+                      height: 1.05,
+                      fontWeight: FontWeight.w700,
+                      color: onTint)),
+            ),
             const SizedBox(height: 4),
             Text(label,
                 maxLines: 1,
@@ -277,7 +283,7 @@ class Dock extends StatelessWidget {
       );
 
   Widget _raised() => Transform.translate(
-        offset: const Offset(0, -16),
+        offset: const Offset(0, -14),
         child: Container(
           width: 54,
           height: 54,
@@ -287,9 +293,9 @@ class Dock extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                  color: Color(0x38000000),
-                  blurRadius: 18,
-                  offset: Offset(0, 8))
+                  color: Color(0x33000000),
+                  blurRadius: 14,
+                  offset: Offset(0, 6))
             ],
           ),
           child: AppIconView(AppIcon.play,
@@ -340,36 +346,42 @@ class ArchHead extends StatelessWidget {
 class _ArchPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final line = Paint()
+    // A horizon of arches at the foot of the head: ornament where the
+    // references put a photograph, and out of the way of the words above it.
+    final wash = Paint()..color = Ex.groundLift.withOpacity(0.13);
+    final edge = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = Ex.goldLight.withOpacity(0.75);
-    final cx = size.width / 2;
-    final top = size.height * 0.12;
-    final base = size.height * 0.98;
-    final span = size.width * 0.26;
-    final path = Path()
-      ..moveTo(cx - span, base)
-      ..lineTo(cx - span, top + size.height * 0.34)
-      ..quadraticBezierTo(cx - span, top + size.height * 0.04, cx, top)
-      ..quadraticBezierTo(cx + span, top + size.height * 0.04, cx + span,
-          top + size.height * 0.34)
-      ..lineTo(cx + span, base);
-    canvas.drawPath(path, line);
-
-    // The hanging lamp: a thread, a bowl, and a bead.
-    final thread = Paint()
       ..strokeWidth = 1
-      ..color = Ex.goldLight.withOpacity(0.5);
-    canvas.drawLine(
-        Offset(cx, top), Offset(cx, top + size.height * 0.22), thread);
-    final bowl = Rect.fromCenter(
-        center: Offset(cx, top + size.height * 0.28),
-        width: size.width * 0.075,
-        height: size.height * 0.09);
-    canvas.drawArc(bowl, 0, 3.14159, false, line);
-    canvas.drawCircle(Offset(cx, top + size.height * 0.22), 2.2,
-        Paint()..color = Ex.goldLight.withOpacity(0.85));
+      ..color = Ex.goldLight.withOpacity(0.45);
+
+    void arch(double cx, double width, double height) {
+      final half = width / 2;
+      final base = size.height;
+      final top = base - height;
+      final path = Path()
+        ..moveTo(cx - half, base)
+        ..lineTo(cx - half, top + height * 0.45)
+        ..quadraticBezierTo(cx - half, top, cx, top)
+        ..quadraticBezierTo(cx + half, top, cx + half, top + height * 0.45)
+        ..lineTo(cx + half, base)
+        ..close();
+      canvas.drawPath(path, wash);
+      canvas.drawPath(path, edge);
+    }
+
+    arch(size.width * 0.16, size.width * 0.30, size.height * 0.34);
+    arch(size.width * 0.50, size.width * 0.36, size.height * 0.52);
+    arch(size.width * 0.84, size.width * 0.30, size.height * 0.34);
+
+    // A ring of light behind the middle arch, the way the references put a
+    // glow under their hero numbers.
+    canvas.drawCircle(
+        Offset(size.width * 0.50, size.height * 0.52),
+        size.width * 0.17,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = Ex.goldLight.withOpacity(0.30));
   }
 
   @override

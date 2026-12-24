@@ -206,6 +206,55 @@ class _Home extends StatelessWidget {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 12),
+                      SoftCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const IconTile(
+                                    icon: AppIcon.bookmark, color: Ex.green),
+                                const SizedBox(width: 10),
+                                Text('حديث اليوم',
+                                    style: _ui(13, weight: FontWeight.w700)),
+                                const Spacer(),
+                                Text('رياض الصالحين · ١٢',
+                                    style: _ui(10.5, color: Ex.mist)),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                                'وعن ابن عمر رضي الله عنهما أن رسول الله ﷺ مر على رجل من الأنصار وهو يعظ أخاه في الحياء، فقال: «دعه فإن الحياء من الإيمان»',
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: _ui(13.5)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SoftCard(
+                        child: Row(
+                          children: [
+                            const IconTile(
+                                icon: AppIcon.moon, color: Ex.greenDeep),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('آية اليوم',
+                                      style: _ui(14, weight: FontWeight.w600)),
+                                  Text('البقرة · ٢٨٦',
+                                      style: _ui(11.5, color: Ex.mist)),
+                                ],
+                              ),
+                            ),
+                            AppIconView(AppIcon.next,
+                                size: 16, color: Ex.mist),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -235,6 +284,9 @@ const _reciters = [
       AppIcon.headphones),
   _Reciter('مصطفى إسماعيل', 'مرتل · ٣٫٣٧ غيغابايت · تنزيل', Ex.clay,
       AppIcon.download),
+  _Reciter('عبد الباسط عبد الصمد', 'مرتل · ٢٫٦١ غيغابايت · تنزيل', Ex.green,
+      AppIcon.mushafOpen),
+  _Reciter('محمد رفعت', 'مرتل · ٢٫٩٤ غيغابايت · تنزيل', Ex.gold, AppIcon.download),
 ];
 
 class _AudioLibrary extends StatelessWidget {
@@ -374,6 +426,11 @@ const _hits = [
     'صحيح مسلم',
     '١٩٠٧',
     'إن اللهَ كتب الإحسانَ على كلِّ شيءٍ، فإذا قتلتم فأحسِنوا القِتلةَ، وإذا ذبحتم فأحسِنوا الذِّبحةَ',
+  ),
+  (
+    'سنن الترمذي',
+    '٢٥١٧',
+    'قل آمنتُ بالله ثم استقم، قالها لمن سأله عن الإسلام أن يقولها ولا يستزيد',
   ),
 ];
 

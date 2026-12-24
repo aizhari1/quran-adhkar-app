@@ -150,6 +150,10 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
                                       .withOpacity(0.8)),
                               prefixIcon: AppIconView(AppIcon.search,
                                   size: 17, color: AppColors.textSecondary),
+                              // Without this the decoration forces its 48px
+                              // minimum on the icon and the glyph draws huge.
+                              prefixIconConstraints: const BoxConstraints(
+                                  minWidth: 40, minHeight: 40),
                               border: InputBorder.none,
                               contentPadding:
                                   const EdgeInsets.symmetric(vertical: 13),
@@ -381,9 +385,7 @@ class ReciterCard extends StatelessWidget {
                       fontSize: 11.5,
                       height: 1.35,
                       fontWeight: FontWeight.w700,
-                      color: photo != null
-                          ? Colors.white
-                          : AppColors.textPrimary,
+                      color: Colors.white,
                       shadows: photo != null
                           ? const [
                               Shadow(color: Color(0x99000000), blurRadius: 6)
@@ -424,14 +426,14 @@ class _TypeGround extends StatelessWidget {
   Widget build(BuildContext context) {
     final letter = reciter.name.characters.first;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      // A dark ground of its own, whatever the app's theme: the shelf is a
+      // hall of readers, and the wash of green with the letter in gold is what
+      // makes it read as one place rather than a row of empty cards.
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [
-            AppColors.deepEmerald.withOpacity(0.20),
-            AppColors.cardDark,
-          ],
+          colors: [Color(0xFF2C4230), Color(0xFF17251E)],
         ),
       ),
       child: Stack(
@@ -445,7 +447,7 @@ class _TypeGround extends StatelessWidget {
                   fontFamily: AppTypography.classicArabic,
                   fontSize: 74,
                   height: 1.0,
-                  color: AppColors.mutedGold.withOpacity(0.16)),
+                  color: const Color(0xFFE4BF71).withOpacity(0.22)),
             ),
           ),
           Positioned(
@@ -454,7 +456,7 @@ class _TypeGround extends StatelessWidget {
             bottom: 30,
             child: Container(
               height: 1,
-              color: AppColors.mutedGold.withOpacity(0.35),
+              color: const Color(0xFFE4BF71).withOpacity(0.35),
             ),
           ),
         ],

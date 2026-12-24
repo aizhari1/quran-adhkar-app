@@ -26,6 +26,9 @@ Future<void> _loadFont(String family, List<String> paths) async {
 
 Future<void> _loadFonts() async {
   await _loadFont('ScheherazadeNew', ['assets/fonts/ScheherazadeNew-Regular.ttf']);
+  // The page title is set in Amiri like the other screen heads; without it the
+  // still paints the title as empty boxes.
+  await _loadFont('Amiri', ['assets/fonts/Amiri-Regular.ttf']);
   await _loadFont('IBMPlexSansArabic', [
     'assets/fonts/IBMPlexSansArabic-Regular.ttf',
     'assets/fonts/IBMPlexSansArabic-Medium.ttf',
@@ -73,13 +76,15 @@ void main() {
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/mushaf_page_586.png'));
 
-    await tester.fling(find.byType(PageView), const Offset(-320, 0), 900);
-    for (var i = 0; i < 8; i++) {
-      await tester.runAsync(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 250));
-      });
-      await tester.pump(const Duration(milliseconds: 80));
-    }
+    // A drag rather than a fling: the page turn has to be settled before the
+    // title can be read, and a fling's momentum under the test clock never
+    // reaches its end.
+    await tester.drag(find.byType(PageView), const Offset(-340, 0));
+    await tester.pump();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.textContaining('٥٨٧'), findsWidgets,
         reason: 'the swipe should have moved to the next page');
   });

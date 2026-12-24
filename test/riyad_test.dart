@@ -52,8 +52,11 @@ void main() {
         as Map<String, dynamic>;
     final chapters = raw['chapters'] as List<dynamic>;
     expect(chapters.length, 20);
-    expect((chapters.first as Map<String, dynamic>)['title'],
-        contains('الأدب'));
+    final titles = [
+      for (final c in chapters) (c as Map<String, dynamic>)['title'] as String
+    ];
+    expect(titles.first, contains('المقدمات'));
+    expect(titles.any((t) => t.contains('الأدب')), isTrue);
     // No باب headings: the data does not carry them, so none are invented.
     expect(raw['collection']['source_note'], contains('لم تُخترع'));
   });

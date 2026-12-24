@@ -63,9 +63,16 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
+        elevation: 0,
+        scrolledUnderElevation: 0,
         leading: const BackTextButton(),
         leadingWidth: 96,
-        title: const Text('المكتبة الصوتية'),
+        title: Text('المكتبة الصوتية',
+            style: TextStyle(
+                fontFamily: AppTypography.classicArabic,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary)),
         centerTitle: true,
         actions: [
           IconButton(

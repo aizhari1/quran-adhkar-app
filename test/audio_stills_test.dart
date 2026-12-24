@@ -99,7 +99,10 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
-    await expectLater(find.byType(AudioLibraryScreen),
+    // Capture the whole app, not just the screen subtree: the screen's own
+    // Scaffold is transparent, so a subtree capture loses the paper ground
+    // and the still stops being a picture of what the phone shows.
+    await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/audio_library_390.png'));
   });
 

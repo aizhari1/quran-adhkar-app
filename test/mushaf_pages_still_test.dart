@@ -79,7 +79,9 @@ void main() {
     // A drag rather than a fling: the page turn has to be settled before the
     // title can be read, and a fling's momentum under the test clock never
     // reaches its end.
-    await tester.drag(find.byType(PageView), const Offset(-340, 0));
+    // The page turns to the right, the way an Arabic page is turned: the
+    // reader drags the sheet from the left towards the right.
+    await tester.drag(find.byType(PageView), const Offset(340, 0));
     await tester.pump();
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 400));

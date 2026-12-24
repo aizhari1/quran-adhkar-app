@@ -228,14 +228,15 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
           child: Text('المصحف · صفحة ${arabicDigits(_page)}',
               style: TextStyle(
                   fontFamily: AppTypography.classicArabic,
-                  fontSize: 22,
+                  fontSize: 24,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary)),
         ),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.search, size: 22),
+            icon: const AppIconView(AppIcon.search,
+                size: 22, color: AppColors.textPrimary),
             tooltip: 'دور في المصحف',
             onPressed: () => context.push('/quransearch'),
           ),
@@ -266,6 +267,8 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
           ),
           PopupMenuButton<String>(
             tooltip: 'خيارات',
+            icon: AppIconView(AppIcon.more,
+                size: 22, color: AppColors.textPrimary),
             onSelected: (value) {
               if (value == 'jump') _pickPage();
             },

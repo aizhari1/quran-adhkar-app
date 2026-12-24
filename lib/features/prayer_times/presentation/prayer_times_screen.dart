@@ -11,6 +11,9 @@ import '../../../core/place/place_index.dart';
 import '../data/cities.dart';
 import 'prayer_day_panel.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/expressive.dart';
 import '../../settings/presentation/settings_screen.dart';
 
 class PrayerTimesState {
@@ -290,7 +293,15 @@ class PrayerTimesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مواقيت الصلاة'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: const Text('مواقيت الصلاة',
+            style: TextStyle(
+                fontFamily: AppTypography.classicArabic,
+                fontSize: 26,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary)),
         actions: [
           if (state.isLoadingLocation)
             const Padding(
@@ -320,20 +331,29 @@ class PrayerTimesScreen extends ConsumerWidget {
               timeZone: state.timeZone,
               onDateChange: notifier.setDate),
           const SizedBox(height: 12),
-          Card(
-              color: AppColors.glass,
-              margin: EdgeInsets.zero,
-              child: ListTile(
-                leading: Icon(Icons.location_on_outlined,
-                    color: AppColors.mutedGold),
-                title: Text(state.cityName),
-                subtitle: state.locationError == null
-                    ? null
-                    : Text(state.locationError!),
-                trailing: TextButton(
-                    onPressed: () => _pickCity(context, notifier),
-                    child: const Text('تغيير المدينة')),
-              )),
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.glassFill,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: AppColors.cardShadow,
+            ),
+            child: ListTile(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
+              leading: const IconTile(
+                  icon: AppIcon.mosqueDoor, color: Ex.green),
+              title: Text(state.cityName,
+                  style: const TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontWeight: FontWeight.w700)),
+              subtitle: state.locationError == null
+                  ? null
+                  : Text(state.locationError!),
+              trailing: TextButton(
+                  onPressed: () => _pickCity(context, notifier),
+                  child: const Text('تغيير المدينة')),
+            ),
+          ),
         ],
       ),
     );

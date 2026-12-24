@@ -429,7 +429,11 @@ class _TypeGround extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final letter = reciter.name.characters.first;
+    // The family name, not the first letter: every reader here is محمد or
+    // محمود, so a monogram made six identical cards. The family name differs
+    // and is what a reader actually calls them.
+    final words = reciter.name.split(' ').where((w) => w.isNotEmpty).toList();
+    final mark = words.isEmpty ? reciter.name : words.last;
     return DecoratedBox(
       // A dark ground of its own, whatever the app's theme: the shelf is a
       // hall of readers, and the wash of green with the letter in gold is what
@@ -444,15 +448,19 @@ class _TypeGround extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
-            top: -6,
-            right: 2,
+            top: 16,
+            right: 8,
+            left: 8,
             child: Text(
-              letter,
+              mark,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                   fontFamily: AppTypography.classicArabic,
-                  fontSize: 74,
-                  height: 1.0,
-                  color: const Color(0xFFE4BF71).withOpacity(0.22)),
+                  fontSize: 30,
+                  height: 1.2,
+                  color: const Color(0xFFE4BF71).withOpacity(0.30)),
             ),
           ),
           Positioned(

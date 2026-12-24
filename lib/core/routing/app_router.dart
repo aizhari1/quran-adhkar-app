@@ -43,6 +43,8 @@ import '../../features/content_filter/presentation/content_filter_screen.dart';
 import '../../features/hijri/presentation/hijri_calendar_screen.dart';
 import '../../features/screen_cover/presentation/cover_preview_screen.dart';
 import '../../features/hadith/presentation/hadith_detail_screen.dart';
+import '../../features/audio/presentation/audio_library_screen.dart';
+import '../../features/audio/presentation/reciter_audio_screen.dart';
 import '../../features/kutub/presentation/kutub_screen.dart';
 import '../../features/kutub/presentation/kutub_book_screen.dart';
 import '../../features/kutub/presentation/kutub_hadith_screen.dart';
@@ -350,6 +352,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/hadith/:n',
         builder: (context, state) => HadithDetailScreen(
           number: int.tryParse(state.pathParameters['n'] ?? '') ?? 1,
+        ),
+      ),
+      GoRoute(
+        path: '/audio',
+        builder: (context, state) => const AudioLibraryScreen(),
+      ),
+      GoRoute(
+        path: '/audio/saved',
+        builder: (context, state) => const SavedAudioScreen(),
+      ),
+      GoRoute(
+        path: '/audio/:id',
+        builder: (context, state) => ReciterAudioScreen(
+          reciterId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
         ),
       ),
       GoRoute(

@@ -72,6 +72,8 @@ class SectionsScreen extends ConsumerWidget {
           AppIcon.heart, '/kids'),
       _Section('الكتب الستة', 'البخاري ومسلم والسنن الأربعة، كاملة وبلا إنترنت',
           AppIcon.quran, '/kutub'),
+      _Section('المكتبة الصوتية', 'قراء الإذاعة المصرية، مرتل ومجوّد، تتحمّل وتشتغل '
+          'من غير نت', AppIcon.headphones, '/audio'),
     ]),
   ];
 

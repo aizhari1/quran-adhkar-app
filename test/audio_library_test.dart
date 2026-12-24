@@ -1,0 +1,68 @@
+// The audio library's catalogue parsing and the numbers it shows, on a saved
+// answer from mp3quran so the test never touches the network.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:quran_adhkar_app/features/audio/data/audio_library.dart';
+import 'package:quran_adhkar_app/features/audio/presentation/audio_library_screen.dart';
+
+const _sample = '''
+{"reciters":[
+ {"id":118,"name":"محمود خليل الحصري","moshaf":[
+   {"id":6,"name":"حفص عن عاصم - مرتل","server":"https://cdn.mp3quran.net/audio/mahmoud-husary/r6/","surah_total":114,"surah_list":"1,2,3"},
+   {"id":7,"name":"حفص عن عاصم - المصحف المجود","server":"https://cdn.mp3quran.net/audio/mahmoud-husary/r7/","surah_total":114,"surah_list":"1,2,3"}]},
+ {"id":3,"name":"عبد الرحمن السديس","moshaf":[
+   {"id":1,"name":"حفص عن عاصم - مرتل","server":"https://cdn.mp3quran.net/audio/sudais/r1","surah_total":114,"surah_list":"1,2,3"}]}
+]}
+''';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('the catalogue keeps each edition and its surah files', () {
+    final list = parseReciters(_sample);
+    expect(list.length, 2);
+    // The radio generation comes first, whatever order the API sent.
+    expect(list.first.name, 'محمود خليل الحصري');
+    expect(list.first.isRadio, isTrue);
+    expect(list.last.isRadio, isFalse);
+    expect(list.first.editions.length, 2);
+    expect(list.first.editions.first.style, 'مرتل');
+    expect(list.first.primary.style, 'مرتل');
+    // A server without its trailing slash still builds a correct file name.
+    expect(list.last.editions.first.urlFor(2).toString(),
+        'https://cdn.mp3quran.net/audio/sudais/r1/002.mp3');
+  });
+
+  test('a size reads as a phone would say it', () {
+    expect(formatBytes(360 * 1024), contains('كيلو'));
+    expect(formatBytes(240 * 1024 * 1024), contains('ميجا'));
+    expect(formatBytes(2 * 1024 * 1024 * 1024), contains('جيجا'));
+  });
+
+  testWidgets('the library shows the reciters and the filter chips',
+      (tester) async {
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        audioCatalogueProvider.overrideWith((ref) async => parseReciters(_sample)),
+      ],
+      child: const MaterialApp(
+        home: Scaffold(body: AudioLibraryScreen()),
+      ),
+    ));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    expect(find.text('أرشيف الإذاعة'), findsOneWidget);
+    expect(find.text('قراء الرعيل الأول'), findsOneWidget);
+    expect(find.text('الجميع'), findsOneWidget);
+    expect(find.text('محمود خليل الحصري'), findsOneWidget);
+    // The default shelf is the radio generation, so the other reader is hidden.
+    expect(find.text('عبد الرحمن السديس'), findsNothing);
+  });
+}

@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_adhkar_app/features/kutub/data/hadith_fields.dart';
 
-List<Map<String, dynamic>> _book(String name) {
-  final raw = rootBundle.loadStringSync('assets/hadith/books/$name.json');
+Future<List<Map<String, dynamic>>> _book(String name) async {
+  final raw = await rootBundle.loadString('assets/hadith/books/$name.json');
   return [
     for (final h in (json.decode(raw) as Map<String, dynamic>)['hadiths'] as List)
       (h as Map).cast<String, dynamic>(),
@@ -18,18 +18,19 @@ List<Map<String, dynamic>> _book(String name) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('the narrator is the last name the isnad puts before the Prophet', () {
-    final bukhari = _book('bukhari');
+  test('the narrator is the last name the isnad puts before the Prophet',
+      () async {
+    final bukhari = await _book('bukhari');
     expect(narratorOf(bukhari[0]['t'] as String), 'عمر بن الخطاب');
     expect(narratorOf(bukhari[2]['t'] as String), 'عائشة أم المؤمنين');
-    final muslim = _book('muslim');
+    final muslim = await _book('muslim');
     final fourth = muslim.firstWhere((h) => h['n'] == 4);
     expect(narratorOf(fourth['t'] as String), 'أبي هريرة');
   });
 
-  test('a narrator is a name, never a piece of the chain', () {
+  test('a narrator is a name, never a piece of the chain', () async {
     for (final book in ['bukhari', 'tirmidhi', 'nasai']) {
-      for (final h in _book(book).take(120)) {
+      for (final h in (await _book(book)).take(120)) {
         final narrator = narratorOf(h['t'] as String);
         if (narrator == null) continue;
         expect(narrator, isNot(contains('حدثنا')));
@@ -39,19 +40,20 @@ void main() {
     }
   });
 
-  test('the grade is the book\'s own sentence, and only where it says one', () {
-    final tirmidhi = _book('tirmidhi');
+  test('the grade is the book\'s own sentence, and only where it says one',
+      () async {
+    final tirmidhi = await _book('tirmidhi');
     final sixth = tirmidhi.firstWhere((h) => h['n'] == 6);
     expect(gradeOf(sixth['t'] as String), 'هذا حديث حسن صحيح');
     // صحيح البخاري states no per-hadith grade, and the app must not make one up.
-    final bukhari = _book('bukhari');
+    final bukhari = await _book('bukhari');
     for (final h in bukhari.take(200)) {
       expect(gradeOf(h['t'] as String), isNull);
     }
   });
 
-  test('the Dorar query is the matn, not the chain', () {
-    final bukhari = _book('bukhari');
+  test('the Dorar query is the matn, not the chain', () async {
+    final bukhari = await _book('bukhari');
     final query = dorarQueryOf(bukhari[0]['t'] as String);
     expect(query, startsWith('إنما الأعمال بالنيات'));
     expect(query, isNot(contains('حدثنا')));

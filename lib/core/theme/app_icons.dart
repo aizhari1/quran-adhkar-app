@@ -35,6 +35,7 @@ enum AppIcon {
   cloud,
   food,
   kaaba,
+  pin,
   travel,
   market,
   ring,
@@ -781,6 +782,17 @@ class _AppIconPainter extends CustomPainter {
           ..lineTo(19.0, 18.2)
           ..moveTo(14.8, 15.2)
           ..lineTo(18.0, 15.2);
+      case AppIcon.pin:
+        // A place mark: a teardrop with a hole in it. It has to survive 18dp,
+        // where the mosque door's dome and minarets close into one bar.
+        path
+          ..moveTo(12, 20.8)
+          ..cubicTo(9.6, 17.6, 5.6, 13.9, 5.6, 10.0)
+          ..arcToPoint(const Offset(18.4, 10.0),
+              radius: const Radius.circular(6.4))
+          ..cubicTo(18.4, 13.9, 14.4, 17.6, 12, 20.8)
+          ..close();
+        circles.add((const Offset(12, 10.0), 2.4, false));
       case AppIcon.reset:
         // A circular arrow: an almost-closed ring with an arrowhead, so a
         // counter reset reads as the same family as everything else.

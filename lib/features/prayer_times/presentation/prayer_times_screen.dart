@@ -358,8 +358,10 @@ class PrayerTimesScreen extends ConsumerWidget {
             child: ListTile(
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20)),
+              // A pin, not the mosque door: this tile says which city, and the
+              // mosque mark closes into a bar below about 24dp.
               leading: const IconTile(
-                  icon: AppIcon.mosqueDoor, color: Ex.green, size: 46),
+                  icon: AppIcon.pin, color: Ex.green, size: 40),
               title: Text(state.cityName,
                   style: const TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,

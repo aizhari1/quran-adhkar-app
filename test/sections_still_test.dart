@@ -113,7 +113,6 @@ void main() {
         matchesGoldenFile('goldens/sections_full_$width.png'));
   });
   }
-}
 
   // The foot of the page: dragged to the end so the last group and the space
   // the dock keeps can be looked at. A still of the top only shows a heading
@@ -150,6 +149,7 @@ void main() {
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/sections_bottom_390.png'));
   });
+}
 
 /// The screen inside the shell's own dock. The dock is drawn for real rather
 /// than stood in for: a grey slab hid the fact that the real one paints six

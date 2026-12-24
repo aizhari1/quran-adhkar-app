@@ -182,7 +182,17 @@ class AdhkarScreen extends ConsumerWidget {
             return AdhkarSectionPage(list[i], returnToIndex: true);
           final featured = _featured.where((x) => x.$1 < list.length).toList();
           return Scaffold(
-            appBar: AppBar(title: const Text('الأذكار')),
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              title: Text('الأذكار',
+                  style: TextStyle(
+                      fontFamily: AppTypography.classicArabic,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary)),
+            ),
             body: CustomScrollView(slivers: [
               SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
@@ -197,7 +207,8 @@ class AdhkarScreen extends ConsumerWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 16, vertical: 14),
                               child: Row(children: [
-                                Icon(Icons.search, color: AppColors.mutedGold),
+                                AppIconView(AppIcon.search,
+                                    size: 20, color: AppColors.mutedGold),
                                 const SizedBox(width: 12),
                                 Text('ابحث في الأبواب والأذكار',
                                     style: TextStyle(

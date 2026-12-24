@@ -218,11 +218,19 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         leading: const BackTextButton(),
         leadingWidth: 96,
         title: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text('المصحف · صفحة ${arabicDigits(_page)}'),
+          child: Text('المصحف · صفحة ${arabicDigits(_page)}',
+              style: TextStyle(
+                  fontFamily: AppTypography.classicArabic,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary)),
         ),
         centerTitle: true,
         actions: [

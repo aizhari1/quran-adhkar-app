@@ -466,11 +466,6 @@ const _hits = [
     '١٩٠٧',
     'إن اللهَ كتب الإحسانَ على كلِّ شيءٍ، فإذا قتلتم فأحسِنوا القِتلةَ، وإذا ذبحتم فأحسِنوا الذِّبحةَ',
   ),
-  (
-    'سنن الترمذي',
-    '٢٥١٧',
-    'قل آمنتُ بالله ثم استقم، قالها لمن سأله عن الإسلام أن يقولها ولا يستزيد',
-  ),
 ];
 
 class _HadithSearch extends StatelessWidget {
@@ -639,6 +634,14 @@ class _HadithSearch extends StatelessWidget {
                             ),
                           ),
                         ),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        alignment: Alignment.center,
+                        child: Text('كل النتائج في الكتب الستة',
+                            style: _ui(12,
+                                weight: FontWeight.w600, color: Ex.green)),
+                      ),
                     ],
                   ),
                 ),

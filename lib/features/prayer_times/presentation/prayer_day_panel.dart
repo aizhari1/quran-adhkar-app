@@ -129,10 +129,11 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
     final lastThird = t.maghrib.add(night * 2 ~/ 3);
     final number = remaining.inSeconds.clamp(0, 86399).toInt();
     String two(int n) => n.toString().padLeft(2, '0');
-    // Hours unpadded: a padded «٠٥:٣٨:١٦» reads as a wall clock, and this is
-    // the time left, not a time of day.
-    final clock =
-        '\u2066${arabicDigits('${number ~/ 3600}:${two(number ~/ 60 % 60)}:${two(number % 60)}')}\u2069';
+    // The time left, not a clock face: hours unpadded, and no hours at all
+    // under the hour, so it reads «٣٤:٣١» and never «٠٥:٣٨:١٦» or «٠:٣٤:٣١».
+    final clock = number < 3600
+        ? '\u2066${arabicDigits('${two(number ~/ 60 % 60)}:${two(number % 60)}')}\u2069'
+        : '\u2066${arabicDigits('${number ~/ 3600}:${two(number ~/ 60 % 60)}:${two(number % 60)}')}\u2069';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
           height: 255,
@@ -145,9 +146,6 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
                 colors: [Ex.greenDeep, Color(0xFF1A2B16)]),
           ),
           child: Stack(children: [
-            Positioned.fill(
-                child: CustomPaint(
-                    painter: ArchOrnament(opacity: 0.5, feetOnly: true))),
             Positioned.fill(child: CustomPaint(painter: _PrayerArc(nextIndex))),
             PositionedDirectional(
                 top: 16,
@@ -157,7 +155,7 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontSize: 11, color: Color(0xFFE3CFAC)))),
+                        fontSize: 12, color: Color(0xFFE3CFAC)))),
             Align(
                 alignment: const Alignment(0, .49),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [

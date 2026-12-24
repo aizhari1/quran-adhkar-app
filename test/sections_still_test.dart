@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
+import 'package:quran_adhkar_app/core/routing/app_router.dart';
 import 'package:quran_adhkar_app/features/sections/presentation/sections_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -114,24 +115,16 @@ void main() {
   }
 }
 
-/// The screen with a stand-in for the shell's floating tab bar, so the render
-/// shows the same clearance the phone will.
+/// The screen inside the shell's own dock. The dock is drawn for real rather
+/// than stood in for: a grey slab hid the fact that the real one paints six
+/// icons and six labels, and hid whether the last row clears it.
 class _ScreenWithTabBar extends StatelessWidget {
   const _ScreenWithTabBar();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => const Scaffold(
         backgroundColor: Colors.transparent,
-        body: const SectionsScreen(),
-        bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-          child: Container(
-            height: 66,
-            decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.06),
-              borderRadius: BorderRadius.circular(24),
-            ),
-          ),
-        ),
+        body: SectionsScreen(),
+        bottomNavigationBar: AppBottomNav(location: '/sections'),
       );
 }

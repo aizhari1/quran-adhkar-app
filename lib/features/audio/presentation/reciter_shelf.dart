@@ -66,19 +66,21 @@ class Portrait extends StatelessWidget {
   Widget build(BuildContext context) {
     final shape = radius ?? BorderRadius.circular(size / 2);
     final photo = photoUrl;
+    // size 0 means "fill the box you were given". The featured card and the
+    // grid both stretch the portrait, and a zero-sized SizedBox drew nothing
+    // at all there, leaving the name floating over blank space.
+    final face = photo != null
+        ? Image.network(
+            photo,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => _stand(),
+          )
+        : _stand();
     return ClipRRect(
       borderRadius: shape,
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: photo != null
-            ? Image.network(
-                photo,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _stand(),
-              )
-            : _stand(),
-      ),
+      child: size > 0
+          ? SizedBox(width: size, height: size, child: face)
+          : SizedBox.expand(child: face),
     );
   }
 
@@ -98,7 +100,7 @@ class Portrait extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
                 fontFamily: AppTypography.classicArabic,
-                fontSize: size * 0.28,
+                fontSize: size > 0 ? size * 0.28 : 22,
                 color: const Color(0xFFE4BF71).withOpacity(0.85)),
           ),
         ),

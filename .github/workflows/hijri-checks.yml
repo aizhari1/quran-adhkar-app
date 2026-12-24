@@ -86,6 +86,9 @@ jobs:
       - name: Mushaf recitation band
         run: flutter test --update-goldens test/mushaf_highlight_still_test.dart
 
+      - name: Reference screens
+        run: flutter test --update-goldens test/reference_stills_test.dart
+
       - name: Render the stills
         run: flutter test --update-goldens test/hijri_calendar_still_test.dart
 
@@ -109,6 +112,7 @@ jobs:
             test/goldens/quran_library_390.png
             test/goldens/mushaf_player_bar_390.png
             test/goldens/kids_*.png
+            test/goldens/ref_*.png
             test/failures/*.png
           if-no-files-found: warn
           retention-days: 14

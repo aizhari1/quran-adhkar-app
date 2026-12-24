@@ -265,10 +265,12 @@ class _Entry extends StatelessWidget {
         Text('الأبواب', style: t.labelSmall),
         const SizedBox(height: 8),
         for (final row in const [
-          ('الأربعون النووية', '٤٢ حديثًا'),
-          ('صحيح البخاري', '٧٥٨٩ حديثًا'),
-          ('صحيح مسلم', '٧٥٦٣ حديثًا'),
-          ('جامع الترمذي', '٣٩٩٨ حديثًا'),
+          ('صحيح البخاري', '٧٥٨٩'),
+          ('صحيح مسلم', '٧٥٦٣'),
+          ('سنن أبي داود', '٥٢٧٤'),
+          ('جامع الترمذي', '٣٩٩٨'),
+          ('سنن النسائي', '٥٧٦٥'),
+          ('سنن ابن ماجه', '٤٣٤٣'),
         ])
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -285,7 +287,7 @@ class _Entry extends StatelessWidget {
                       size: 18, color: scheme.primary),
                   const SizedBox(width: 12),
                   Expanded(child: Text(row.$1, style: t.titleMedium)),
-                  Text(row.$2, style: t.bodySmall),
+                  Text('${row.$2} حديثًا', style: t.bodySmall),
                 ],
               ),
             ),
@@ -341,8 +343,21 @@ class _Results extends StatelessWidget {
 }
 
 /// Screen three: one hadith, with the three fields and the way to الدرر.
+const String _matn =
+    'حَدَّثَنَا الْحُمَيْدِيُّ عَبْدُ اللَّهِ بْنُ الزُّبَيْرِ، قَالَ: حَدَّثَنَا سُفْيَانُ، '
+    'قَالَ: حَدَّثَنَا يَحْيَى بْنُ سَعِيدٍ الْأَنْصَارِيُّ، قَالَ: أَخْبَرَنِي مُحَمَّدُ بْنُ '
+    'إِبْرَاهِيمَ التَّيْمِيُّ، أَنَّهُ سَمِعَ عَلْقَمَةَ بْنَ وَقَّاصٍ اللَّيْثِيَّ، يَقُولُ: '
+    'سَمِعْتُ عُمَرَ بْنَ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُ عَلَى الْمِنْبَرِ، قَالَ: '
+    'سَمِعْتُ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، يَقُولُ: «إِنَّمَا الْأَعْمَالُ '
+    'بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا '
+    'يُصِيبُهَا، أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا، فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ».';
+
 class _Detail extends StatelessWidget {
-  const _Detail();
+  const _Detail({this.showFields = true});
+
+  /// The screen scrolls: this is the view he lands on (the hadith, whole) and
+  /// the view after one scroll (the three fields and the way out).
+  final bool showFields;
 
   @override
   Widget build(BuildContext context) {
@@ -391,38 +406,38 @@ class _Detail extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
+        // A text face, not the mushaf face: a hadith is read as prose, and
+        // full tashkeel at body size is work rather than reading.
         Text(
-          'حَدَّثَنَا الْحُمَيْدِيُّ عَبْدُ اللَّهِ بْنُ الزُّبَيْرِ، قَالَ: حَدَّثَنَا سُفْيَانُ… إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ…',
-          style: TextStyle(
-              fontFamily: AppTypography.classicArabic,
-              fontSize: 21,
-              height: 2.0,
-              color: scheme.onSurface),
+          _matn,
+          style: t.bodyMedium!.copyWith(fontSize: 15, height: 2.0),
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            fact('الراوي', 'عمر بن الخطاب', 'آخر من سمّاه الإسناد'),
-            const SizedBox(width: 10),
-            fact('الحكم', '—', 'الكتاب لا ينصّ عليه'),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: scheme.primary,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
+        if (showFields) ...[
+          const SizedBox(height: 16),
+          Row(
             children: [
-              AppIconView(AppIcon.search, size: 18, color: scheme.onPrimary),
+              fact('الراوي', 'عمر بن الخطاب', 'آخر من سمّاه الإسناد'),
               const SizedBox(width: 10),
-              Text('الحكم والدرجة في الدرر السنية',
-                  style: t.titleMedium!.copyWith(color: scheme.onPrimary)),
+              fact('الحكم', '—', 'الكتاب لا ينصّ عليه'),
             ],
           ),
-        ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: scheme.primary,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              children: [
+                AppIconView(AppIcon.search, size: 18, color: scheme.onPrimary),
+                const SizedBox(width: 10),
+                Text('الحكم والدرجة في الدرر السنية',
+                    style: t.titleMedium!.copyWith(color: scheme.onPrimary)),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -434,7 +449,8 @@ void main() {
   final screens = {
     'entry': const _Entry(),
     'results': const _Results(),
-    'detail': const _Detail(),
+    'detail_top': const _Detail(showFields: false),
+    'detail_bottom': const _Detail(),
   };
 
   for (final entry in screens.entries) {

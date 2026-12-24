@@ -11,7 +11,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:adhan/adhan.dart';
+
+import 'package:quran_adhkar_app/core/format/arabic_numbers.dart';
 import 'package:quran_adhkar_app/core/theme/app_icons.dart';
+import 'package:quran_adhkar_app/core/time/city_clock.dart';
+import 'package:quran_adhkar_app/features/city_prayers/data/month_table.dart';
+import 'package:quran_adhkar_app/features/prayer_times/data/cities.dart';
 import 'package:quran_adhkar_app/core/theme/app_typography.dart';
 import 'package:quran_adhkar_app/core/theme/expressive.dart';
 
@@ -64,6 +70,47 @@ TextStyle _ui(double size,
         fontWeight: weight,
         color: color);
 
+/// Today on the Cairo clock, and the next of the day's prayers from the same
+/// calculation the app's own card uses. The still carries the real date and a
+/// real countdown, because a Qur'an app that misstates the day is worse than one
+/// that looks plain.
+class _Now {
+  _Now._(this.date, this.prayer, this.time, this.countdown);
+
+  factory _Now.at(DateTime instant) {
+    const city = PrayerCity('القاهرة', 30.0444, 31.2357);
+    final cairo = wallClock(instant, city.timeZone);
+    final row = monthRows(
+      city: city,
+      method: CalculationMethod.egyptian,
+      madhab: Madhab.shafi,
+      year: cairo.year,
+      month: cairo.month,
+    ).firstWhere((r) => r.date.day == cairo.day);
+    final order = <(String, DateTime)>[
+      ('الفجر', row.fajr),
+      ('الظهر', row.dhuhr),
+      ('العصر', row.asr),
+      ('المغرب', row.maghrib),
+      ('العشاء', row.isha),
+    ];
+    var next = order.firstWhere((p) => p.$2.isAfter(cairo),
+        orElse: () => ('الفجر', row.fajr.add(const Duration(days: 1))));
+    final countdown = next.$2.difference(cairo);
+    return _Now._(
+      formatDateArabic(cairo),
+      next.$1,
+      formatTimeArabic(next.$2),
+      formatCountdownArabic(countdown),
+    );
+  }
+
+  final String date;
+  final String prayer;
+  final String time;
+  final String countdown;
+}
+
 /// Small text sitting on the head's wash.
 TextStyle _onHead(double size, {FontWeight weight = FontWeight.w400}) =>
     _ui(size, weight: weight, color: Ex.groundLift);
@@ -71,7 +118,9 @@ TextStyle _onHead(double size, {FontWeight weight = FontWeight.w400}) =>
 // ── home ────────────────────────────────────────────────────────────────────
 
 class _Home extends StatelessWidget {
-  const _Home();
+  const _Home({required this.now});
+
+  final _Now now;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -91,12 +140,12 @@ class _Home extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('الجمعة ٢٦ ديسمبر', style: _onHead(12)),
+                            Text(now.date, style: _onHead(12)),
                             const SizedBox(height: 6),
-                            Text('حان وقت المغرب',
+                            Text('حان وقت ${now.prayer}',
                                 style: _display(30, color: Ex.groundLift)),
                             const SizedBox(height: 2),
-                            Text('٥:٠٣ م · بعد ٢٣ دقيقة',
+                            Text('${now.time} · بعد ${now.countdown}',
                                 style: _onHead(13)),
                             const Spacer(),
                           ],
@@ -269,24 +318,32 @@ class _Home extends StatelessWidget {
 
 // ── audio library ───────────────────────────────────────────────────────────
 
+/// One system for the mark on every card: the tile says whether the reading is
+/// on the phone, and nothing else. The style (مرتل / مجود) is a word, the size is
+/// a word, and the colour follows the style, so no two cards disagree about what
+/// their mark means.
 class _Reciter {
-  const _Reciter(this.name, this.meta, this.tint, this.icon);
+  const _Reciter(this.name, this.style, this.sizeGb, this.downloaded);
   final String name;
-  final String meta;
-  final Color tint;
-  final AppIcon icon;
+  final String style;
+  final String sizeGb;
+  final bool downloaded;
+
+  Color get tint => switch (style) {
+        'مجود' => Ex.gold,
+        'معلم' => Ex.clay,
+        _ => Ex.green,
+      };
+  AppIcon get mark => downloaded ? AppIcon.check : AppIcon.download;
+  String get meta => '$style · $sizeGb غيغابايت · ${downloaded ? "محمّل" : "لم يُنزّل"}';
 }
 
 const _reciters = [
-  _Reciter('محمد صديق المنشاوي', 'مرتل · ٢٫٣٦ غيغابايت · محمّل', Ex.green,
-      AppIcon.mushafOpen),
-  _Reciter('محمود خليل الحصري', 'مجود · ٢٫٧٧ غيغابايت · محمّل', Ex.gold,
-      AppIcon.headphones),
-  _Reciter('مصطفى إسماعيل', 'مرتل · ٣٫٣٧ غيغابايت · تنزيل', Ex.clay,
-      AppIcon.download),
-  _Reciter('عبد الباسط عبد الصمد', 'مرتل · ٢٫٦١ غيغابايت · تنزيل', Ex.green,
-      AppIcon.mushafOpen),
-  _Reciter('محمد رفعت', 'مرتل · ٢٫٩٤ غيغابايت · تنزيل', Ex.gold, AppIcon.download),
+  _Reciter('محمد صديق المنشاوي', 'مرتل', '٢٫٣٦', true),
+  _Reciter('محمود خليل الحصري', 'مجود', '٢٫٧٧', true),
+  _Reciter('مصطفى إسماعيل', 'مرتل', '٣٫٣٧', false),
+  _Reciter('عبد الباسط عبد الصمد', 'مرتل', '٢٫٦١', false),
+  _Reciter('محمد رفعت', 'مجود', '٢٫٩٤', false),
 ];
 
 class _AudioLibrary extends StatelessWidget {
@@ -340,7 +397,7 @@ class _AudioLibrary extends StatelessWidget {
                     child: SoftCard(
                       child: Row(
                         children: [
-                          IconTile(icon: r.icon, color: r.tint, size: 46),
+                          IconTile(icon: r.mark, color: r.tint, size: 46),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -510,45 +567,50 @@ class _HadithSearch extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       SizedBox(
-                        height: 66,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: _books.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
-                          itemBuilder: (_, i) => Container(
-                            width: 96,
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: i == 0 ? Ex.green : Ex.groundLift,
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: i == 0
-                                  ? null
-                                  : const [
-                                      BoxShadow(
-                                          color: Color(0x10000000),
-                                          blurRadius: 10,
-                                          offset: Offset(0, 4))
-                                    ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(_books[i].$2,
-                                    style: _display(17,
-                                        color: i == 0
-                                            ? Ex.groundLift
-                                            : Ex.ink)),
-                                const Spacer(),
-                                Text(_books[i].$1,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: _ui(10.5,
-                                        color: i == 0
-                                            ? Ex.goldLight
-                                            : Ex.mist)),
-                              ],
-                            ),
-                          ),
+                        height: 140,
+                        child: GridView.count(
+                          crossAxisCount: 3,
+                          childAspectRatio: 1.45,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            for (var i = 0; i < _books.length; i++)
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: i == 0 ? Ex.green : Ex.groundLift,
+                                  borderRadius: BorderRadius.circular(16),
+                                  boxShadow: i == 0
+                                      ? null
+                                      : const [
+                                          BoxShadow(
+                                              color: Color(0x10000000),
+                                              blurRadius: 10,
+                                              offset: Offset(0, 4))
+                                        ],
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(_books[i].$2,
+                                        maxLines: 1,
+                                        style: _display(18,
+                                            color: i == 0
+                                                ? Ex.groundLift
+                                                : Ex.ink)),
+                                    const Spacer(),
+                                    Text(_books[i].$1,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: _ui(10.5,
+                                            color: i == 0
+                                                ? Ex.goldLight
+                                                : Ex.mist)),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -611,8 +673,18 @@ class _HadithSearch extends StatelessWidget {
 void main() {
   setUpAll(_loadFonts);
 
+  final now = _Now.at(DateTime.now());
+
+  test('the still carries today, not a fixed date', () {
+    final today = wallClock(DateTime.now(), 'Africa/Cairo');
+    expect(now.date, contains(arabicDigits(today.day)));
+    expect(now.date, contains(formatDateArabic(today).split(' ')[0]));
+    expect(now.prayer, isNotEmpty);
+    expect(now.countdown, isNotEmpty);
+  });
+
   final screens = <String, Widget>{
-    'home': const _Home(),
+    'home': _Home(now: now),
     'audio': const _AudioLibrary(),
     'hadith': const _HadithSearch(),
   };

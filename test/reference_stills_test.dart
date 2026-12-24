@@ -473,7 +473,7 @@ class _HadithSearch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DockScaffold(
-        dock: const Dock(active: 2),
+        dock: const Dock(active: -1),
         child: ListView(
           padding: const EdgeInsets.only(bottom: Ex.dockInset),
               children: [

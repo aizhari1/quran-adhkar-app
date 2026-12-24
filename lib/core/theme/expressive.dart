@@ -259,17 +259,21 @@ class Dock extends StatelessWidget {
   final int active;
   final bool onDark;
 
+  /// His five destinations, the ones he navigates to daily, in his order.
+  /// Search is an action and lives in the header of the screens that have
+  /// something to search; it does not take a slot here.
   static const _items = [
     (AppIcon.home, 'الرئيسية'),
+    (AppIcon.prayer, 'الصلاة'),
     (AppIcon.quran, 'المصحف'),
-    (AppIcon.search, 'بحث'),
+    (AppIcon.adhkar, 'الأذكار'),
     (AppIcon.sections, 'الأقسام'),
   ];
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.fromLTRB(18, 0, 18, 14),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        padding: const EdgeInsets.fromLTRB(10, 9, 6, 9),
         decoration: BoxDecoration(
           color: onDark ? Ex.greenDeep : Ex.groundLift,
           borderRadius: BorderRadius.circular(Ex.rDock),
@@ -281,11 +285,10 @@ class Dock extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            for (var i = 0; i < _items.length; i++) ...[
-              if (i == 2) _raised(),
+            for (var i = 0; i < _items.length; i++)
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                 decoration: BoxDecoration(
                   color: i == active
                       ? (onDark ? Ex.goldLight : Ex.green)
@@ -299,7 +302,9 @@ class Dock extends StatelessWidget {
                         : (onDark ? Ex.goldLight : Ex.mist),
                     strokeWidth: i == active ? 1.9 : 1.6),
               ),
-            ],
+            // The raised action rides on the dock's end, so it costs no
+            // destination its place.
+            _raised(),
           ],
         ),
       );

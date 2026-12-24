@@ -125,7 +125,7 @@ void main() {
   });
 
   testWidgets('the icon set at real size', (tester) async {
-    tester.view.physicalSize = const Size(390 * 2, 200 * 2);
+    tester.view.physicalSize = const Size(390 * 2, 280 * 2);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -158,8 +158,8 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               Wrap(
-                spacing: 16,
-                runSpacing: 14,
+                spacing: 14,
+                runSpacing: 12,
                 children: [
                   for (final icon in used)
                     AppIconView(icon, size: 24, color: AppColors.textPrimary),

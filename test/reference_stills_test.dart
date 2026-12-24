@@ -145,8 +145,14 @@ class _Home extends StatelessWidget {
                             Text('حان وقت ${now.prayer}',
                                 style: _display(30, color: Ex.groundLift)),
                             const SizedBox(height: 2),
-                            Text('${now.time} · بعد ${now.countdown}',
-                                style: _onHead(13)),
+                            Row(
+                              children: [
+                                Text(now.time, style: _onHead(13)),
+                                const SizedBox(width: 6),
+                                Text('· بعد ${now.countdown}',
+                                    style: _onHead(13)),
+                              ],
+                            ),
                             const Spacer(),
                           ],
                         ),
@@ -567,10 +573,10 @@ class _HadithSearch extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       SizedBox(
-                        height: 140,
+                        height: 176,
                         child: GridView.count(
                           crossAxisCount: 3,
-                          childAspectRatio: 1.45,
+                          childAspectRatio: 1.34,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 8,
                           physics: const NeverScrollableScrollPhysics(),

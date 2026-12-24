@@ -302,6 +302,7 @@ class _Shortcuts extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
             borderRadius: BorderRadius.circular(19),
             border: Border.all(color: AppColors.glassBorder),
           ),
@@ -367,6 +368,7 @@ class _Segmented extends StatelessWidget {
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.glassBorder),
         ),
@@ -424,6 +426,7 @@ class _SurahRow extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.glassBorder),
       ),
@@ -570,6 +573,7 @@ class _PageGrid extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.glassBorder),
             ),

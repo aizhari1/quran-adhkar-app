@@ -364,14 +364,14 @@ class ArchHead extends StatelessWidget {
                   ),
                 ),
               ),
-              CustomPaint(painter: _ArchPainter()),
+              CustomPaint(painter: ArchOrnament()),
             ],
           ),
         ),
       );
 }
 
-class _ArchPainter extends CustomPainter {
+class ArchOrnament extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // A horizon of arches at the foot of the head: ornament where the

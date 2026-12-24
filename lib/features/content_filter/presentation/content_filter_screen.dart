@@ -149,6 +149,7 @@ class _SwitchCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 18, 14, 18),
       decoration: BoxDecoration(
         color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.borderLight),
       ),

@@ -260,6 +260,7 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
           color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
           border: Border.all(color: AppColors.glassBorder),
           borderRadius: BorderRadius.circular(22)),
       child: child);

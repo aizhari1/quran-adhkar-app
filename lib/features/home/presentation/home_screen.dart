@@ -13,6 +13,7 @@ import '../../quran/data/surah_metadata.dart';
 
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/expressive.dart';
 import '../../hijri/data/hijri_month.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/app_icons.dart';
@@ -159,6 +160,7 @@ class _RoundIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
       shape: CircleBorder(
           side: BorderSide(color: AppColors.borderLight)),
       child: InkWell(
@@ -367,16 +369,18 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
         onTap: () => context.go('/prayer'),
         child: Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: _gradient(),
-            ),
+            color: AppColors.isDark ? Ex.greenDeep : Ex.greenDeep,
             borderRadius: BorderRadius.circular(26),
+            boxShadow: AppColors.cardShadow,
           ),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             children: [
+              // The drawn arch, at the foot of the card, where the references
+              // put their photograph. Words sit above it.
+              Positioned.fill(
+                child: CustomPaint(painter: ArchOrnament()),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
                 child: Column(
@@ -401,7 +405,8 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
                         Text(
                           next.key,
                           style: TextStyle(
-                            fontSize: 30,
+                            fontFamily: AppTypography.classicArabic,
+                            fontSize: 32,
                             fontWeight: FontWeight.w700,
                             height: 1.1,
                             color: ink,
@@ -413,8 +418,9 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
                           child: Text(
                             formatTimeArabic(next.value),
                             style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
+                              fontFamily: AppTypography.classicArabic,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
                               color: ink.withOpacity(0.9),
                             ),
                           ),
@@ -615,6 +621,7 @@ class _ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -737,6 +744,7 @@ class _HomeKhatmaCards extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
               color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
               border: Border.all(color: AppColors.glassBorder),
               borderRadius: BorderRadius.circular(22)),
           child:
@@ -807,6 +815,7 @@ class _HomeKhatmaCards extends ConsumerWidget {
       ],
       Material(
           color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
           borderRadius: BorderRadius.circular(20),
           child: ListTile(
             shape: RoundedRectangleBorder(
@@ -846,6 +855,7 @@ class _AdhkarCard extends StatelessWidget {
     final morning = hour < 15;
     return Material(
       color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -1052,6 +1062,7 @@ class _TodayAyahCardState extends State<TodayAyahCard> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: AppColors.glassBorder),
       ),

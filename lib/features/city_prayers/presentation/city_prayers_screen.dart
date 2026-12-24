@@ -273,6 +273,7 @@ class _TableHeader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 7),
         decoration: BoxDecoration(
           color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.glassBorder),
         ),

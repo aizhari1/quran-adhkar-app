@@ -124,6 +124,7 @@ class _CoverPreviewScreenState extends State<CoverPreviewScreen> {
         padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
         decoration: BoxDecoration(
           color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.borderLight),
         ),

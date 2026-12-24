@@ -562,6 +562,7 @@ class _PastKhatmas extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
           decoration: BoxDecoration(
               color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: AppColors.glassBorder)),
           child: Column(
@@ -670,6 +671,7 @@ class _KhatmaReminderCardState extends State<_KhatmaReminderCard> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.glassBorder),
       ),

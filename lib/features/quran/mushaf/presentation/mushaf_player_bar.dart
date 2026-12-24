@@ -41,6 +41,7 @@ class MushafPlayerBar extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
           decoration: BoxDecoration(
             color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: AppColors.glassBorder),
           ),

@@ -330,6 +330,7 @@ class _TafsirState extends State<_Tafsir> {
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
               decoration: BoxDecoration(
                 color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.glassBorder),
               ),

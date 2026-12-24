@@ -195,6 +195,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Container(
               decoration: BoxDecoration(
                 color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: AppColors.glassBorder),
               ),
@@ -512,6 +513,7 @@ class _SettingsTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: AppColors.glassBorder),

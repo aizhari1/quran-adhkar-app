@@ -113,6 +113,7 @@ class _Row extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             decoration: BoxDecoration(
               color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.glassBorder),
             ),
@@ -260,6 +261,7 @@ class _StepCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
           decoration: BoxDecoration(
             color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.glassBorder),
           ),
@@ -350,6 +352,7 @@ class _QuoteCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
         decoration: BoxDecoration(
           color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.glassBorder),
         ),

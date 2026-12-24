@@ -70,6 +70,7 @@ class _NarrationCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
             decoration: BoxDecoration(
               color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.glassBorder),
             ),

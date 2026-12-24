@@ -384,6 +384,7 @@ class _AdhanVoicesScreenState extends State<AdhanVoicesScreen> {
   Widget _card({required List<Widget> children}) => Container(
         decoration: BoxDecoration(
             color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: AppColors.glassBorder)),
         padding: const EdgeInsets.symmetric(horizontal: 14),

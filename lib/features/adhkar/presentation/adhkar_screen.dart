@@ -189,6 +189,7 @@ class AdhkarScreen extends ConsumerWidget {
                   sliver: SliverToBoxAdapter(
                     child: Material(
                       color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
                       borderRadius: BorderRadius.circular(22),
                       child: InkWell(
                           borderRadius: BorderRadius.circular(22),
@@ -241,6 +242,7 @@ class AdhkarScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Material(
                         color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
                             side: BorderSide(color: AppColors.glassBorder)),

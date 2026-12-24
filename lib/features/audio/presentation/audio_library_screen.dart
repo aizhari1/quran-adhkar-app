@@ -136,6 +136,7 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: AppColors.glassBorder),
                           ),

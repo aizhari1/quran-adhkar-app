@@ -23,6 +23,7 @@ class WirdCard extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
       decoration: BoxDecoration(
         color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.glassBorder),
       ),

@@ -176,6 +176,7 @@ class _AdhkarSearchScreenState extends ConsumerState<AdhkarSearchScreen> {
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
             color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: AppColors.glassBorder)),
         child: ListTile(

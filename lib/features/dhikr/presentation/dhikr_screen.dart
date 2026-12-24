@@ -220,6 +220,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
                             horizontal: 14, vertical: 9),
                         decoration: BoxDecoration(
                           color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: AppColors.mutedGold),
                         ),

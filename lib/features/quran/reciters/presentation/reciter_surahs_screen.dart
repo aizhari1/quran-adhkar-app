@@ -49,6 +49,7 @@ class ReciterSurahsScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                 decoration: BoxDecoration(
                   color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.glassBorder),
                 ),

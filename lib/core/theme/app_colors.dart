@@ -51,8 +51,23 @@ class AppColors {
 
   /// The translucent card fill: in the dark theme a pale cream at low alpha over
   /// the deep ground, which is what makes the cards read as glass.
-  static Color get glassFill => _pick(0xFFFFFDF6, 0x14F7F4EC);
-  static Color get glassBorder => _pick(0xFFD9D1BD, 0x26F7F4EC);
+  static Color get glassFill => _pick(0xFFFCF8EE, 0x14F7F4EC);
+  static Color get glassBorder => _pick(0x00FFFFFF, 0x26F7F4EC);
+
+  /// The lift under a card: the references have no borders, so depth comes
+  /// from a shadow instead. Light mode gets a warm soft one; the dark ground
+  /// needs a deeper shadow to separate a card from near-black.
+  static List<BoxShadow> get cardShadow => _dark
+      ? const [
+          BoxShadow(
+              color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8)),
+        ]
+      : const [
+          BoxShadow(
+              color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 8)),
+          BoxShadow(
+              color: Color(0x0A000000), blurRadius: 3, offset: Offset(0, 1)),
+        ];
 
   /// Cream ink: what sits on olive fills. The dark theme's page ground is
   /// near-black, so text on a fill cannot borrow the ground token.
@@ -97,7 +112,7 @@ class AppColors {
   static Color get info => _pick(0xFF4A6B7B, 0xFF8FB3C4);
 
   // Borders & dividers
-  static Color get borderLight => _pick(0x33A8842C, 0x33D9B569);
+  static Color get borderLight => _pick(0x00FFFFFF, 0x33D9B569);
   static Color get borderDark => _pick(0x33D9D1BD, 0x1AF7F4EC);
   static Color get divider => _pick(0x1A23261E, 0x1AF7F4EC);
 

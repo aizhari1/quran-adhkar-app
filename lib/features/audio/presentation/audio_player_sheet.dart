@@ -213,6 +213,7 @@ class _OpeningPanel extends ConsumerWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.glassBorder),
         color: AppColors.glassFill,
+                    boxShadow: AppColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

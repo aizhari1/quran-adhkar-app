@@ -93,7 +93,11 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                 sliver: SliverToBoxAdapter(
-                  child: Row(
+                  // Scrolls sideways rather than overflowing: the three chips
+                  // are wider than a phone at this type size.
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
                     children: [
                       _Chip(
                         label: 'قراء الرعيل الأول',
@@ -113,6 +117,7 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
                         onTap: () => setState(() => _shelf = _Shelf.all),
                       ),
                     ],
+                  ),
                   ),
                 ),
               ),

@@ -41,8 +41,19 @@ class AudioEdition {
     return tail.trim();
   }
 
-  Uri urlFor(int surah) =>
-      Uri.parse('$server${surah.toString().padLeft(3, '0')}.mp3');
+  /// The file for a surah, or null when this edition does not carry it.
+  ///
+  /// The check is not paranoia: mp3quran's CDN answers a missing file with a
+  /// 302 to *another reciter's* file rather than a 404 (asking for a surah
+  /// محمد رفعت does not have returns المنشاوي's recording, with 200). Building
+  /// the URL without this test would play the wrong man under the right name.
+  Uri? urlFor(int surah) {
+    if (!surahs.contains(surah)) return null;
+    return Uri.parse('$server${surah.toString().padLeft(3, '0')}.mp3');
+  }
+
+  /// Whether this edition carries a surah at all.
+  bool has(int surah) => surahs.contains(surah);
 }
 
 class AudioReciter {
@@ -282,7 +293,11 @@ class AudioStore {
     final part = File('${target.path}.part');
     final client = http.Client();
     try {
-      final request = http.Request('GET', edition.urlFor(surah));
+      final url = edition.urlFor(surah);
+      if (url == null) {
+        throw StateError('القارئ ده مش عنده السورة دي');
+      }
+      final request = http.Request('GET', url);
       final response = await client.send(request);
       if (response.statusCode != 200) {
         throw StateError('السورة مش متاحة للتحميل');
@@ -328,6 +343,7 @@ class AudioNow {
     required this.surahs,
     required this.localFile,
     this.playing = false,
+    this.notice,
   });
 
   final AudioReciter reciter;
@@ -342,15 +358,20 @@ class AudioNow {
   /// it so every screen that shows the button agrees on which way it faces.
   final bool playing;
 
+  /// Set when a request could not be played, in words the reader can read. It
+  /// is part of the state so the screen shows it instead of going quiet.
+  final String? notice;
+
   bool get offline => localFile != null;
 
-  AudioNow copyWith({bool? playing}) => AudioNow(
+  AudioNow copyWith({bool? playing, String? notice}) => AudioNow(
         reciter: reciter,
         edition: edition,
         surah: surah,
         surahs: surahs,
         localFile: localFile,
         playing: playing ?? this.playing,
+        notice: notice ?? this.notice,
       );
 
   String get surahName {
@@ -392,7 +413,17 @@ class AudioPlayback extends StateNotifier<AudioNow?> {
       if (exists) {
         await player.setFilePath(file.path);
       } else {
-        await player.setUrl(edition.urlFor(surah).toString());
+        final url = edition.urlFor(surah);
+        if (url == null) {
+          // A visible refusal: the reader is told the recording is not there
+          // instead of hearing somebody else or hearing nothing at all.
+          state = state?.copyWith(
+            playing: false,
+            notice: 'القارئ ده مش عنده السورة دي',
+          );
+          return;
+        }
+        await player.setUrl(url.toString());
       }
       await player.play();
       state = state?.copyWith(playing: true);

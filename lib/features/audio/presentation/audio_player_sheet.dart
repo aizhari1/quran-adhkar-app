@@ -74,6 +74,15 @@ class _AudioPlayerSheetState extends ConsumerState<AudioPlayerSheet> {
                     fontSize: 12.5,
                     color: AppColors.mutedGold)),
             const SizedBox(height: 4),
+            if (now.notice != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(now.notice!,
+                    style: const TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 12,
+                        color: Color(0xFFB4553F))),
+              ),
             Text(now.offline ? 'بتتقرأ من التليفون' : 'بتتقرأ من النت',
                 textAlign: TextAlign.center,
                 style: TextStyle(

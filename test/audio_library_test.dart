@@ -19,6 +19,23 @@ const _sample = '''
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('an edition refuses a surah it does not carry', () {
+    // mp3quran answers a missing file with a redirect to another reciter, so
+    // building the URL unchecked would play the wrong man under the right name.
+    const edition = AudioEdition(
+      id: 1,
+      name: 'حفص عن عاصم - مرتل',
+      server: 'https://cdn.mp3quran.net/audio/muhammad-refaat/r1/',
+      surahs: [1, 10, 11],
+    );
+    expect(edition.has(1), isTrue);
+    expect(edition.urlFor(1).toString(),
+        'https://cdn.mp3quran.net/audio/muhammad-refaat/r1/001.mp3');
+    // 32 is one of the 83 surahs محمد رفعت does not have.
+    expect(edition.has(32), isFalse);
+    expect(edition.urlFor(32), isNull);
+  });
+
   test('the catalogue keeps each edition and its surah files', () {
     final list = parseReciters(_sample);
     expect(list.length, 2);

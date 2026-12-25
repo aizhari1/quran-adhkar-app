@@ -95,17 +95,35 @@ void main() {
         home: const HomeScreen(),
       ),
     ));
-    // The ayah of the day reads a bundled file when the card is built; let it
-    // finish in real time so the still shows the card the reader would see.
-    await tester.pump();
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 800));
-    });
-    await tester.pump();
-    // The cards reveal one after another, so the clock has to move past the
-    // last one's delay or the still catches them still invisible.
+    // Both frames have to be shot from the same settled state. Two cards on
+    // this screen fill in after an async read — the ayah of the day from a
+    // bundled file, the khatma chips from stored plans — so the harness waits
+    // for the content itself, and fails the test rather than capturing a
+    // half-built screen.
+    bool ayahLoaded() {
+      final texts = tester.widgetList<Text>(find.descendant(
+          of: find.byType(TodayAyahCard), matching: find.byType(Text)));
+      return texts.any((t) => (t.data ?? '').runes.length > 40);
+    }
+
+    bool chipsLoaded() => find.text('٢٠').evaluate().isNotEmpty;
+
+    var settled = false;
+    for (var i = 0; i < 120; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 60)));
+      if (ayahLoaded() && chipsLoaded()) {
+        settled = true;
+        break;
+      }
+    }
+    expect(settled, isTrue,
+        reason: 'the home screen never finished loading its cards '
+            '(ayah=${ayahLoaded()}, khatma chips=${chipsLoaded()})');
+    // One more frame so the last reveal animation is finished, not mid-way.
     for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 120));
     }
 
     await expectLater(

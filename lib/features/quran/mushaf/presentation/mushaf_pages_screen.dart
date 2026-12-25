@@ -455,6 +455,15 @@ class MushafPageSheet extends StatefulWidget {
 }
 
 class MushafPageSheetState extends State<MushafPageSheet> {
+  /// Every plate carries the printed page's own margin. On a mid-surah page
+  /// that is 13.1% of the height above the first line and 12.9% below the last
+  /// (page 5: ink rows 283..1882 of 2160), which on a phone reads as a page
+  /// floating in white. This rectangle is the union of the ink of all 604
+  /// plates, measured one by one, plus a few pixels of margin: cropping to it
+  /// cannot touch a line of Quran on any page, and because it is one rectangle
+  /// for the whole mushaf the line height stays the same from page to page.
+  static const Rect plateCrop = Rect.fromLTRB(0.030, 0.040, 0.984, 0.978);
+
   AyahMap? _map;
   AyahX? _x;
 
@@ -478,9 +487,13 @@ class MushafPageSheetState extends State<MushafPageSheet> {
   Future<void> _onTapUp(TapUpDetails details, Rect imageRect) async {
     final map = _map;
     if (map == null) return;
-    final dx = (details.localPosition.dx - imageRect.left) / imageRect.width;
-    final dy = (details.localPosition.dy - imageRect.top) / imageRect.height;
-    if (dx < 0 || dx > 1 || dy < 0 || dy > 1) return;
+    // The sheet shows a crop of the plate, not the whole plate: a tap is a
+    // fraction of what is on screen, and the map is in fractions of the plate.
+    final fx = (details.localPosition.dx - imageRect.left) / imageRect.width;
+    final fy = (details.localPosition.dy - imageRect.top) / imageRect.height;
+    if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
+    final dx = plateCrop.left + fx * plateCrop.width;
+    final dy = plateCrop.top + fy * plateCrop.height;
     final hit = map.hitTest(widget.page, dx, dy);
     if (hit == null) return;
     final one = hit.ref;
@@ -523,61 +536,90 @@ class MushafPageSheetState extends State<MushafPageSheet> {
         padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            const ratio = 1080 / 2160;
+            // Fit the crop, not the whole plate: the plate's margin is what
+            // made the page look small, and the crop is the largest rectangle
+            // that holds every page's ink, so nothing is lost by leaving it out.
+            final cropW = plateCrop.width * 1080;
+            final cropH = plateCrop.height * 2160;
             var w = constraints.maxWidth;
-            var h = w / ratio;
+            var h = w * cropH / cropW;
             if (h > constraints.maxHeight) {
               h = constraints.maxHeight;
-              w = h * ratio;
+              w = h * cropW / cropH;
             }
             final left = (constraints.maxWidth - w) / 2;
             final top = (constraints.maxHeight - h) / 2;
             final rect = Rect.fromLTWH(left, top, w, h);
+            // The plate at the scale the crop is drawn at, then slid so the
+            // crop's top-left corner lands on the frame's.
+            final imgW = w / plateCrop.width;
+            final imgH = h / plateCrop.height;
             final bands = _bands();
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTapUp: (details) => _onTapUp(details, rect),
               child: Stack(
                 children: [
-                  Positioned(
-                    left: left,
-                    top: top,
-                    width: w,
-                    height: h,
-                    child: Image.asset(
-                      'assets/mushaf/p${widget.page}.webp',
-                      fit: BoxFit.fill,
-                      filterQuality: FilterQuality.high,
-                      gaplessPlayback: true,
-                      errorBuilder: (context, error, stack) => Center(
-                        child: Text('الصفحة ${widget.page} مش موجودة',
-                            style: TextStyle(
-                                fontFamily: AppTypography.arabicUiFontFamily,
-                                color: AppColors.textMuted)),
+                  Positioned.fromRect(
+                    rect: rect,
+                    child: ClipRect(
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned(
+                            left: -plateCrop.left * imgW,
+                            top: -plateCrop.top * imgH,
+                            width: imgW,
+                            height: imgH,
+                            child: Image.asset(
+                              'assets/mushaf/p${widget.page}.webp',
+                              fit: BoxFit.fill,
+                              filterQuality: FilterQuality.high,
+                              gaplessPlayback: true,
+                              errorBuilder: (context, error, stack) => Center(
+                                child: Text('الصفحة ${widget.page} مش موجودة',
+                                    style: TextStyle(
+                                        fontFamily:
+                                            AppTypography.arabicUiFontFamily,
+                                        color: AppColors.textMuted)),
+                              ),
+                            ),
+                          ),
+                          // The band sits on the printed words, not beside
+                          // them: the yellow is light enough to read the ayah
+                          // through it.
+                          for (final band in bands)
+                            Positioned(
+                              left: (band.x0 - plateCrop.left) /
+                                  plateCrop.width *
+                                  w,
+                              top: (band.y0 - plateCrop.top) /
+                                  plateCrop.height *
+                                  h,
+                              width: (band.x1 - band.x0) /
+                                  plateCrop.width *
+                                  w,
+                              height: (band.y1 - band.y0) /
+                                  plateCrop.height *
+                                  h,
+                              child: IgnorePointer(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF0C24B)
+                                        .withOpacity(0.26),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                        color: const Color(0xFFF0C24B)
+                                            .withOpacity(0.55),
+                                        width: 1),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
-                  // The band sits on the printed words, not beside them: the
-                  // yellow is light enough to read the ayah through it.
-                  for (final band in bands)
-                    Positioned(
-                      left: left + band.x0 * w,
-                      top: top + band.y0 * h,
-                      width: (band.x1 - band.x0) * w,
-                      height: (band.y1 - band.y0) * h,
-                      child: IgnorePointer(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF0C24B).withOpacity(0.26),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                                color: const Color(0xFFF0C24B)
-                                    .withOpacity(0.55),
-                                width: 1),
-                          ),
-                        ),
-                      ),
-                    ),
                 ],
               ),
             );

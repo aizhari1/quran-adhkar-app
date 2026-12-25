@@ -121,4 +121,35 @@ void main() {
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/mushaf_page_586_dark.png'));
   });
+
+  testWidgets('page ٥ fills the frame', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        locale: const Locale('ar'),
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('ar')],
+        home: const MushafPagesScreen(initialPage: 5),
+      ),
+    ));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    });
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    expect(tester.takeException(), isNull);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/mushaf_page_5.png'));
+  });
 }

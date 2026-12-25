@@ -146,6 +146,7 @@ jobs:
             test/goldens/adhan_*.png
             test/goldens/about_390.png
             test/goldens/mushaf_page_586*.png
+            test/goldens/mushaf_page_5.png
             test/goldens/adhkar_390.png
             test/failures/*.png
           if-no-files-found: warn

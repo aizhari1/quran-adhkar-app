@@ -60,7 +60,8 @@ void main() {
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(channel, (call) async => true);
 
-  testWidgets('home, whole screen', (tester) async {
+  Future<void> shoot(WidgetTester tester,
+      {required bool dark, required String name}) async {
     SharedPreferences.setMockInitialValues({
       'lat': 30.7865,
       'lng': 31.0004,
@@ -82,7 +83,7 @@ void main() {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
+        theme: dark ? AppTheme.dark : AppTheme.light,
         locale: const Locale('ar'),
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
@@ -95,7 +96,7 @@ void main() {
       ),
     ));
     // The ayah of the day reads a bundled file when the card is built; let it
-    // finish in real time so the still shows the card he would see.
+    // finish in real time so the still shows the card the reader would see.
     await tester.pump();
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 800));
@@ -107,7 +108,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/home_full_390.png'));
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+  }
+
+  testWidgets('home, whole screen, light', (tester) async {
+    await shoot(tester, dark: false, name: 'home_full_390');
+  });
+
+  testWidgets('home, whole screen, dark', (tester) async {
+    await shoot(tester, dark: true, name: 'home_full_390_dark');
   });
 }

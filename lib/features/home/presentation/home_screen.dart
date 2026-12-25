@@ -277,33 +277,6 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
     super.dispose();
   }
 
-  /// The card changes with the time of day: dawn is sand and gold, midday is
-  /// pale olive, sunset is warm terracotta, night is deep olive.
-  List<Color> _gradient() {
-    final h = _now.hour;
-    // In the dark theme the card keeps its hour but drops to a deep wash, so the
-    // cream text on it stays readable at every time of day.
-    if (AppColors.isDark) {
-      if (h >= 4 && h < 9) return const [Color(0xFF2A2419), Color(0xFF1D1912)];
-      if (h >= 9 && h < 15) return const [Color(0xFF1D2618), Color(0xFF161E14)];
-      if (h >= 15 && h < 19)
-        return const [Color(0xFF2A2118), Color(0xFF1F1810)];
-      return const [Color(0xFF1A2A1E), Color(0xFF121A14)];
-    }
-    if (h >= 4 && h < 9) {
-      return const [Color(0xFFE8DCBB), Color(0xFFC8B98D)];
-    }
-    if (h >= 9 && h < 15) {
-      return const [Color(0xFFEFF1DF), Color(0xFFC9D0AE)];
-    }
-    if (h >= 15 && h < 19) {
-      return const [Color(0xFFE9D3B4), Color(0xFFC79A6B)];
-    }
-    return const [Color(0xFF415A36), Color(0xFF2B3A26)];
-  }
-
-  bool get _onDark => AppColors.isDark || _now.hour < 4 || _now.hour >= 19;
-
   Future<void> _loadPrayed() async {
     final prayed = await _prayedStore.read(_now);
     if (mounted) setState(() => _prayed = prayed);
@@ -379,10 +352,11 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
         ? 0.0
         : (1 - remaining.inSeconds / window.inSeconds).clamp(0.0, 1.0);
 
-    final ink = _onDark ? AppColors.warmIvory : AppColors.textPrimary;
-    final muted = _onDark
-        ? AppColors.cream.withOpacity(0.75)
-        : AppColors.textPrimary.withOpacity(0.62);
+    // The fill is a fixed dark green in every theme and at every hour, so the
+    // ink on it is fixed too. These are literals on purpose: any token that
+    // moves with the theme or the season is what made this card dark-on-dark.
+    const ink = Color(0xFFF8FAF0);
+    const muted = Color(0xBFF8FAF0);
 
     return Material(
       color: Colors.transparent,
@@ -479,10 +453,8 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
                           value: value,
                           minHeight: 4,
                           backgroundColor: ink.withOpacity(0.12),
-                          valueColor: AlwaysStoppedAnimation(
-                            _onDark
-                                ? AppColors.mutedGoldLight
-                                : AppColors.deepEmerald,
+                          valueColor: const AlwaysStoppedAnimation(
+                            Color(0xFFE7C77E),
                           ),
                         ),
                       ),

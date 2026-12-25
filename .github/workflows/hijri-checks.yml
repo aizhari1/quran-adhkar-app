@@ -132,6 +132,7 @@ jobs:
             test/goldens/hijri*.png
             test/goldens/ayah_tafsir_sheet_390.png
             test/goldens/home_full_390.png
+            test/goldens/home_full_390_dark.png
             test/goldens/sections_*.png
             test/goldens/mushaf_highlight_390.png
             test/goldens/audio_library_390.png

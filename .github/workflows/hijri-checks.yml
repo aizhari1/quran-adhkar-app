@@ -87,6 +87,9 @@ jobs:
       - name: Hadith search stills
         run: flutter test --update-goldens test/hadith_search_stills_test.dart
 
+      - name: The overlay card, as previewed
+        run: flutter test --update-goldens test/overlay_card_still_test.dart
+
       - name: Playback moves on after each ayah
         run: flutter test test/playback_order_test.dart
 
@@ -150,6 +153,7 @@ jobs:
             test/goldens/audio_shelf_*.png
             test/goldens/hadith_*.png
             test/goldens/kutub_*.png
+            test/goldens/overlay_card_*.png
             test/goldens/motion_*.png
             test/goldens/quran_library_390.png
             test/goldens/mushaf_player_bar_390.png

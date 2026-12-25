@@ -47,6 +47,8 @@ const List<ReminderSound> reminderSounds = [
       id: 'zikr_7',
       label: 'ذكر: لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَهُ الْمُلْكُ',
       raw: 'zikr_7'),
+  // His own recording, sent for this purpose: no licence line, no credit.
+  ReminderSound(id: 'zikr_8', label: 'الصلاة على النبي', raw: 'zikr_8'),
 ];
 
 ReminderSound reminderSoundById(String? id) => reminderSounds.firstWhere(

@@ -94,6 +94,7 @@ class AyahAudioService : Service() {
         return builder
             .setContentTitle(label)
             .setSmallIcon(R.drawable.ic_stat)
+            .setLargeIcon(Notifications.largeIcon(this))
             .setOngoing(true)
             .addAction(Notification.Action.Builder(null, "إيقاف", stop).build())
             .build()

@@ -257,6 +257,7 @@ class AdhanService : Service() {
             else
                 @Suppress("DEPRECATION") Notification.Builder(this))
                 .setSmallIcon(R.drawable.ic_stat)
+                .setLargeIcon(Notifications.largeIcon(this))
                 .setContentTitle(if (playing) "الأذان — $label" else "أذان $label")
                 .setContentText(
                     PrayerSchedule.timeLabel(at) +

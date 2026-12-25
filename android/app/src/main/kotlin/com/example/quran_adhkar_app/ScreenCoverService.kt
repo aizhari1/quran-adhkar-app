@@ -242,6 +242,7 @@ class ScreenCoverService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat)
+            .setLargeIcon(Notifications.largeIcon(this))
             .setContentTitle("غطاء التصفح شغّال")
             .setContentText("بيغطي الشاشة وقت ما فيسبوك أو إنستجرام أو تيك توك في المقدمة.")
             .setOngoing(true)

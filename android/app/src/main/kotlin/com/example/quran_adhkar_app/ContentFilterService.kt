@@ -157,6 +157,7 @@ class ContentFilterService : VpnService() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat)
+            .setLargeIcon(Notifications.largeIcon(this))
             .setContentTitle("فلتر المحتوى شغّال")
             .setContentText("بيحجب النطاقات الإباحية في كل التطبيقات. إيقافه من جوّه التطبيق.")
             .setOngoing(true)

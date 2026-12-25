@@ -31,6 +31,7 @@ class PrayerReminderReceiver : BroadcastReceiver() {
             val text = "موعد الصلاة $whenLabel" + if (city.isBlank()) "" else " · $city"
             manager.notify(7801, NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat)
+                .setLargeIcon(Notifications.largeIcon(context))
                 .setContentTitle("اقترب موعد صلاة ${prayer.label}")
                 .setContentText(text)
                 .setContentIntent(PrayerSchedule.openPrayer(context))

@@ -556,7 +556,10 @@ class _Progress extends StatelessWidget {
                     fontFamily: AppTypography.arabicUiFontFamily,
                     color: AppColors.mutedGold.withOpacity(0.9))),
             const Spacer(),
-            Text('${_clock(elapsed)} / ${_clock(total)}',
+            // «٠:٤١ من ٣:١٢», not "a / b": in a right-to-left row a slash
+            // puts the total first, which read as if the adhan had 41 seconds
+            // left of three minutes and twelve.
+            Text('${_clock(elapsed)} من ${_clock(total)}',
                 style: TextStyle(
                     fontSize: 11.5,
                     fontFamily: AppTypography.arabicUiFontFamily,

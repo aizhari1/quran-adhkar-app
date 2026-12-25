@@ -62,3 +62,56 @@ class HadithGrading {
   /// Whether this book has per-hadith grades in the shipped data at all.
   bool covers(String book) => _books.containsKey(book);
 }
+
+/// The grade strings are the source's transliteration of standard Arabic terms.
+/// This maps them back, term by term, so the reader sees «صحيح لغيره» rather
+/// than `Sahih Lighairihi`. It renames nothing: a grade the data does not carry
+/// still has no entry here and passes through unchanged.
+const _gradeTerms = <String, String>{
+  'Agreed Upon': 'متفق عليه',
+  'Lighairihi': 'لغيره',
+  'Mutawatir': 'متواتر',
+  'Isnaad': 'إسناد',
+  'Sanad': 'سند',
+  'Mawdu': 'موضوع',
+  'Munkar': 'منكر',
+  'Muquf': 'موقوف',
+  'Mauquf': 'موقوف',
+  'Maqtu': 'مقطوع',
+  'Mursal': 'مرسل',
+  'Hadith': 'حديث',
+  'Matn': 'متن',
+  'Batil': 'باطل',
+  'Shadh': 'شاذ',
+  'Sahih': 'صحيح',
+  'Daif': 'ضعيف',
+  'Hasan': 'حسن',
+  'Very': 'شديد',
+  'Muslim': 'مسلم',
+  'Bukhari': 'البخاري',
+};
+
+const _scholarsAr = <String, String>{
+  'Al-Albani': 'الألباني',
+  'Muhammad Muhyi Al-Din Abdul Hamid': 'محمد محيي الدين عبد الحميد',
+  'Shuaib Al Arnaut': 'شعيب الأرناؤوط',
+  'Zubair Ali Zai': 'زبير علي زئي',
+  'Ahmad Muhammad Shakir': 'أحمد محمد شاكر',
+  'Bashar Awad Maarouf': 'بشار عواد معروف',
+  'Abu Ghuddah': 'أبو غدة',
+  'Muhammad Fouad Abd al-Baqi': 'محمد فؤاد عبد الباقي',
+};
+
+String _arabicDigitsOf(String text) => text.replaceAllMapped(
+    RegExp('[0-9]'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)]);
+
+String arabicGrade(String grade) {
+  if (grade.trim() == '-' || grade.trim().isEmpty) return '—';
+  var out = grade;
+  for (final entry in _gradeTerms.entries) {
+    out = out.replaceAll(RegExp('\\b${entry.key}\\b'), entry.value);
+  }
+  return _arabicDigitsOf(out);
+}
+
+String arabicScholar(String scholar) => _scholarsAr[scholar] ?? scholar;

@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../data/hadith_fields.dart';
 import '../data/kutub_repository.dart';
+import '../data/hadith_grading.dart';
 
 /// One narration, whole.
 ///
@@ -121,7 +122,11 @@ class KutubHadithScreen extends ConsumerWidget {
                       height: 2.0,
                       color: AppColors.textPrimary),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
+                _GradingSection(
+                    book: book,
+                    number: int.tryParse(narration.number) ?? -1),
+                const SizedBox(height: 20),
                 Container(height: 1, color: AppColors.glassBorder),
                 const SizedBox(height: 12),
                 Text(
@@ -141,16 +146,6 @@ class KutubHadithScreen extends ConsumerWidget {
                   ),
                   icon: const Icon(Icons.open_in_new, size: 18),
                   label: const Text('الحكم والدرجة في الدرر السنية'),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'الكتب الستة هنا بنصّها وبلا حكم؛ الدرر السنية تعرض حكم '
-                  'المحدّثين على هذا الحديث، وهذا الباب يحتاج اتصالًا.',
-                  style: TextStyle(
-                      fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 11.5,
-                      height: 1.6,
-                      color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 18),
                 Row(
@@ -225,4 +220,88 @@ class _Fact extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The scholars' opinions on this hadith, from the table the app ships.
+///
+/// Every scholar is listed, never one chosen verdict, and the two Sahihs get a
+/// line about the book rather than a per-hadith grade: the published data
+/// carries none for them, and a label invented here would be a claim about the
+/// religion that nothing backs.
+class _GradingSection extends StatelessWidget {
+  const _GradingSection({required this.book, required this.number});
+
+  final String book;
+  final int number;
+
+  static const _twoSahihs = {'bukhari', 'muslim'};
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<HadithGrading>(
+        future: HadithGrading.load(),
+        builder: (context, snapshot) {
+          final grading = snapshot.data;
+          if (grading == null) return const SizedBox.shrink();
+          final style = TextStyle(
+              fontFamily: AppTypography.arabicUiFontFamily,
+              fontSize: 11.5,
+              height: 1.7,
+              color: AppColors.textSecondary);
+          if (_twoSahihs.contains(book)) {
+            return Text(
+              'من الصحيحين: البخاري ومسلم أصحّ كتابين بعد كتاب الله، '
+              'وأحاديثهما متلقّاة بالقبول. البيانات المنشورة لا تحمل حكمًا '
+              'لكل حديث فيهما، فما فيهم حكمٌ نضعه من عندنا.',
+              style: style,
+            );
+          }
+          final rows = grading.forHadith(book, number);
+          if (rows.isEmpty) {
+            return Text(
+              'مفيش حكم منشور للحديث ده في البيانات اللي مع التطبيق. '
+              'تقدر تدور عليه في الدرر السنية من الزرار اللي تحت.',
+              style: style,
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('أحكام المحدّثين',
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 11.5,
+                      color: AppColors.mutedGold)),
+              const SizedBox(height: 6),
+              for (final row in rows)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 132,
+                        child: Text(arabicScholar(row.scholar),
+                            style: TextStyle(
+                                fontFamily: AppTypography.arabicUiFontFamily,
+                                fontSize: 11.5,
+                                color: AppColors.textSecondary)),
+                      ),
+                      Expanded(
+                        child: Text(arabicGrade(row.grade),
+                            style: TextStyle(
+                                fontFamily: AppTypography.arabicUiFontFamily,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary)),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 2),
+              Text('الحكم كما في بيانات المصدر، لكل محدّث رأيه.',
+                  style: style.copyWith(fontSize: 11)),
+            ],
+          );
+        },
+      );
 }

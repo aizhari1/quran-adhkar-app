@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../prayer_times/data/cities.dart';
+import 'live_location.dart';
 import 'month_table.dart';
 
 const _citiesKey = 'city_prayers_cities';
@@ -69,4 +70,40 @@ final calcSettingsProvider = FutureProvider<CalcSettings>((ref) async {
         ? Madhab.hanafi
         : Madhab.shafi,
   );
+});
+
+/// The city every prayer surface reads: where he is when location is on and a
+/// fix resolved, otherwise the city he saved.
+///
+/// One provider, so the prayer screen and the imsakiyya cannot show two
+/// different cities. When the saved city is used because there is no fix, the
+/// [note] says why, and the screen shows it: a city he is not in is never shown
+/// silently.
+class ActiveCity {
+  const ActiveCity({required this.city, required this.live, this.note});
+
+  final PrayerCity city;
+  final bool live;
+  final String? note;
+}
+
+final activeCityProvider = FutureProvider<ActiveCity>((ref) async {
+  final saved = await ref.watch(savedCitiesProvider.future);
+  final name = saved.isNotEmpty ? saved.first : 'القاهرة';
+  final fallback = cityByName(name) ?? prayerCities.first;
+  if (!await liveLocationEnabled()) {
+    return ActiveCity(city: fallback, live: false);
+  }
+  try {
+    final result = await locateCity();
+    if (result.city != null) {
+      return ActiveCity(city: result.city!, live: true);
+    }
+    return ActiveCity(city: fallback, live: false, note: result.reason);
+  } catch (_) {
+    return ActiveCity(
+        city: fallback,
+        live: false,
+        note: 'تعذّر قراءة موقعك، فبنستخدم ${fallback.name}.');
+  }
 });

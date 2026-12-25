@@ -123,12 +123,12 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cities = ref.watch(savedCitiesProvider);
+    final active = ref.watch(activeCityProvider);
     final settings = ref.watch(calcSettingsProvider);
-    final cityName = cities.valueOrNull?.isNotEmpty == true
-        ? cities.value!.first
-        : 'القاهرة';
-    final city = cityByName(cityName) ?? prayerCities.first;
+    final city = active.valueOrNull?.city ??
+        cityByName('القاهرة') ??
+        prayerCities.first;
+    final note = active.valueOrNull?.note;
     return Scaffold(
       appBar: AppBar(
         title: Text('إمساكية رمضان ${arabicDigits(_hijriYear)}',
@@ -153,12 +153,24 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              Text('${city.name} · الإمساك هو الفجر، والإفطار هو المغرب',
+              Text(
+                  '${city.name} · الإمساك هو الفجر، والإفطار هو المغرب',
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
                       fontSize: 12,
                       color: AppColors.textSecondary)),
+              if (note != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(note,
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 11.5,
+                          height: 1.6,
+                          color: AppColors.mutedGold)),
+                ),
               const SizedBox(height: 6),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,

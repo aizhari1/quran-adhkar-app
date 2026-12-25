@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../prayer_times/data/cities.dart';
 import '../data/city_store.dart';
+import '../data/live_location.dart';
 import '../data/month_table.dart';
 
 /// Prayer times for the cities the reader keeps, a month at a time.
@@ -37,9 +38,13 @@ class _CityPrayersScreenState extends ConsumerState<CityPrayersScreen> {
         const CalcSettings(
             method: CalculationMethod.egyptian, madhab: Madhab.shafi);
     final cities = saved.valueOrNull ?? const <String>[];
+    final active = ref.watch(activeCityProvider);
+    // A city he picked by hand wins; otherwise where he actually is, when the
+    // app could resolve it; otherwise the city he saved.
+    final live = active.valueOrNull;
     final selected = _city != null && cities.contains(_city)
         ? _city!
-        : (cities.isEmpty ? 'القاهرة' : cities.first);
+        : (live?.city.name ?? (cities.isEmpty ? 'القاهرة' : cities.first));
     final city = cityByName(selected) ?? prayerCities.first;
     final rows = monthRows(
       city: city,
@@ -53,6 +58,37 @@ class _CityPrayersScreenState extends ConsumerState<CityPrayersScreen> {
       appBar: AppBar(title: const Text('صلوات المدن')),
       body: Column(
         children: [
+          SwitchListTile(
+            dense: true,
+            title: Text('موقعي الحالي',
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 13.5,
+                    color: AppColors.textPrimary)),
+            subtitle: Text(
+                'المواقيت تتبع المكان اللي إنت فيه. لو مفيش إذن، بنستخدم المدينة المحفوظة.',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 11.5,
+                    color: AppColors.textSecondary)),
+            value: live != null && live.live,
+            onChanged: (on) async {
+              await setLiveLocation(on);
+              ref.invalidate(activeCityProvider);
+            },
+          ),
+          if (live != null && live.note != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
+              child: Text(live.note!,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 11.5,
+                      height: 1.6,
+                      color: AppColors.mutedGold)),
+            ),
           _CityChips(
             cities: cities,
             selected: selected,

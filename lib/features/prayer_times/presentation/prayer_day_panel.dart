@@ -80,6 +80,7 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
 
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
+    final prayed = await const PrayedStore().read(widget.date);
     if (!mounted) return;
     setState(() {
       _muted.clear();
@@ -88,7 +89,7 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
       }
       _done
         ..clear()
-        ..addAll(await const PrayedStore().read(widget.date));
+        ..addAll(prayed);
       _ready = true;
     });
   }

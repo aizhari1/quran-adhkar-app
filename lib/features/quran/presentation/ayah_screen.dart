@@ -63,18 +63,6 @@ class _AyahScreenState extends State<AyahScreen> {
   StreamSubscription<PlayerState>? _stateSub;
 
   @override
-  void initState() {
-    super.initState();
-    // A clip is one ayah long. When it ends the reading carries on to the next
-    // ayah instead of stopping, which is what listening to a surah means.
-    _stateSub = _player.playerStateStream.listen((state) {
-      if (state.processingState != ProcessingState.completed) return;
-      if (!_playing || !mounted) return;
-      _advanceAfterClip();
-    });
-  }
-
-  @override
   void dispose() {
     _stateSub?.cancel();
     _player.dispose();
@@ -185,6 +173,13 @@ class _AyahScreenState extends State<AyahScreen> {
   @override
   void initState() {
     super.initState();
+    // A clip is one ayah long. When it ends the reading carries on to the next
+    // ayah instead of stopping, which is what listening to a surah means.
+    _stateSub = _player.playerStateStream.listen((state) {
+      if (state.processingState != ProcessingState.completed) return;
+      if (!_playing || !mounted) return;
+      _advanceAfterClip();
+    });
     _load();
     _loadReciter();
   }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The daily-goal bar in the picker: an empty track with a short filled lead,
-     which is what a fresh widget shows. -->
+     which is what a fresh widget shows. The inset is a fixed width because a
+     layer-list item takes dimensions, not percentages. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -8,10 +9,10 @@
             <solid android:color="#33F7F4EC" />
         </shape>
     </item>
-    <item android:right="60%">
+    <item android:right="150dp">
         <shape android:shape="rectangle">
             <corners android:radius="4dp" />
-            <solid android:color="#E7C77E" />
+            <solid android:color="#E7C77B" />
         </shape>
     </item>
 </layer-list>

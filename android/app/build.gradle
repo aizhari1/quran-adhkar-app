@@ -5,6 +5,13 @@ plugins {
 }
 
 android {
+    // The recogniser package carries a WebAssembly build of its engine for the
+    // browser. It cannot run on Android and it is 15.8 MB, so it is not packed
+    // into the APK.
+    aaptOptions {
+        ignoreAssetsPattern '!*.wasm'
+    }
+
     namespace = "com.example.quran_adhkar_app"
     compileSdk = 35
     ndkVersion = "25.1.8937393"

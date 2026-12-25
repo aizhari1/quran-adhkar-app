@@ -43,8 +43,29 @@ class MushafPagesScreen extends ConsumerStatefulWidget {
   ConsumerState<MushafPagesScreen> createState() => _MushafPagesScreenState();
 }
 
-class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
+class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
+    with SingleTickerProviderStateMixin {
   static const int pageCount = 604;
+
+  /// The reading bar: 1 is the bar in place, 0 is the page taking its space.
+  /// A vertical drag up hides it, a vertical drag down brings it back — the
+  /// gestures the page can spare, because a tap on the text opens the tafsir
+  /// and a horizontal drag turns the page.
+  late final AnimationController _bar = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 240),
+    value: 1,
+  );
+
+  bool get _immersive => _bar.value < 0.5;
+
+  void _setBar({required bool visible}) {
+    if (visible) {
+      _bar.forward();
+    } else {
+      _bar.reverse();
+    }
+  }
 
   late final PageController _controller =
       PageController(initialPage: widget.initialPage.clamp(1, pageCount) - 1);
@@ -82,6 +103,7 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
   @override
   void dispose() {
     _stopAudio(updateUi: false);
+    _bar.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -319,39 +341,113 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen> {
                   if (v > 160 && _immersive) _setBar(visible: true);
                 },
                 child: ColoredBox(
-                  color: Colors.white,
-                  child: PageView.builder(
-                    controller: _controller,
-                    // An Arabic page turns to the right: the reader drags the
-                    // sheet from the left towards the right and the next page
-                    // comes with it. The still test asserts this on every run.
-                    // This is the printed reader only; the rest of the app's
-                    // navigation is untouched.
-                    reverse: false,
-                    itemCount: pageCount,
-                    onPageChanged: (i) {
-                      _stopAudio();
-                      setState(() {
-                        _page = i + 1;
-                        _tappedAyah = null;
-                      });
-                      ref.read(lastPageProvider.notifier).save(i + 1);
-                    },
-                    itemBuilder: (context, i) => MushafPageSheet(
-                      page: i + 1,
-                      highlight:
-                          i + 1 == _page ? (_tappedAyah ?? _playingAyah) : null,
-                      onHighlight: (ref) {
-                        if (mounted) setState(() => _tappedAyah = ref);
-                      },
-                    ),
-                  ),
+                color: Colors.white,
+                child: PageView.builder(
+          controller: _controller,
+          // An Arabic page turns to the right: the reader drags the sheet from
+          // the left towards the right and the next page comes with it. The
+          // still test asserts this on every run. This is the printed reader
+          // only; the rest of the app's navigation is untouched.
+          reverse: false,
+          itemCount: pageCount,
+          onPageChanged: (i) {
+            _stopAudio();
+            setState(() {
+              _page = i + 1;
+              _tappedAyah = null;
+            });
+            ref.read(lastPageProvider.notifier).save(i + 1);
+          },
+                itemBuilder: (context, i) => MushafPageSheet(
+                  page: i + 1,
+                  highlight: i + 1 == _page ? (_tappedAyah ?? _playingAyah) : null,
+                  onHighlight: (ref) {
+                    if (mounted) setState(() => _tappedAyah = ref);
+                  },
                 ),
+              ),
+              ),
               ),
             ),
             if (_loadingAudio || _playingAudio) _audioBar(),
           ],
         ),
+      ),
+    );
+  }
+
+  /// The recitation bar: shown while the page is loading or playing, so the
+  /// player lives on the page he is reading instead of on a screen of its own.
+  Widget _audioBar() {
+    final player = _player;
+    return StreamBuilder<Duration>(
+      stream: player?.positionStream,
+      builder: (context, snapshot) {
+        final total = player?.duration;
+        final at = snapshot.data;
+        final progress = (total != null && at != null && total.inMilliseconds > 0)
+            ? (at.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0)
+            : null;
+        return MushafPlayerBar(
+          page: _page,
+          surahName: _pageSurahName(),
+          loading: _loadingAudio,
+          progress: progress,
+          onStop: _stopAudio,
+          onNextPage: () {
+            if (_page < pageCount) {
+              _controller.nextPage(
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic);
+            }
+          },
+        );
+      },
+    );
+  }
+
+  /// The surah the page opens on, for the bar's label.
+  String _pageSurahName() {
+    final pages = ref.read(mushafProvider).valueOrNull;
+    if (pages == null || _page < 1 || _page > pages.length) return '';
+    try {
+      final rows = pages[_page - 1] as List<dynamic>;
+      if (rows.isEmpty) return '';
+      final surah = (rows.first as List<dynamic>)[0] as int;
+      for (final meta in allSurahs) {
+        if (meta.number == surah) return meta.nameArabic;
+      }
+      return '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  void _pickPage() {
+    final field = TextEditingController(text: '$_page');
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('اذهب إلى صفحة'),
+        content: TextField(
+          controller: field,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          textDirection: TextDirection.ltr,
+          decoration: const InputDecoration(hintText: '1 - 604'),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('رجوع')),
+          FilledButton(
+            onPressed: () {
+              final page = int.tryParse(field.text.trim());
+              Navigator.pop(ctx);
+              if (page != null) _jumpTo(page);
+            },
+            child: const Text('افتح'),
+          ),
+        ],
       ),
     );
   }

@@ -332,6 +332,22 @@ class AyahShareCard extends StatelessWidget {
     return painter.height;
   }
 
+  /// Sizes the ayah may be set at, largest first. The card picks the largest
+  /// one that fits the room it has, so a long ayah is set smaller instead of
+  /// running past the edge.
+  static const List<double> ayahSizes = [27, 25, 23, 21, 19, 17, 15];
+
+  /// The size to set [value] at so that it fits [maxHeight] across [width], or
+  /// the smallest size when nothing fits — the card grows for that case rather
+  /// than clipping.
+  static double ayahSizeFor(String value, double width, double maxHeight) {
+    for (final size in ayahSizes) {
+      final h = _heightOf(value, ayahStyle.copyWith(fontSize: size), width);
+      if (h <= maxHeight) return size;
+    }
+    return ayahSizes.last;
+  }
+
   static const TextStyle ayahStyle = TextStyle(
     fontFamily: 'ScheherazadeNew',
     fontSize: 27,
@@ -346,9 +362,34 @@ class AyahShareCard extends StatelessWidget {
   static const double _tafsirChrome = 14 + 4 + 16; // gap, gap, label
 
   @override
-  Widget build(BuildContext context) => AspectRatio(
-        aspectRatio: 4 / 5,
-        child: Container(
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, outer) {
+        final cardWidth = outer.maxWidth;
+        final innerWidth = cardWidth - _padSide * 2;
+        final referenceStyle = AppTypography.ui(AppTypography.labelSize,
+            color: const Color(0xFFD9B569));
+        final referenceHeight =
+            _heightOf(reference, referenceStyle, innerWidth);
+        final chrome = _padTop +
+            _padBottom +
+            14 + // gap
+            1 + // rule
+            12 + // gap
+            referenceHeight +
+            _footerHeight +
+            12 + // gap above the footer
+            34; // wordmark
+        // The card is 4:5 by default, and taller when the ayah needs it: the
+        // text is measured at the smallest size it may be set at, and the card
+        // takes whichever is larger. Nothing is ever clipped.
+        final smallestAyah = _heightOf(
+            text, ayahStyle.copyWith(fontSize: ayahSizes.last), innerWidth);
+        final needed = chrome + smallestAyah;
+        final cardHeight =
+            needed > cardWidth * 5 / 4 ? needed : cardWidth * 5 / 4;
+        return SizedBox(
+          width: cardWidth,
+          height: cardHeight,
+          child: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topRight,
@@ -362,7 +403,27 @@ class AyahShareCard extends StatelessWidget {
             // budgeted: everything else on the card is laid out first, and the
             // remainder is the room. A share of the card would have been a guess
             // and would clip on a long ayah.
-            final ayahHeight = _heightOf(text, ayahStyle, width);
+            // The ayah is measured and set to the largest size that fits the
+            // room the rest of the card leaves it. A fixed size is what clipped
+            // the last line of a long ayah.
+            final ayahRoom = constraints.maxHeight -
+                _padTop -
+                _padBottom -
+                14 -
+                1 -
+                12 -
+                _heightOf(
+                    reference,
+                    AppTypography.ui(AppTypography.labelSize,
+                        color: const Color(0xFFD9B569)),
+                    width) -
+                _footerHeight -
+                12 -
+                34 -
+                ((tafsir ?? '').trim().isEmpty ? 0 : _tafsirChrome + 60);
+            final ayahSize = ayahSizeFor(text, width, ayahRoom);
+            final ayahHeight =
+                _heightOf(text, ayahStyle.copyWith(fontSize: ayahSize), width);
             final referenceHeight = _heightOf(reference,
                 AppTypography.ui(AppTypography.labelSize,
                     color: const Color(0xFFD9B569)), width);
@@ -409,7 +470,7 @@ class AyahShareCard extends StatelessWidget {
                         text,
                         textDirection: TextDirection.rtl,
                         textAlign: TextAlign.center,
-                        style: ayahStyle,
+                        style: ayahStyle.copyWith(fontSize: ayahSize),
                       ),
                       const SizedBox(height: 14),
                       Container(
@@ -440,25 +501,25 @@ class AyahShareCard extends StatelessWidget {
                                 color: const Color(0xFF8B927F))),
                       ],
                       const Spacer(),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          AppIconView(AppIcon.star,
-                              size: 11, color: AppColors.mutedGold),
-                          const SizedBox(width: 6),
-                          Text('أذكار',
-                              style: AppTypography.ui(AppTypography.captionSize,
-                                  color: const Color(0xFF8B927F))),
-                        ],
-                      ),
+                      // The mark, not a decoration: the wordmark from the
+                      // artwork, and the app's name under it in the gold. The
+                      // star that used to sit here is gone, like every other
+                      // one in the app.
+                      Image.asset('assets/images/wordmark.png',
+                          height: 26, fit: BoxFit.contain),
+                      const SizedBox(height: 2),
+                      Text('مدكر',
+                          style: AppTypography.ui(AppTypography.captionSize,
+                              color: const Color(0xFFD9B569))),
                     ],
                   ),
                 ),
               ],
             );
           }),
-        ),
-      );
+          ),
+        );
+      });
 }
 
 class _StarPainter extends CustomPainter {

@@ -90,6 +90,9 @@ jobs:
       - name: The overlay card, as previewed
         run: flutter test --update-goldens test/overlay_card_still_test.dart
 
+      - name: The overlay's own rotation pool
+        run: flutter test test/ayah_overlay_pool_test.dart
+
       - name: Playback moves on after each ayah
         run: flutter test test/playback_order_test.dart
 

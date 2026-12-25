@@ -91,7 +91,12 @@ class AyahOverlayService : Service() {
      *  line every unlock. */
     private fun nextAyah(): Pair<String, String>? {
         val prefs = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
-        val raw = prefs.getString("flutter.ayah_overlay_pool", null)
+        // The overlay rotates through its own pool. The home-screen widget
+        // writes the ayah it is showing into a different key, and it rewrites
+        // that key every time it updates: reading it here meant the overlay
+        // showed the widget's single ayah at every unlock and never moved.
+        val raw = prefs.getString("flutter.ayah_overlay_rotate_pool", null)
+            ?: prefs.getString("flutter.ayah_overlay_pool", null)
         if (raw.isNullOrBlank()) {
             val text = prefs.getString("flutter.ayah_overlay_text", null) ?: return null
             return text to (prefs.getString("flutter.ayah_overlay_ref", "") ?: "")
@@ -188,6 +193,15 @@ class AyahOverlayService : Service() {
             PixelFormat.TRANSLUCENT
         )
         try {
+            // The window itself carries no background; the card does. Setting
+            // it on the window as well is what makes the panel solid instead of
+            // showing the app behind it through a half-applied fill.
+            card.setBackgroundDrawable(GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 56f
+                setColor(Color.parseColor("#0E120F"))
+                setStroke(2, Color.parseColor("#C5A46D"))
+            })
             manager.addView(card, params)
             overlay = card
             unlocked = true

@@ -68,6 +68,10 @@ class AyahOverlay {
 
   /// A short ayah to open the day with, so the card has something to show the
   /// moment it is switched on.
+  /// The key the overlay service rotates through. Must match the string the
+  /// service reads in `AyahOverlayService.nextAyah`.
+  static const String rotatePoolKey = 'ayah_overlay_rotate_pool';
+
   static const openingText = 'وَقُل رَّبِّ زِدْنِي عِلْمًا';
   static const openingRef = 'طه ١١٤';
 
@@ -79,11 +83,14 @@ class AyahOverlay {
     }
     // The queue is written once. Rewriting it on every launch would reorder
     // what the widget is showing under the user's own taps.
-    if ((p.getString('ayah_overlay_pool') ?? '').isEmpty) {
+    // The rotation pool is the overlay's own. The home-screen widget owns
+    // `ayah_overlay_pool` and rewrites it on every update, so sharing that key
+    // left the overlay with one ayah and no way to move off it.
+    if ((p.getString(rotatePoolKey) ?? '').isEmpty) {
       final encoded = jsonEncode([
         for (final entry in pool) {'t': entry.$1, 'r': entry.$2},
       ]);
-      await p.setString('ayah_overlay_pool', encoded);
+      await p.setString(rotatePoolKey, encoded);
     }
   }
 }

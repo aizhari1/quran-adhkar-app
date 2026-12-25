@@ -400,7 +400,7 @@ class AyahShareCard extends StatelessWidget {
             26 + // wordmark
             2 + // gap
             16 + // app name
-            24; // slack, so rounding can never clip the last line
+            60; // slack, so rounding can never clip the last line
         final cardHeight =
             needed > cardWidth * 5 / 4 ? needed : cardWidth * 5 / 4;
         return SizedBox(

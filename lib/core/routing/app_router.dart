@@ -63,6 +63,7 @@ import '../../features/quran/reciters/presentation/reciter_player_screen.dart';
 import '../../features/quran/reciters/presentation/reciter_surahs_screen.dart';
 import '../../features/quran/reciters/presentation/reciters_screen.dart';
 import '../../core/theme/glass.dart';
+import '../../features/recitation/presentation/recitation_screen.dart';
 
 /// Screens in the shell cross-fade instead of snapping, so moving between
 /// tabs reads as one app rather than five pages.
@@ -122,6 +123,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/overlaypreview',
         builder: (context, state) =>
             OverlayPreviewScreen(adhan: state.uri.queryParameters['v'] == 'adhan'),
+      ),
+      GoRoute(
+        path: '/recitation',
+        builder: (context, state) => RecitationScreen(
+          surah: int.tryParse(state.uri.queryParameters['surah'] ?? '1') ?? 1,
+          surahName: state.uri.queryParameters['name'],
+        ),
       ),
       GoRoute(
         path: '/quransearch',

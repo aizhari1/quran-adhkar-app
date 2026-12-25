@@ -1344,6 +1344,15 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
           trailing: const Icon(Icons.play_circle_outline),
           onTap: _test,
         ),
+        const Divider(height: 24),
+        ListTile(
+          dense: true,
+          title: const Text('تصاريح المنبّه'),
+          subtitle: const Text(
+              'المنبّه الدقيق، شاشة الأذان فوق التطبيقات، البطارية، والتشغيل التلقائي'),
+          trailing: const Icon(Icons.chevron_left),
+          onTap: () => context.push('/grants'),
+        ),
       ],
     );
   }

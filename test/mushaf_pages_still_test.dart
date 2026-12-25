@@ -182,11 +182,12 @@ void main() {
     }
     final before = tester.getTopLeft(find.byType(PageView)).dy;
 
-    // A vertical drag up: the gesture that does not compete with the ayah tap
-    // or the page turn.
-    await tester.drag(find.byType(PageView), const Offset(0, -260));
+    // A vertical fling up: the gesture that does not compete with the ayah tap
+    // or the page turn. A fling, not a drag, because the bar answers to the
+    // gesture's velocity and a synthetic drag carries none.
+    await tester.fling(find.byType(PageView), const Offset(0, -280), 1400);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 500));
 
     final after = tester.getTopLeft(find.byType(PageView)).dy;
     expect(after, lessThan(before),

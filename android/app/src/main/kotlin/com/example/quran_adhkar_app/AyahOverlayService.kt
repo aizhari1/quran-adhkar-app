@@ -286,7 +286,7 @@ class AyahOverlayService : Service() {
         return builder
             .setContentTitle("آية عند فتح القفل")
             .setContentText("تظهر آية كل ما تفتح القفل")
-            .setSmallIcon(android.R.drawable.ic_menu_compass)
+            .setSmallIcon(R.drawable.ic_stat)
             .setLargeIcon(Notifications.largeIcon(this))
             .setContentIntent(open)
             .setOngoing(true)

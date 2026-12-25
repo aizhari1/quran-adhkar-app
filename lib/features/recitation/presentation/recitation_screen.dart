@@ -111,7 +111,7 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.surahName ?? 'قوله',
-            style: const TextStyle(
+            style: TextStyle(
                 fontFamily: AppTypography.arabicUiFontFamily, fontSize: 16)),
       ),
       body: SafeArea(
@@ -123,7 +123,7 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
                 child: Text(_note!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: AppTypography.arabicUiFontFamily,
                         fontSize: 12.5,
                         height: 1.6,
@@ -195,7 +195,7 @@ class _EmptyPage extends StatelessWidget {
             const SizedBox(height: 12),
             Text(listening ? 'بسمعك…' : 'الصفحة فاضية. اقرأ وهتلاقي الآيات بتظهر.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
                     fontSize: 13,
                     height: 1.7,
@@ -265,7 +265,7 @@ class _ScoredPage extends StatelessWidget {
           const SizedBox(height: 10),
           Text('اللي سمعه المُستمع: $heard',
               textDirection: TextDirection.rtl,
-              style: const TextStyle(
+              style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
                   fontSize: 11.5,
                   height: 1.7,
@@ -273,7 +273,7 @@ class _ScoredPage extends StatelessWidget {
           const SizedBox(height: 6),
           Text('${score.matched} من ${score.words.length} كلمة في مكانها',
               textDirection: TextDirection.rtl,
-              style: const TextStyle(
+              style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
                   fontSize: 11.5,
                   color: AppColors.mutedGold)),

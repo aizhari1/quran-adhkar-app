@@ -377,7 +377,8 @@ class AyahShareCard extends StatelessWidget {
             referenceHeight +
             _footerHeight +
             12 + // gap above the footer
-            34; // wordmark
+            34 + // wordmark
+            28; // the two spacers and the gaps between them
         // The card is 4:5 by default, and taller when the ayah needs it: the
         // text is measured at the smallest size it may be set at, and the card
         // takes whichever is larger. Nothing is ever clipped.
@@ -466,11 +467,16 @@ class AyahShareCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Spacer(),
-                      Text(
-                        text,
-                        textDirection: TextDirection.rtl,
-                        textAlign: TextAlign.center,
-                        style: ayahStyle.copyWith(fontSize: ayahSize),
+                      // Flexible as well as measured: if the estimate is ever a
+                      // few pixels short, the text shrinks into the room instead
+                      // of overflowing the card.
+                      Flexible(
+                        child: Text(
+                          text,
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.center,
+                          style: ayahStyle.copyWith(fontSize: ayahSize),
+                        ),
                       ),
                       const SizedBox(height: 14),
                       Container(

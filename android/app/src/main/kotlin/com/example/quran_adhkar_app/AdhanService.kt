@@ -419,7 +419,7 @@ class AdhanService : Service() {
         }
         return builder
             .setContentTitle("الأذان — $label")
-            .setSmallIcon(android.R.drawable.ic_lock_silent_mode_off)
+            .setSmallIcon(R.drawable.ic_stat)
             .setContentIntent(open)
             .setContentText(if (at > 0L) PrayerSchedule.timeLabel(at) else "")
             .addAction(

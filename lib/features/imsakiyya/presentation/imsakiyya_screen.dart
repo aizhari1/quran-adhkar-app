@@ -41,9 +41,14 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
     _month = widget.month ?? now.month;
   }
 
-  String _clock(DateTime t) =>
-      '${arabicDigits(t.hour.toString().padLeft(2, '0'))}:'
-      '${arabicDigits(t.minute.toString().padLeft(2, '0'))}';
+  /// The same 12-hour clock the prayer times use, so the imsakiyya and the
+  /// day's own card read alike.
+  String _clock(DateTime t) {
+    final hour = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    final minute = t.minute.toString().padLeft(2, '0');
+    return '${arabicDigits(hour)}:${arabicDigits(minute)} '
+        '${t.hour < 12 ? 'ص' : 'م'}';
+  }
 
   Future<void> _share(List<DayTimes> rows, String city) async {
     final buffer = StringBuffer()

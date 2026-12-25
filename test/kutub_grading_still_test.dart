@@ -96,6 +96,14 @@ Future<void> _shoot(
   expect(tester.takeException(), isNull);
   await expectLater(
       find.byType(MaterialApp), matchesGoldenFile('goldens/$file'));
+
+  // A long hadith pushes the previous/next row below the fold: shoot the foot
+  // of the screen too, so the still shows the reader can move on.
+  await tester.drag(
+      find.byType(SingleChildScrollView), const Offset(0, -700));
+  await tester.pump(const Duration(milliseconds: 300));
+  await expectLater(find.byType(MaterialApp),
+      matchesGoldenFile('goldens/${file.replaceAll('.png', '')}_bottom.png'));
 }
 
 void main() {

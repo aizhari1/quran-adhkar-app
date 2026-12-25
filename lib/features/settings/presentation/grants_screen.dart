@@ -69,8 +69,8 @@ class _GrantsScreenState extends State<GrantsScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
                     'الأذان محتاج أربع حاجات من الموبايل علشان يصحّي الشاشة '
                     'والتطبيق مقفول. اللي مفتوح هنا مقروء من أندرويد دلوقتي، '

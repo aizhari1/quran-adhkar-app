@@ -73,7 +73,10 @@ class _CityPrayersScreenState extends ConsumerState<CityPrayersScreen> {
                     fontSize: 11.5,
                     color: AppColors.textSecondary)),
             value: live != null && live.live,
-            activeColor: AppColors.mutedGold,
+            activeColor: Colors.white,
+            activeTrackColor: AppColors.mutedGold,
+            inactiveThumbColor: Colors.white,
+            inactiveTrackColor: AppColors.textSecondary.withValues(alpha: 0.38),
             onChanged: (on) async {
               await setLiveLocation(on);
               ref.invalidate(activeCityProvider);

@@ -12,6 +12,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -31,6 +32,10 @@ class _GrantsScreenState extends State<GrantsScreen> {
   bool _battery = true;
   bool _autostartOpened = false;
 
+  /// False when the phone has no Arabic voice, in which case the reminder
+  /// before the prayer arrives as a notification only.
+  bool _voiceAvailable = true;
+
   @override
   void initState() {
     super.initState();
@@ -41,11 +46,13 @@ class _GrantsScreenState extends State<GrantsScreen> {
     final exact = await WakeGrants.exactAlarms();
     final fullScreen = await WakeGrants.fullScreen();
     final battery = await WakeGrants.battery();
+    final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
       _exact = exact;
       _fullScreen = fullScreen;
       _battery = battery;
+      _voiceAvailable = prefs.getBool('prayer_voice_available') ?? true;
       _loading = false;
     });
   }
@@ -103,6 +110,27 @@ class _GrantsScreenState extends State<GrantsScreen> {
                   actionLabel: 'اطلب الاستثناء',
                   onTap: () => _open(WakeGrants.requestBatteryExemption),
                 ),
+                if (!_voiceAvailable)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardDark,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.glassBorder),
+                    ),
+                    child: Text(
+                      'الموبايل ده مفيهوش صوت عربي، فالتنبيه اللي قبل الصلاة '
+                      'هيوصلك إشعار مكتوب بس. لو عايز الصوت، نزّل صوت عربي من '
+                      'إعدادات الكلام في أندرويد.',
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 11.5,
+                          height: 1.7,
+                          color: AppColors.textSecondary),
+                    ),
+                  ),
                 _GrantTile(
                   title: 'التشغيل التلقائي (ColorOS)',
                   detail: 'ده مفيش كود يقدر ياخده عنك: لازم تفتحه بنفسك من '

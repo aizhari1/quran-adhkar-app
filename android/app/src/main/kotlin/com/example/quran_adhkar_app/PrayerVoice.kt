@@ -31,6 +31,14 @@ object PrayerVoice {
                 pending = null
                 return@TextToSpeech
             }
+            val available = arabicAvailable(tts)
+            record(app, available)
+            if (!available) {
+                // No Arabic voice on this phone: stay silent on purpose and let
+                // the notification carry the reminder alone.
+                pending = null
+                return@TextToSpeech
+            }
             tts.language = Locale.forLanguageTag("ar")
             tts.setAudioAttributes(
                 AudioAttributes.Builder()
@@ -43,7 +51,25 @@ object PrayerVoice {
         }
     }
 
+    /// Whether this phone actually has an Arabic voice. A phone without one
+    /// would say nothing at all, and silence is indistinguishable from a broken
+    /// feature — so the answer is recorded where the app can say it plainly.
+    private fun arabicAvailable(tts: TextToSpeech): Boolean =
+        tts.isLanguageAvailable(Locale.forLanguageTag("ar")) >= TextToSpeech.LANG_AVAILABLE
+
+    private fun record(context: Context, available: Boolean) {
+        context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean("flutter.prayer_voice_available", available)
+            .apply()
+    }
+
     private fun speak(tts: TextToSpeech, line: String) {
-        tts.speak(line, TextToSpeech.QUEUE_FLUSH, null, "prayer-advance")
+        try {
+            tts.speak(line, TextToSpeech.QUEUE_FLUSH, null, "prayer-advance")
+        } catch (_: Exception) {
+            // A voice that fails to speak must never take the notification with
+            // it: the notification is already posted by the time we get here.
+        }
     }
 }

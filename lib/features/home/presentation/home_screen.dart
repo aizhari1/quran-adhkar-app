@@ -18,6 +18,7 @@ import '../../hijri/data/hijri_month.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../prayer_times/data/prayed_store.dart';
+import '../../prayer_times/presentation/prayer_mark_sheet.dart';
 import '../../prayer_times/presentation/prayer_times_screen.dart';
 import '../../quran/data/last_page.dart';
 import '../../quran/data/surah_metadata.dart';
@@ -308,17 +309,31 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
     if (mounted) setState(() => _prayed = prayed);
   }
 
-  /// Records that a prayer was prayed, or takes the record back. A prayer
-  /// whose time has not come cannot be marked: a tick that says «صليت» about a
-  /// prayer that is still ahead would be a claim that is not true.
-  Future<void> _togglePrayed(String id, DateTime time) async {
+  /// Records that a prayer was prayed. A prayer whose time has not come cannot
+  /// be marked: a tick that says «صليت» about a prayer that is still ahead
+  /// would be a claim that is not true. A prayer that is already marked opens
+  /// the edit sheet rather than being taken away, so a correction does not mean
+  /// removing the record and putting it back.
+  Future<void> _markPrayed(String id, String name, DateTime time) async {
     if (time.isAfter(_now)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('لسه ماجاش وقتها')),
       );
       return;
     }
-    final prayed = await _prayedStore.toggle(_now, id);
+    if (_prayed.contains(id)) {
+      final wants = await showPrayerMarkSheet(
+        context,
+        name: name,
+        time: time,
+        prayed: true,
+      );
+      if (wants == null || !mounted) return;
+      final prayed = await _prayedStore.set(_now, id, wants);
+      if (mounted) setState(() => _prayed = prayed);
+      return;
+    }
+    final prayed = await _prayedStore.set(_now, id, true);
     if (mounted) setState(() => _prayed = prayed);
   }
 
@@ -494,7 +509,7 @@ class _NextPrayerCardState extends ConsumerState<_NextPrayerCard> {
                             isNext: name == next.key,
                             now: _now,
                             prayed: _prayed.contains(id),
-                            onTap: () => _togglePrayed(id, time),
+                            onTap: () => _markPrayed(id, name, time),
                           ),
                       ],
                     ),

@@ -12,6 +12,8 @@ import '../../../core/theme/expressive.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../settings/data/adhan_voices.dart';
+import '../data/prayed_store.dart';
+import 'prayer_mark_sheet.dart';
 
 class PrayerDayPanel extends StatefulWidget {
   const PrayerDayPanel(
@@ -86,20 +88,44 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
       }
       _done
         ..clear()
-        ..addAll(p.getStringList('prayer_done_$_day') ?? const []);
+        ..addAll(await const PrayedStore().read(widget.date));
       _ready = true;
     });
   }
 
-  Future<void> _toggleMark(int index) async {
+  /// A prayer that is not marked yet is marked with this one tap, as before.
+  /// A prayer that is already marked opens the edit sheet instead of quietly
+  /// taking the mark away: correcting a record should not mean removing it and
+  /// putting it back.
+  Future<void> _mark(int index) async {
     final key = adhanPrayers[index][0];
+    final time = [widget.today.fajr, widget.today.dhuhr, widget.today.asr,
+        widget.today.maghrib, widget.today.isha][index];
+    if (_done.contains(key)) {
+      final wants = await showPrayerMarkSheet(
+        context,
+        name: _names[index],
+        time: time,
+        prayed: true,
+        timeZone: widget.timeZone,
+      );
+      if (wants == null) return;
+      final next = await const PrayedStore().set(widget.date, key, wants);
+      if (!mounted) return;
+      setState(() {
+        _done
+          ..clear()
+          ..addAll(next);
+      });
+      return;
+    }
+    final next = await const PrayedStore().set(widget.date, key, true);
+    if (!mounted) return;
     setState(() {
-      if (!_done.remove(key)) _done.add(key);
+      _done
+        ..clear()
+        ..addAll(next);
     });
-    final day = _day;
-    final selected = _done.toList();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('prayer_done_$day', selected);
   }
 
   Future<void> _toggleSound(int index) async {
@@ -220,9 +246,9 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
                 IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: _done.contains(adhanPrayers[i][0])
-                        ? 'إلغاء تسجيل ${_names[i]}'
+                        ? 'عدّل تسجيل ${_names[i]}'
                         : 'سجّل صلاة ${_names[i]}',
-                    onPressed: _ready ? () => _toggleMark(i) : null,
+                    onPressed: _ready ? () => _mark(i) : null,
                     icon: Icon(
                         _done.contains(adhanPrayers[i][0])
                             ? Icons.check_circle

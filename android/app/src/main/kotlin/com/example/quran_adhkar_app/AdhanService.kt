@@ -297,6 +297,14 @@ class AdhanService : Service() {
                 .apply {
                     setSound(null, null)
                     lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                    // Do Not Disturb: the channel asks to bypass it, which the
+                    // platform only honours once he has given the app
+                    // notification-policy access in system settings. Asking
+                    // without that access throws, so it is guarded.
+                    try {
+                        if (manager.isNotificationPolicyAccessGranted) setBypassDnd(true)
+                    } catch (_: Exception) {
+                    }
                 }
         )
     }

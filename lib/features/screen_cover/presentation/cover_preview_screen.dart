@@ -7,8 +7,8 @@ import '../../../core/theme/mihrab.dart';
 
 /// Groundwork for the browsing cover, behind a preview route on purpose.
 ///
-/// Nothing in the app links here: a mode that covers the screen while he
-/// scrolls is his decision to make, and this screen exists so the plumbing can
+/// Nothing in the app links here: a mode that covers the screen while the user
+/// scrolls is the user's decision to make, and this screen exists so the plumbing can
 /// be exercised before that decision, not after.
 class CoverPreviewScreen extends StatefulWidget {
   const CoverPreviewScreen({super.key});

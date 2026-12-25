@@ -1,4 +1,4 @@
-// The hadith search as screens, in the M3 Expressive reading of his palette:
+// The hadith search as screens, in the M3 Expressive reading of the user's palette:
 // colour roles filled from green/gold/cream, tonal surfaces instead of the
 // gradient, a shape scale used consistently, and one drawn icon family.
 // Compositions for judgement — not behind a route yet.
@@ -36,7 +36,7 @@ Future<void> _loadFonts() async {
   }
 }
 
-/// His colours as M3 roles. Primary is the olive green, secondary the gold,
+/// The user's colours as M3 roles. Primary is the olive green, secondary the gold,
 /// tertiary a pale sage; surfaces are the cream family, tonal and flat.
 ThemeData _m3() {
   const primary = Color(0xFF415A36);
@@ -355,7 +355,7 @@ const String _matn =
 class _Detail extends StatelessWidget {
   const _Detail({this.showFields = true});
 
-  /// The screen scrolls: this is the view he lands on (the hadith, whole) and
+  /// The screen scrolls: this is the view the user lands on (the hadith, whole) and
   /// the view after one scroll (the three fields and the way out).
   final bool showFields;
 

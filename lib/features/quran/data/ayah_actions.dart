@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// What he does with an ayah once he has read it: confirms it, or puts it off
+/// What the user does with an ayah once the user has read it: confirms it, or puts it off
 /// to come back to. Both are kept on the device so they survive a restart.
 class AyahActions {
   static const _deferredKey = 'ayah_deferred';
@@ -42,7 +42,7 @@ class AyahActions {
     await p.setString(_deferredKey, jsonEncode(list));
   }
 
-  /// The oldest ayah he put off and has not read since, or null.
+  /// The oldest ayah the user put off and has not read since, or null.
   Future<(int, int)?> nextDeferred() async {
     final p = await SharedPreferences.getInstance();
     final list = _decode(p.getString(_deferredKey));

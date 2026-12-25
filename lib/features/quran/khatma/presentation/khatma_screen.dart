@@ -610,7 +610,7 @@ class _PastKhatmas extends ConsumerWidget {
   }
 }
 
-/// «تذكير الورد»: one reminder a day at a time he picks, opening the khatma.
+/// «تذكير الورد»: one reminder a day at a time the user picks, opening the khatma.
 /// The time lives in the same store the notification service writes, so the
 /// switch and the scheduled alarm can never disagree.
 class _KhatmaReminderCard extends StatefulWidget {

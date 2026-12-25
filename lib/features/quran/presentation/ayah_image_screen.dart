@@ -66,7 +66,7 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
       }
       return;
     }
-    // Opened without an ayah: let him pick one instead of inventing a default.
+    // Opened without an ayah: let the user pick one instead of inventing a default.
     _loadMushaf();
   }
 

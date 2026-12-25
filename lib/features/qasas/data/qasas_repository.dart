@@ -16,7 +16,7 @@ class QasasVerse {
   final String tafsir;
 }
 
-/// A surah God named after one of His prophets, whole and in order.
+/// A surah God named after one of The user's prophets, whole and in order.
 class QasasSurah {
   const QasasSurah({
     required this.number,

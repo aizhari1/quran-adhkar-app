@@ -53,7 +53,7 @@ class SeerahNarrationScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Where the reader is: book, narration number, and his place
+                // Where the reader is: book, narration number, and the user's place
                 // in the book.
                 Row(
                   children: [

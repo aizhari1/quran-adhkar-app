@@ -105,7 +105,7 @@ void main() {
 
   // The edit sheet over the real screen, not over a blank page: a still of a
   // sheet floating on an empty grey field says nothing about how it lands on
-  // the card he actually taps.
+  // the card the user actually taps.
   testWidgets('editing a marked prayer', (tester) async {
     SharedPreferences.setMockInitialValues({
       'lat': 30.7865,

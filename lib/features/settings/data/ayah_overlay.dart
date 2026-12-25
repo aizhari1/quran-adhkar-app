@@ -78,7 +78,7 @@ class AyahOverlay {
       await p.setString('ayah_overlay_ref', openingRef);
     }
     // The queue is written once. Rewriting it on every launch would reorder
-    // what the widget is showing under his own taps.
+    // what the widget is showing under the user's own taps.
     if ((p.getString('ayah_overlay_pool') ?? '').isEmpty) {
       final encoded = jsonEncode([
         for (final entry in pool) {'t': entry.$1, 'r': entry.$2},

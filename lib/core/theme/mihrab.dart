@@ -258,7 +258,7 @@ class PlaceLine extends StatelessWidget {
 
   final String place;
 
-  /// The honest state when the place is not known: why, in the user's words.
+  /// The honest state when the place is not known: why, in plain words.
   final String? note;
   final VoidCallback? onTap;
 

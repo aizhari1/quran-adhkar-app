@@ -24,7 +24,7 @@ class MainActivity : FlutterActivity() {
         private const val CAPTURE_REQUEST = 0x0C10
     }
     // The widget reads the same storage the app writes, so it is refreshed
-    // whenever he leaves the app: the card is never a day behind.
+    // whenever the user leaves the app: the card is never a day behind.
     override fun onStop() {
         super.onStop()
         WidgetRefresh.all(this)
@@ -171,7 +171,7 @@ class MainActivity : FlutterActivity() {
         // The magnetometer reads magnetic north; the qibla bearing is a true
         // bearing. The gap is the declination, and it has to come from a real
         // magnetic model at the coordinate in question, not a fixed number for
-        // one country, so it stays right if he travels. Android ships the World
+        // one country, so it stays right if the user travels. Android ships the World
         // Magnetic Model behind GeomagneticField.
         MethodChannel(engine.dartExecutor.binaryMessenger, "athkar/geomag")
             .setMethodCallHandler { call, result ->

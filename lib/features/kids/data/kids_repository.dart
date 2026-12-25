@@ -22,7 +22,7 @@ class KidsStep {
   /// The narration's words for this step, verbatim.
   final String text;
 
-  /// The step's own illustration, when the set he sent covers this step.
+  /// The step's own illustration, when the set the user sent covers this step.
   /// Steps the set does not cover carry none rather than borrowing a picture
   /// of the step beside them.
   final String? image;

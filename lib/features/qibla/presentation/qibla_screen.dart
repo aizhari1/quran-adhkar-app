@@ -161,7 +161,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   }
 
   /// The explanation comes before this, so the system dialog is never the first
-  /// thing he sees.
+  /// thing the user sees.
   Future<void> _locate() async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -731,7 +731,7 @@ class _DialPainter extends CustomPainter {
     canvas.restore();
 
     // The needle and the Kaaba mark both point at the qibla relative to the top
-    // of the phone, which is the direction he is facing.
+    // of the phone, which is the direction the user is facing.
     final rel = (bearing - heading) * math.pi / 180;
     final gold = aligned ? AppColors.deepEmerald : AppColors.mutedGold;
     canvas.save();

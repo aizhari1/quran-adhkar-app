@@ -14,7 +14,7 @@ import '../data/audio_library.dart';
 import 'audio_library_screen.dart' show formatBytes;
 import 'audio_player_sheet.dart';
 
-/// One reciter: his editions, and the 114 surahs he recites, each with the
+/// One reader: their editions, and the 114 surahs they recite, each with the
 /// button that saves it to the phone and the one that plays it.
 class ReciterAudioScreen extends ConsumerStatefulWidget {
   const ReciterAudioScreen({super.key, required this.reciterId});

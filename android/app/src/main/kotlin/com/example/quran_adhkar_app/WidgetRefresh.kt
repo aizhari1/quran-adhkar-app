@@ -12,7 +12,7 @@ import android.util.Log
  * A widget keeps the RemoteViews it was last given, so a card placed before an
  * update keeps showing the old card — including an error card — until the
  * launcher asks for a new one. This runs on app start and on leaving the app,
- * so an updated build replaces what is on the screen without him removing and
+ * so an updated build replaces what is on the screen without the user removing and
  * re-adding anything. Each provider is asked on its own: one that throws must
  * not stop the rest from being refreshed.
  */

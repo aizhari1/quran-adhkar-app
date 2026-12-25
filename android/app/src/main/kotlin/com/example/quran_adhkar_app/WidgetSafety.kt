@@ -71,7 +71,7 @@ object WidgetSafety {
                 else (reference ?: "")
             )
             // The card carries the widget's own controls where it has any: on
-            // the ayah card that means he can still flip through ayat even on
+            // the ayah card that means the user can still flip through ayat even on
             // the day the card could not be built.
             if (flip != null) {
                 setViewVisibility(R.id.widget_error_flip, View.VISIBLE)

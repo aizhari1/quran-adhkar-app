@@ -1,5 +1,5 @@
 // The Quran tab as it actually is, rendered at a phone's width: the heading,
-// where he left off, the four shortcuts, the surah/page switch, and the surah
+// where the user left off, the four shortcuts, the surah/page switch, and the surah
 // rows at the size they are tapped. A stand-in for the floating tab bar is
 // drawn underneath so the last row's clearance can be judged.
 //

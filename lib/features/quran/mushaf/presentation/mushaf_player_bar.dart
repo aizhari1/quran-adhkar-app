@@ -4,11 +4,11 @@ import '../../../../core/format/arabic_numbers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
-/// The recitation of the page, while he is still reading it.
+/// The recitation of the page, while the user is still reading it.
 ///
 /// It sits at the foot of the Mushaf rather than opening a player screen: the
-/// page stays where it is, the words stay under his eye, and the bar carries
-/// what he needs to keep going — where he is, how far in, stop, and the next
+/// page stays where it is, the words stay under the user's eye, and the bar carries
+/// what the user needs to keep going — where the user is, how far in, stop, and the next
 /// page without leaving the reader.
 class MushafPlayerBar extends StatelessWidget {
   const MushafPlayerBar({

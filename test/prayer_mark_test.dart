@@ -1,9 +1,9 @@
 // Editing a prayer's record in place.
 //
-// The rule he set: a prayer he has already marked must be editable, not
-// something he has to remove and put back. These tests hold the two halves of
+// The rule: a prayer already marked must be editable, not
+// something the user has to remove and put back. These tests hold the two halves of
 // that: the store writes one prayer without touching the other four and folds
-// the old key in, and the sheet returns the state he picked.
+// the old key in, and the sheet returns the state the user picked.
 import 'dart:io';
 import 'dart:typed_data';
 

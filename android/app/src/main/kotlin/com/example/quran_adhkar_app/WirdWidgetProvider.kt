@@ -79,7 +79,7 @@ class WirdWidgetProvider : AppWidgetProvider() {
 
         /// The card with nothing stored behind it: the three lines the widget
         /// always has, written from constants. A fresh install must not show a
-        /// card that asks him to open the app first.
+        /// card that asks the user to open the app first.
         fun defaults(context: Context): RemoteViews =
             RemoteViews(context.packageName, R.layout.adhkar_widget).apply {
                 setTextViewText(R.id.prayer, "مواقيت الصلاة")

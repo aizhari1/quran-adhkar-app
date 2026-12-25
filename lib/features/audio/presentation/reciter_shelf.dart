@@ -11,7 +11,7 @@ import '../data/reciter_photos.dart';
 /// Three directions, deliberately different in structure rather than in
 /// paint: a directory of rows, a magazine of a feature card over a two-up
 /// grid, and a pair of ticket cards. All three keep the portrait slot, so
-/// whichever he picks survives the day photographs arrive.
+/// whichever the user picks survives the day photographs arrive.
 enum ShelfStyle { grid, rows, mosaic, tickets }
 
 class ReciterShelf extends StatelessWidget {
@@ -113,7 +113,7 @@ class Portrait extends StatelessWidget {
       );
 }
 
-/// Direction one: a directory. One reader a row, a round portrait, his name,
+/// Direction one: a directory. One reader a row, a round portrait, the reader's name,
 /// the style as a word, and the way in at the end of the row. The densest of
 /// the three, and the one that reads like an index rather than a gallery.
 class _RowShelf extends StatelessWidget {
@@ -183,7 +183,7 @@ class _RowShelf extends StatelessWidget {
       );
 }
 
-/// Direction two: a magazine. One reader carries the page — his portrait full
+/// Direction two: a magazine. One reader carries the page — the portrait full
 /// width with the name on it — and the rest follow two-up with the name under
 /// the picture rather than on it. Two rhythms instead of one repeated tile.
 class _MosaicShelf extends StatelessWidget {
@@ -414,7 +414,7 @@ class _NotchPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// The shelf the app ships until he picks a direction: the three-across grid.
+/// The shelf the app ships until the user picks a direction: the three-across grid.
 class _GridShelf extends StatelessWidget {
   const _GridShelf({required this.reciters, required this.onOpen});
 

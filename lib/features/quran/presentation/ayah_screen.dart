@@ -174,7 +174,7 @@ class _AyahScreenState extends State<AyahScreen> {
     if (wantSurah != null && wantAyah != null) {
       start = flat.indexWhere((a) => a.$1 == wantSurah && a.$2 == wantAyah);
     }
-    // An ayah he put off comes back before anything else, so «بعدين» is a
+    // An ayah the user put off comes back before anything else, so «بعدين» is a
     // postponement and not a quiet delete.
     if (start < 0) {
       final deferred = await _actions.nextDeferred();
@@ -711,8 +711,8 @@ class _Controls extends StatelessWidget {
   }
 }
 
-/// The three things he asked for by name, under the ayah: the tafsir, the
-/// confirmation that he read it, and putting it off to come back to.
+/// The three things under the ayah: the tafsir, the
+/// confirmation that the user read it, and putting it off to come back to.
 class _AyahActionsRow extends StatelessWidget {
   const _AyahActionsRow({
     required this.tafsirOpen,

@@ -207,8 +207,8 @@ class NotificationService {
   static const _salawatSlots = 96;
 
   /// Quiet hours: on by default, 23:00 to 06:00. Ninety-six alarms a day is
-  /// his call; being woken at three in the morning every quarter of an hour is
-  /// not a default to ship unasked. Both ends are his to move, and the whole
+  /// the user's call; being woken at three in the morning every quarter of an hour is
+  /// not a default to ship unasked. Both ends are the user's to move, and the whole
   /// thing switches off.
   static const quietOnKey = 'salawat_quiet_on';
   static const quietStartKey = 'salawat_quiet_start';
@@ -242,7 +242,7 @@ class NotificationService {
     await scheduleSalawat();
   }
 
-  /// «اللهم صل على سيدنا محمد» every quarter of an hour, in his own recording.
+  /// «اللهم صل على سيدنا محمد» every quarter of an hour, in the supplied recording.
   ///
   /// Scheduled with the operating system, not with a Dart timer: 96
   /// notifications, one per quarter hour, each repeating daily at its own
@@ -377,10 +377,10 @@ class NotificationService {
     return false;
   }
 
-  /// The daily wird reminder: one repeating alarm at the hour he picked,
+  /// The daily wird reminder: one repeating alarm at the hour the user picked,
   /// opening the khatma. The body is deliberately not the page range: the
   /// range moves every day and a scheduled notification would carry
-  /// yesterday's. The screen he lands on shows today's.
+  /// yesterday's. The screen the user lands on shows today's.
   Future<void> scheduleKhatmaDaily({required int hour, required int minute}) async {
     await init();
     final p = await SharedPreferences.getInstance();
@@ -413,7 +413,7 @@ class NotificationService {
     await p.setBool('khatma_reminder_on', false);
   }
 
-  /// The hour he chose for the wird reminder, or null when it is off.
+  /// The hour the user chose for the wird reminder, or null when it is off.
   Future<TimeOfDay?> khatmaReminderTime() async {
     final p = await SharedPreferences.getInstance();
     if (p.getBool('khatma_reminder_on') != true) return null;
@@ -421,8 +421,8 @@ class NotificationService {
     return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
   }
 
-  /// A repeating daily reminder at a time he picked, for one adhkar slot.
-  /// Used instead of the prayer-derived series once he chooses a time himself.
+  /// A repeating daily reminder at a time the user picked, for one adhkar slot.
+  /// Used instead of the prayer-derived series once a time is chosen by hand.
   Future<void> scheduleAdhkarPicked(
       int id, String title, String body, int hour, int minute,
       {String? route}) async {
@@ -453,7 +453,7 @@ class NotificationService {
     }
   }
 
-  /// The daily wird reminder: one repeating alarm at the hour he picked.
+  /// The daily wird reminder: one repeating alarm at the hour the user picked.
   /// Inexact on purpose, since exact alarms need a separate Android grant.
   Future<void> scheduleWirdDaily(int hour, int minute) async {
     await init();

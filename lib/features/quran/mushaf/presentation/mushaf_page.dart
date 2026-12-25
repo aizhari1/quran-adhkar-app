@@ -152,7 +152,7 @@ class _MushafPageViewState extends State<MushafPageView> {
   /// The three open tanween marks (U+08F0, U+08F1, U+08F2) have no glyphs in
   /// the KFGQPC Uthmanic Hafs font the page is set in: the shaper falls back for
   /// them and the word breaks in two — «هُدً» then a gap then «ى», which is what
-  /// he photographed. Substituting the classical fathatan, dammatan and kasratan
+  /// the photograph shows. Substituting the classical fathatan, dammatan and kasratan
   /// (U+064B, U+064C, U+064D) keeps the same reading, keeps the word one word,
   /// and is the encoding this font was drawn for. The data is not touched: this
   /// is a rendering step, and it covers all 6,643 occurrences in the mushaf.

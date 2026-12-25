@@ -1,4 +1,4 @@
-// الختمة, with the wird reminder card he asked for: off and on, at a phone
+// الختمة, with the wird reminder card: off and on, at a phone
 // width, so the row can be judged in place above the plans.
 //
 // Run with: flutter test --update-goldens test/khatma_still_test.dart

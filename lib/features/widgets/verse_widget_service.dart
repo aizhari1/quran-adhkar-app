@@ -50,7 +50,7 @@ class VerseWidgetService {
     final pinned = p.getBool('widget_ayah_pinned') ?? false;
     final existing = _decode(p.getString('ayah_overlay_pool'));
     final pool = <Map<String, String>>[
-      // When he has flipped the card himself, the new ayah goes to the end of
+      // When the card has been flipped, the new ayah goes to the end of
       // the queue and the index is left alone: opening the app must not put the
       // card back on the ayah the app would have picked.
       if (pinned) ...existing.where((item) => item['r'] != ref),

@@ -346,7 +346,7 @@ class _NameBlock extends StatelessWidget {
           ),
           // The place is the user's own. When it is unknown the line is not
           // drawn at all: a placeholder city on the adhan screen would be a
-          // claim about where he is praying.
+          // claim about where the user is praying.
           if (place.trim().isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(

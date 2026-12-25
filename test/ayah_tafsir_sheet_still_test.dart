@@ -3,7 +3,7 @@
 // It used to show four lines of the ayah and a button that opened the tafsir in
 // a second sheet. It now shows the ayah and its tafsir together, with the
 // source named under it, and the share and copy actions carry both — which is
-// what he asked for: the meaning beside the words, shareable from there.
+// what the screen shows: the meaning beside the words, shareable from there.
 //
 // Run with: flutter test --update-goldens test/ayah_tafsir_sheet_still_test.dart
 import 'dart:io';

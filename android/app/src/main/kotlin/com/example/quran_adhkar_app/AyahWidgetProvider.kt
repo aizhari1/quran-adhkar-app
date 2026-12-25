@@ -127,7 +127,7 @@ class AyahWidgetProvider : AppWidgetProvider() {
             val size = pool(prefs.getString(KEY_POOL, null)).size
             if (size <= 0) return
             val next = Math.floorMod(prefs.getInt(KEY_INDEX, 0) + delta, size)
-            // His tap is the position now: an app write or a redraw must not
+            // The user's tap is the position now: an app write or a redraw must not
             // put it back on the ayah the app would have chosen.
             prefs.edit().putInt(KEY_INDEX, next).putBoolean(KEY_PINNED, true).apply()
         }

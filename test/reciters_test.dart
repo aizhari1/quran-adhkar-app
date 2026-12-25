@@ -76,7 +76,7 @@ void main() {
       expect(reciter.surah(1).toString(), endsWith('/001.mp3'));
       expect(reciter.surah(114).toString(), endsWith('/114.mp3'));
     }
-    // He cannot get البنا anywhere else in the app, so the address is checked
+    // The user cannot get البنا anywhere else in the app, so the address is checked
     // against the reciter's own directory, not a shared one.
     final banna = surahReciterById('banna');
     expect(banna, isNotNull);

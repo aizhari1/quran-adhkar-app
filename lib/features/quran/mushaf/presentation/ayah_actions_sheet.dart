@@ -15,7 +15,7 @@ import '../../data/tafsir_repository.dart';
 
 /// What an ayah on the printed page does when it is touched.
 ///
-/// The ayah and its tafsir come up together, over the page he is reading, so
+/// The ayah and its tafsir come up together, over the page the user is reading, so
 /// the meaning is there at the same moment as the words and can be shared from
 /// that same sheet. Before this, the tafsir was one more tap away and the only
 /// way to share it was to leave the printed page for the text mushaf.

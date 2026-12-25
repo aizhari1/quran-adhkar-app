@@ -29,7 +29,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
   DhikrState? _state;
 
   /// Set when the words could not be read. The screen says so and offers a
-  /// retry, because a spinner that never stops tells him nothing.
+  /// retry, because a spinner that never stops tells the user nothing.
   bool _failed = false;
   double _pulse = 1;
   late final AppLifecycleListener _lifecycle;
@@ -65,7 +65,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
     }
   }
 
-  /// Anything he writes himself, with the number he wants to reach.
+  /// Anything written by hand, with the number to reach.
   Future<void> _addCustom() async {
     final made = await showDialog<({String text, int target})>(
       context: context,
@@ -386,7 +386,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
   }
 }
 
-/// The sheet that takes his own dhikr: the words and the number he wants.
+/// The sheet that takes a dhikr written by hand: the words and the number to reach.
 class _DhikrEditor extends StatefulWidget {
   const _DhikrEditor({this.text, this.target});
 
@@ -481,7 +481,7 @@ class _DhikrEditorState extends State<_DhikrEditor> {
 }
 
 /// What the screen shows when the words cannot be read at all. It names the
-/// problem and gives him the one action that can fix it.
+/// problem and gives the user the one action that can fix it.
 class _LoadFailed extends StatelessWidget {
   const _LoadFailed({required this.onRetry});
 

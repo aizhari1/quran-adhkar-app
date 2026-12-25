@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 /// One reciter the app can play. The Egyptian voices come first because that is
-/// the order he asked for; the rest follow.
+/// the order given; the rest follow.
 class Reciter {
   const Reciter(this.id, this.name, this.style, {this.egyptian = false});
 

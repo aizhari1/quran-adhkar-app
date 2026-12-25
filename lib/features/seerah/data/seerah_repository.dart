@@ -29,7 +29,7 @@ class SeerahNarration {
   }
 }
 
-/// One of Bukhari's books, in his own order and with its own numbering.
+/// One of Bukhari's books, in its own order and with its own numbering.
 class SeerahBook {
   const SeerahBook({
     required this.book,

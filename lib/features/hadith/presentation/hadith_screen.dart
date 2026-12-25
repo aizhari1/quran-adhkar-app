@@ -270,7 +270,7 @@ class _HadithCard extends StatelessWidget {
 
 /// The door from the forty to the six books.
 ///
-/// He asked to search the hadith, and the field on this screen searches the
+/// The user asked to search the hadith, and the field on this screen searches the
 /// forty it sits on. The six books are bundled whole and already searchable, so
 /// the way in is a card above the field rather than a section further down the
 /// app.

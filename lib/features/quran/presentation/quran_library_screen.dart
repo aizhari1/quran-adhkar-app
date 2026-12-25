@@ -11,7 +11,7 @@ import '../data/quran_repository.dart';
 import '../data/surah_metadata.dart';
 import 'search_and_marks.dart';
 
-/// The Quran tab: where he left off, then the whole mushaf, by surah or by
+/// The Quran tab: where the user left off, then the whole mushaf, by surah or by
 /// page. The ornament is a frame and a badge, never a wash behind the names.
 class QuranLibraryScreen extends ConsumerStatefulWidget {
   const QuranLibraryScreen({super.key});
@@ -108,7 +108,7 @@ class _LastReadCard extends StatelessWidget {
   final int page;
   final List<SurahMeta> surahs;
 
-  /// The surah that owns [page], so the card names what he was reading.
+  /// The surah that owns [page], so the card names what the user was reading.
   String get _surahName {
     var name = surahs.isEmpty ? '' : surahs.first.nameArabic;
     for (final surah in surahs) {

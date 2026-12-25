@@ -675,10 +675,10 @@ class _VoiceTilesState extends ConsumerState<_VoiceTiles> {
   }
 }
 
-/// الصلاة على النبي كل ربع ساعة: off unless he turns it on.
+/// الصلاة على النبي كل ربع ساعة: off unless the user turns it on.
 ///
 /// A sound every quarter of an hour is not something to switch on for anyone,
-/// so the switch starts off and stays off until he says otherwise. The slots are
+/// so the switch starts off and stays off until the user says otherwise. The slots are
 /// scheduled with the OS (see NotificationService.scheduleSalawat), which is why
 /// they survive the app being killed.
 class _SalawatTile extends ConsumerStatefulWidget {
@@ -814,9 +814,9 @@ class _QuietHoursState extends State<_QuietHours> {
       ]);
 }
 
-/// The wird reminder: one time he picks, stored locally, and scheduled as a
+/// The wird reminder: one time the user picks, stored locally, and scheduled as a
 /// repeating daily alarm. Kept beside the adhkar reminders because it is the
-/// same promise: the app tells him when the next thing is due.
+/// same promise: the app tells the user when the next thing is due.
 class _WirdReminderTile extends StatefulWidget {
   const _WirdReminderTile();
 
@@ -906,7 +906,7 @@ class _WirdReminderTileState extends State<_WirdReminderTile> {
 }
 
 /// An adhkar reminder tied to the prayer it belongs to: the morning set at fajr,
-/// the evening set at asr, from his own computed times. He can move a slot by
+/// the evening set at asr, from the user's own computed times. The user can move a slot by
 /// hand, and the tile says which time it is actually on.
 class _AdhkarSlotTile extends StatefulWidget {
   const _AdhkarSlotTile({
@@ -1077,7 +1077,7 @@ class _AdhkarSlotTileState extends State<_AdhkarSlotTile> {
 }
 
 /// An adhkar reminder tied to the prayer it belongs to: the morning set at fajr,
-/// the evening set at asr, from his own computed times. He can move a slot by
+/// the evening set at asr, from the user's own computed times. The user can move a slot by
 /// hand, and the tile says which time it is actually on.
 
 

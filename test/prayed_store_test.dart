@@ -1,7 +1,7 @@
-// What the prayer card records: which of today's five he has prayed.
+// What the prayer card records: which of today's five the user has prayed.
 //
-// The times on the card belong to the calculation. This is his own record, so
-// the tests are about it being his, per day, and reversible.
+// The times on the card belong to the calculation. This is the user's own record, so
+// the tests are about it being the user's, per day, and reversible.
 //
 // Run with: flutter test test/prayed_store_test.dart
 import 'package:flutter_test/flutter_test.dart';

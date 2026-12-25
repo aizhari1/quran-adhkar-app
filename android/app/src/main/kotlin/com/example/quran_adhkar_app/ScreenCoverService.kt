@@ -25,7 +25,7 @@ import android.widget.TextView
 import androidx.core.app.NotificationCompat
 
 /**
- * A cover over the three apps he scrolls, switched on only while one of them is
+ * A cover over the three apps the user scrolls, switched on only while one of them is
  * in front.
  *
  * This is groundwork, not a shipped mode: nothing in the app turns it on yet,
@@ -193,8 +193,8 @@ class ScreenCoverService : Service() {
             else
                 @Suppress("DEPRECATION")
                 WindowManager.LayoutParams.TYPE_SYSTEM_ALERT,
-            // Touch passes through: this is a curtain, not a lock. He must
-            // always be able to leave the app he is in.
+            // Touch passes through: this is a curtain, not a lock. The user must
+            // always be able to leave the app the user is in.
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,

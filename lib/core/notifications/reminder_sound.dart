@@ -26,7 +26,7 @@ const List<ReminderSound> reminderSounds = [
   ReminderSound(id: 'system', label: 'نغمة الموبايل'),
   ReminderSound(id: 'silent', label: 'صامت — من غير صوت'),
   // A single soft chime, drawn here rather than recorded: for a reminder that
-  // should call him without speaking over whatever he is doing.
+  // should call the user without speaking over whatever they are doing.
   ReminderSound(id: 'calm', label: 'نغمة هادئة', raw: 'calm_chime'),
   ReminderSound(
       id: 'zikr_0', label: 'ذكر: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', raw: 'zikr_0'),
@@ -47,7 +47,7 @@ const List<ReminderSound> reminderSounds = [
       id: 'zikr_7',
       label: 'ذكر: لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَهُ الْمُلْكُ',
       raw: 'zikr_7'),
-  // His own recording, sent for this purpose: no licence line, no credit.
+  // The user's own recording, sent for this purpose: no licence line, no credit.
   ReminderSound(id: 'zikr_8', label: 'الصلاة على النبي', raw: 'zikr_8'),
 ];
 
@@ -57,7 +57,7 @@ ReminderSound reminderSoundById(String? id) => reminderSounds.firstWhere(
     );
 
 /// The notification details for a reminder on the channel that carries
-/// [sound]. The channel name is the same for all of them, because to him it is
+/// [sound]. The channel name is the same for all of them, because to the user it is
 /// one thing: تذكير.
 AndroidNotificationDetails reminderDetails(ReminderSound sound, String channelName) =>
     AndroidNotificationDetails(

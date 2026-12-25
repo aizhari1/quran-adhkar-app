@@ -377,7 +377,7 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
   }
 
   /// The recitation bar: shown while the page is loading or playing, so the
-  /// player lives on the page he is reading instead of on a screen of its own.
+  /// player lives on the page the user is reading instead of on a screen of its own.
   Widget _audioBar() {
     final player = _player;
     return StreamBuilder<Duration>(
@@ -489,7 +489,7 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
 }
 
 /// One printed page, alone on the app's ground: the plate as published, with
-/// nothing drawn around it. He asked for it without a frame and he is right:
+/// nothing drawn around it. The page carries its own border and its own page number:
 /// the printed page already carries its own border and its own page number.
 class MushafPageSheet extends StatefulWidget {
   const MushafPageSheet({required this.page, this.highlight, this.onHighlight});

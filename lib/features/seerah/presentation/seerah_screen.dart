@@ -7,8 +7,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../data/seerah_repository.dart';
 
-/// The Prophet's life as Bukhari arranged it: three books, in his order, and a
-/// reader who always knows which step he is on.
+/// The Prophet's life as Bukhari arranged it: three books, in its own order, and a
+/// reader who always knows which step the user is on.
 class SeerahScreen extends ConsumerWidget {
   const SeerahScreen({super.key});
 

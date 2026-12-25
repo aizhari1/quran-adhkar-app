@@ -66,7 +66,7 @@ class AdhanService : Service() {
                 startForeground(NOTIFICATION_ID, buildNotification(label, at, screenAlert = screen && !test,
                     // The platform decides whether a full-screen intent is
                     // used; withholding it whenever the phone happened to be
-                    // unlocked is what left him with nothing to open.
+                    // unlocked is what left the user with nothing to open.
                     fullScreen = screen && !test))
                 alertLabel = label
                 alertAt = at
@@ -105,11 +105,11 @@ class AdhanService : Service() {
         val audio = getSystemService(AUDIO_SERVICE) as AudioManager
         // The adhan is an alarm, not a notification: it plays on the alarm
         // stream, which is why the phone being on silent no longer silences it.
-        // The one setting that still wins is the alarm volume itself — if he
+        // The one setting that still wins is the alarm volume itself — if the user
         // has turned alarms to zero, the phone is telling us not to sound.
         if (audio.getStreamVolume(AudioManager.STREAM_ALARM) == 0) {
             // Silent or vibrate: nothing plays, and the alert that was just
-            // posted stays in the shade for him to find when he looks. The
+            // posted stays in the shade for the user to find later. The
             // service has nothing left to do, so it stops now rather than
             // lingering and then taking the notification with it.
             stopEverything()
@@ -298,7 +298,7 @@ class AdhanService : Service() {
                     setSound(null, null)
                     lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                     // Do Not Disturb: the channel asks to bypass it, which the
-                    // platform only honours once he has given the app
+                    // platform only honours once the user has given the app
                     // notification-policy access in system settings. Asking
                     // without that access throws, so it is guarded.
                     try {
@@ -437,7 +437,7 @@ class AdhanService : Service() {
         private const val ASSET_SCHEME = "asset:"
         private const val NOTIFICATION_ID = 7301
 
-        /// The alert that outlives the service, so it is still there when he
+        /// The alert that outlives the service, so it is still there when the user
         /// unlocks the phone.
         private const val ALERT_ID = 7302
         private const val ALARM_ID_BASE = 7400

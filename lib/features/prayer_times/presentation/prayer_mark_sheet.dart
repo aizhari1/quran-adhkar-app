@@ -9,8 +9,8 @@ import '../../../core/theme/app_typography.dart';
 ///
 /// Tapping a prayer that is already marked used to take the mark away, so
 /// correcting a mistake meant removing the record and putting it back. This
-/// sheet edits it in place: the record keeps its place, and he chooses what it
-/// should say. Returns true for prayed, false for not prayed, null if he just
+/// sheet edits it in place: the record keeps its place, and the user chooses what it
+/// should say. Returns true for prayed, false for not prayed, null if the user just
 /// closes it.
 Future<bool?> showPrayerMarkSheet(
   BuildContext context, {

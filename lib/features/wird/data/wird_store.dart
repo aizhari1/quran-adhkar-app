@@ -25,12 +25,12 @@ class WirdPlan {
   final int pagesPerDay;
   final DateTime startedOn;
 
-  /// When he gave the app a finish date, the date he picked. The pages a day
+  /// When the user gave the app a finish date, the date the user picked. The pages a day
   /// above are what that date works out to, so the two can never disagree.
   final DateTime? finishOn;
 
-  /// How many mushaf pages were left when the plan was made. Null when he
-  /// picked pages a day himself instead of a date.
+  /// How many mushaf pages were left when the plan was made. Null when the user
+  /// picked pages a day instead of a date.
   final int? pagesAtStart;
 
   int get daysLeft {
@@ -63,8 +63,8 @@ class WirdPlan {
   }
 }
 
-/// The order of the day is fixed and visible rather than inferred from what he
-/// happened to open. Each step is one thing he can finish.
+/// The order of the day is fixed and visible rather than inferred from what the user
+/// happened to open. Each step is one thing the user can finish.
 class WirdStep {
   const WirdStep({
     required this.key,
@@ -157,7 +157,7 @@ class WirdController extends StateNotifier<WirdState> {
   String get _today => dayKeyOf(DateTime.now());
 
   /// The widget shows one line: what comes next. Written on every change so the
-  /// home screen never shows a step he has already finished.
+  /// home screen never shows a step the user has already finished.
   Future<void> _syncWidget(WirdState s) async {
     final p = await SharedPreferences.getInstance();
     final next = s.nextStep;
@@ -197,7 +197,7 @@ class WirdController extends StateNotifier<WirdState> {
     await _syncWidget(state);
   }
 
-  /// He gave a finish date: the pages a day come from how much of the mushaf
+  /// The user gave a finish date: the pages a day come from how much of the mushaf
   /// is left and how many days are left, rounded up so the date is reachable.
   Future<void> setPlanForDate(DateTime finishOn, int pagesLeft) async {
     final today = DateTime.now();

@@ -1,9 +1,9 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Which of today's prayers he has actually prayed.
+/// Which of today's prayers the user has actually prayed.
 ///
 /// The times on the card are the calculation's; this is the only thing on the
-/// card that is his own record. It is stored per day under a date key, so
+/// card that is the user's own record. It is stored per day under a date key, so
 /// yesterday's ticks never leak into today and nothing has to be reset at
 /// midnight: a new day simply has no entry.
 ///
@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// (`prayer_done_<day>`) while the home card wrote `prayed_<day>`, so a mark
 /// made on one screen was invisible on the other and looked like it had been
 /// lost. The old key is folded in on first read and then removed, so nothing
-/// he already recorded disappears.
+/// the user already recorded disappears.
 class PrayedStore {
   const PrayedStore();
 
@@ -45,7 +45,7 @@ class PrayedStore {
     return merged;
   }
 
-  /// Writes one prayer's record to the state he picked, without touching the
+  /// Writes one prayer's record to the state the user picked, without touching the
   /// other four. This is what "edit the prayer I already marked" needs: the
   /// record never has to be taken away and put back to change it.
   Future<Set<String>> set(DateTime day, String prayer, bool prayed) async {

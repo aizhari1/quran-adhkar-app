@@ -13,14 +13,14 @@ import 'reciter_shelf.dart';
 /// The audio library: the reciters, and the surahs already on the phone.
 ///
 /// Nothing here is bundled with the app and nothing is copied from anyone's
-/// pictures: a reciter is a card of type — his name in our display face, the
-/// style he recites in, and a ring — and a surah becomes available offline only
+/// pictures: a reciter is a card of type — the reader's name in our display face, the
+/// style the user recites in, and a ring — and a surah becomes available offline only
 /// when the reader taps its download.
 class AudioLibraryScreen extends ConsumerStatefulWidget {
   const AudioLibraryScreen({super.key, this.style = ShelfStyle.grid});
 
   /// Which shelf shape to draw. The three new directions are rendered by the
-  /// stills so he can pick one; the grid is what ships until he does.
+  /// stills so a direction can be picked; the grid is what ships until then.
   final ShelfStyle style;
 
   @override

@@ -1,4 +1,4 @@
-// The آية اليوم card on Home is an entry to his mushaf: a tap opens the printed
+// The آية اليوم card on Home is an entry to the user's mushaf: a tap opens the printed
 // page the ayah is on, not a text screen about the ayah.
 //
 // The day the card picks is deterministic (days since 2000 modulo the ayah

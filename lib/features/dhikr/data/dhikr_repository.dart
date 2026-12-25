@@ -50,7 +50,7 @@ List<DhikrEntry> parseDhikr(String raw) {
 }
 
 /// The bundle read is given a deadline: an asset that cannot be read must fail
-/// the screen with something he can act on, not leave it spinning for ever.
+/// the screen with something the user can act on, not leave it spinning for ever.
 const Duration kDhikrLoadTimeout = Duration(seconds: 12);
 
 final dhikrEntriesProvider = FutureProvider<List<DhikrEntry>>((ref) async {
@@ -104,7 +104,7 @@ class DhikrStore {
     final known = entries.any((e) => e.id == entryId);
     final entry = entries.firstWhere((e) => e.id == entryId,
         orElse: () => entries.first);
-    // A dhikr he deleted must not hand its count to whichever entry takes its
+    // A dhikr the user deleted must not hand its count to whichever entry takes its
     // place: the store starts again at zero for the one now selected.
     if (day != today() || !known) {
       await _write(p, entry, 0);
@@ -162,7 +162,7 @@ class DhikrStore {
 
 final dhikrStoreProvider = Provider<DhikrStore>((ref) => DhikrStore());
 
-/// The dhikr he writes himself: any words, any number.
+/// A dhikr written by hand: any words, any number.
 ///
 /// They live in the same store as everything else and are handed back as
 /// [DhikrEntry] with a `custom` book, so the list, the counter and the widget

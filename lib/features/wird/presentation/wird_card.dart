@@ -9,7 +9,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../quran/khatma/data/khatma_prefs.dart';
 import '../data/wird_store.dart';
 
-/// The day's wird, in order. The next unfinished step is the one he is sent to,
+/// The day's wird, in order. The next unfinished step is the one the user is sent to,
 /// and the rest of the chain stays visible so the order is never guessed.
 class WirdCard extends ConsumerWidget {
   const WirdCard({super.key});
@@ -93,15 +93,15 @@ class _SetupBody extends StatelessWidget {
   }
 }
 
-/// The other way to set the plan: he gives a date, the app divides the pages.
+/// The other way to set the plan: the user gives a date, the app divides the pages.
 class _FinishDateButton extends StatelessWidget {
   const _FinishDateButton({required this.notifier});
 
   final WirdController notifier;
 
   Future<void> _pick(BuildContext context) async {
-    // Pages left come from his active khatma when there is one, so the plan
-    // and his reading position cannot drift apart.
+    // Pages left come from the user's active khatma when there is one, so the plan
+    // and the user's reading position cannot drift apart.
     var pagesLeft = 604;
     try {
       final plans = await KhatmaPrefs().load();

@@ -1,4 +1,4 @@
-/// The four recitations he asked for, each as a full mushaf of surah files.
+/// The four recitations, each as a full mushaf of surah files.
 ///
 /// The files are MP3Quran's own, streamed from their CDN over https, one file
 /// per surah: nothing is copied into the app and nothing is downloaded unless a

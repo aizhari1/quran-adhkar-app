@@ -568,7 +568,7 @@ class _MainShellState extends State<MainShell> {
 /// The app's five doors plus the audio library.
 ///
 /// Six is the most this bar holds at a phone's width without the labels
-/// crowding, so the extra seat went to the audio library — he asked for it
+/// crowding, so the extra seat went to the audio library.
 /// there — and nothing moved out: «الأقسام» is the only door to the sections
 /// that are not in the bar, and folding it away would bury them.
 class AppBottomNav extends ConsumerWidget {

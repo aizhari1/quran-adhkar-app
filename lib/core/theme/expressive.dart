@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_icons.dart';
 import 'app_typography.dart';
 
-/// The expressive kit: his palette as Material 3 roles, and the four shapes the
+/// The expressive kit: the app's palette as Material 3 roles, and the four shapes the
 /// references are built from — a floating dock, a coloured icon tile, a
 /// borderless card that lifts off the ground on a soft shadow, and a drawn arch
 /// at the head of a screen where a photograph would sit.

@@ -36,7 +36,7 @@ class AdhkarSection {
 
 /// 0 = morning, 1 = evening, then the remaining categories.
 /// The bundle read is given a deadline: a read that never answers must end in
-/// something he can act on rather than a spinner that never stops.
+/// something the user can act on rather than a spinner that never stops.
 const Duration kAdhkarLoadTimeout = Duration(seconds: 12);
 
 final adhkarSectionsProvider = FutureProvider<List<AdhkarSection>>((ref) async {
@@ -310,10 +310,10 @@ class _AdhkarSectionPageState extends ConsumerState<AdhkarSectionPage> {
     super.dispose();
   }
 
-  /// The dhikr he just finished is done, so the next one comes to him: a smooth
-  /// scroll to the card below, never a jump. Nothing happens when he is not on
+  /// A dhikr that has just been finished hands over to the next one: a smooth
+  /// scroll to the card below, never a jump. Nothing happens when the user is not on
   /// this screen — the route check is the guard, because a reminder or a
-  /// background rebuild must not move a list he cannot see.
+  /// background rebuild must not move a list the user cannot see.
   Future<void> _advanceFrom(int index) async {
     if (!mounted) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;

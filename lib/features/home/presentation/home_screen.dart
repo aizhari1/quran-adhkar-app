@@ -515,7 +515,7 @@ class _PrayerTick extends StatelessWidget {
   final bool isNext;
   final DateTime now;
 
-  /// He has marked this prayer as prayed today.
+  /// The user has marked this prayer as prayed today.
   final bool prayed;
   final VoidCallback onTap;
 
@@ -548,7 +548,7 @@ class _PrayerTick extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 3),
-            // The mark is his, not the calculation's: a ring when the time has
+            // The mark is the user's, not the calculation's: a ring when the time has
             // come and nothing is recorded, a filled tick when it has.
             SizedBox(
               height: 18,
@@ -830,7 +830,7 @@ class _HomeKhatmaCards extends ConsumerWidget {
             subtitle: const Text('اختار المدة وابدأ وردك'),
             onTap: () => KhatmaScreen.showPlanEditor(context, notifier),
             // A chevron here read as a back arrow. The word says what the tap
-            // does: the list of all his khatmas.
+            // does: the list of all the user's khatmas.
             trailing: TextButton(
                 onPressed: () => context.push('/quran/khatma'),
                 child: Text('كل الختمات',
@@ -1000,7 +1000,7 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
 /// One ayah, on Home, read from the same bundled text the reader uses.
 ///
 /// It used to be that nothing on Home showed an ayah and the only way in was
-/// the mushaf page, which is what he kept landing on. The ayah is picked by the
+/// the mushaf page, which is what the user kept landing on. The ayah is picked by the
 /// day so it is stable between rebuilds, and tapping it opens that same ayah,
 /// not a page.
 class TodayAyahCard extends StatefulWidget {
@@ -1071,7 +1071,7 @@ class _TodayAyahCardState extends State<TodayAyahCard> {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         // Straight to the printed page the ayah is on: the card is an entry
-        // to his mushaf, not to a text screen about the ayah.
+        // to the user's mushaf, not to a text screen about the ayah.
         onTap: ayah == null
             ? null
             : () => context.push('/mushaf?page=${ayah.$4}'),

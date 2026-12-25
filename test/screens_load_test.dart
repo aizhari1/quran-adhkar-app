@@ -1,4 +1,4 @@
-// The two screens he said were "just loading": الاستغفار والذكر and الأذكار.
+// The two screens the user said were "just loading": الاستغفار والذكر and الأذكار.
 // Both wait on an asset read, and one of them sat on a spinner for ever because
 // the file it reads was never declared in pubspec, so it was never bundled.
 //

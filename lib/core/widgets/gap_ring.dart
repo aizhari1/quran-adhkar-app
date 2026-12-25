@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// The ring the counter is drawn in, with the break he asked for.
+/// The ring the counter is drawn in, with a break in it.
 ///
 /// A track, a gap, then the fill: the fill sits inside the hollow and its ends
 /// are rounded, and the track starts a little after the fill ends so the two
-/// never touch. That break is the «تجويف» he pointed at twice, the way the bar
-/// in his screenshot is drawn.
+/// never touch. That break is the «تجويف» the reference bar carries, and it is
+/// in the reference screenshot is drawn.
 class GapRing extends StatelessWidget {
   const GapRing({
     super.key,
@@ -89,7 +89,7 @@ class _GapRingPainter extends CustomPainter {
       canvas.drawArc(rect, _start, sweep, false, paint..color = fill);
     }
     // One break, at the fill's leading end: the track runs from just after the
-    // fill all the way round to where the fill began, the way the bar in his
+    // fill all the way round to where the fill began, the way the bar in the reference
     // screenshot leaves a hollow only in front of its fill. A second break
     // behind the fill would make a short fill look like a detached blob.
     final trackStart = _start + sweep + (progress > 0 ? gap : 0);

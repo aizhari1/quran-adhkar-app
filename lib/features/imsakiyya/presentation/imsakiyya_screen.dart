@@ -185,6 +185,7 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
                         fontSize: 11.5,
                         color: AppColors.textSecondary)),
                 value: _imsakAlert,
+                activeColor: AppColors.mutedGold,
                 onChanged: _setImsakAlert,
               ),
               const Divider(height: 20),

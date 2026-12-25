@@ -1,1 +1,16 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFF" android:pathData="M12,2l3,7 7,3 -7,3 -3,7 -3,-7 -7,-3 7,-3z"/></vector>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The status-bar mark: the mihrab arch the app's prayer card and adhan
+     screen are built on, drawn as one solid silhouette so it reads at 24dp.
+     White, single colour, transparent ground, as the status bar requires.
+     It replaces a generic four-point star, which was the last star in the app
+     after every other one was removed. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M4.6,21.4 L4.6,10.6 C4.6,6.2 7.9,2.9 12,1.2 C16.1,2.9 19.4,6.2 19.4,10.6 L19.4,21.4 L15.4,21.4 L15.4,10.6 C15.4,8 13.9,5.9 12,4.6 C10.1,5.9 8.6,8 8.6,10.6 L8.6,21.4 Z" />
+</vector>

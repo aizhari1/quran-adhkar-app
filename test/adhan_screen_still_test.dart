@@ -71,7 +71,7 @@ void main() {
       AdhanScreen(
         prayer: 'المغرب',
         at: DateTime(2026, 12, 19, 17, 12),
-        place: 'الأستاذ، مصر',
+        place: 'طنطا، الغربية',
         reciter: 'عبدالباسط عبدالصمد',
         hijriDate: AdhanScreen.hijriFor(DateTime(2026, 12, 19)),
         elapsed: const Duration(seconds: 41),

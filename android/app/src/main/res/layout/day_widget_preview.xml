@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picker preview for this widget: the same card, with the two
+     pieces the runtime draws as bitmaps stood in by static text or a
+     still shape, so the launcher has something to draw before the
+     widget is placed. previewLayout points here. -->
+<!-- The clock card: the time as the hero, the month and the day's number in a
+     gold disc at the corner, and the weekday on a pill at the foot. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/day_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:contentDescription="@null"
+        android:src="@drawable/w_bg_day"
+        android:id="@+id/day_bg" />
+
+    <TextClock
+        android:id="@+id/day_clock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:fontFamily="sans-serif-medium"
+        android:format12Hour="h:mm"
+        android:format24Hour="HH:mm"
+        android:shadowColor="#66000000"
+        android:shadowDy="2"
+        android:shadowRadius="6"
+        android:textColor="#E7C77E"
+        android:textSize="54sp" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginTop="12dp"
+        android:layout_marginStart="16dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/day_month"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif"
+            android:letterSpacing="0.08"
+            android:text="ديسمبر"
+            android:textColor="#E7C77E"
+            android:textSize="11sp" />
+
+        <FrameLayout
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="4dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY"
+                android:contentDescription="@null"
+                android:src="@drawable/widget_badge" />
+
+            <TextView
+                android:id="@+id/day_number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:fontFamily="sans-serif-medium"
+                android:text="٢٣"
+                android:textColor="#12281A"
+                android:textSize="20sp" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginBottom="14dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/widget_pill"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp"
+        android:text="اليوم الأربعاء"
+        android:textColor="#FBF8EE"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/day_hijri"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginBottom="14dp"
+        android:layout_marginStart="16dp"
+        android:fontFamily="sans-serif"
+        android:text="١٤ رجب ١٤٤٨ ه"
+        android:textColor="#B9C2AC"
+        android:textSize="10sp" />
+</FrameLayout>

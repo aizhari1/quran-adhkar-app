@@ -6,5 +6,6 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/adhkar_widget"
+    android:previewLayout="@layout/adhkar_widget_preview"
     android:description="@string/wird_widget_description"
     android:widgetCategory="home_screen" />

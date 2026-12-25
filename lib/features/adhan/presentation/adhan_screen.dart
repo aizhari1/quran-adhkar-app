@@ -35,7 +35,7 @@ class AdhanScreen extends StatelessWidget {
     super.key,
     required this.prayer,
     required this.at,
-    this.place = 'القاهرة',
+    this.place = '',
     this.reciter,
     this.hijriDate,
     this.elapsed = Duration.zero,
@@ -351,15 +351,20 @@ class _NameBlock extends StatelessWidget {
               color: AppColors.cream,
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            place,
-            style: TextStyle(
-              fontFamily: AppTypography.arabicUiFontFamily,
-              fontSize: 12,
-              color: AppColors.cream.withOpacity(0.6),
+          // The place is the user's own. When it is unknown the line is not
+          // drawn at all: a placeholder city on the adhan screen would be a
+          // claim about where he is praying.
+          if (place.trim().isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              place,
+              style: TextStyle(
+                fontFamily: AppTypography.arabicUiFontFamily,
+                fontSize: 12,
+                color: AppColors.cream.withOpacity(0.6),
+              ),
             ),
-          ),
+          ],
         ],
       );
 }

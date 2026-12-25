@@ -188,7 +188,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, snapshot) => AdhanScreen(
               prayer: q['label'] ?? 'الصلاة',
               at: at,
-              place: q['place'] ?? 'القاهرة',
+              place: q['place'] ?? '',
               reciter: q['reciter'],
               hijriDate: AdhanScreen.hijriFor(DateTime.now()),
               elapsed: Duration(seconds: elapsed),

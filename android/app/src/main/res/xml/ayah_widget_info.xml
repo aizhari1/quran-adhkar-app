@@ -6,5 +6,6 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/ayah_widget"
+    android:previewLayout="@layout/ayah_widget_preview"
     android:description="@string/ayah_widget_description"
     android:widgetCategory="home_screen" />

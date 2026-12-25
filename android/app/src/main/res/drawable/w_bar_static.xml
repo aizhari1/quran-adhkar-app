@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The daily-goal bar in the picker: an empty track with a short filled lead,
+     which is what a fresh widget shows. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="4dp" />
+            <solid android:color="#33F7F4EC" />
+        </shape>
+    </item>
+    <item android:right="60%">
+        <shape android:shape="rectangle">
+            <corners android:radius="4dp" />
+            <solid android:color="#E7C77E" />
+        </shape>
+    </item>
+</layer-list>

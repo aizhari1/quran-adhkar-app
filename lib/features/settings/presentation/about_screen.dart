@@ -39,6 +39,17 @@ class AboutScreen extends StatelessWidget {
                 'يُحمَّل عند الطلب من واجهة محتوى Quran.com ويُحفظ على الجهاز للقراءة بدون نت بعد أول مرة.',
           ),
           _Credit(
+            title: 'صور القراء',
+            body:
+                'صور الشيخ محمد رفعت والشيخ مصطفى إسماعيل من ويكيميديا كومنز، '
+                'وكلتاهما ملك عام (Public domain)، ومقصوصتان لتصبحا مربعتين.',
+            latin: 'Muhammad Rif\'at: '
+                'https://commons.wikimedia.org/wiki/File:Muhammad_Rif%27at.jpg'
+                '\nMustafa Ismail: '
+                'https://commons.wikimedia.org/wiki/File:Mustafa_Ismail_(1).jpg'
+                '\nBoth public domain, cropped to a square.',
+          ),
+          _Credit(
             title: 'التلاوات',
             body:
                 'تُبَثّ التلاوات من نفس المصدر ولا تُحفظ داخل التطبيق. الأصوات المصرية أولًا: عبد الباسط، المنشاوي، الحصري، الطبلاوي.',

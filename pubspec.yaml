@@ -54,6 +54,7 @@ flutter:
     - assets/kids/
     - assets/kids/steps/
     - assets/images/
+    - assets/reciters/
     - assets/places/
 
   # The mushaf text carries Uthmani marks (U+06E1 and friends). Without these

@@ -16,6 +16,7 @@ import 'package:quran_adhkar_app/core/theme/app_icons.dart';
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/features/audio/data/audio_library.dart';
+import 'package:quran_adhkar_app/features/audio/data/reciter_photos.dart';
 import 'package:quran_adhkar_app/features/audio/presentation/audio_library_screen.dart';
 import 'package:quran_adhkar_app/features/audio/presentation/reciter_shelf.dart';
 
@@ -96,6 +97,14 @@ void main() {
         body: AudioLibraryScreen(),
       )),
     ));
+    // The portraits are assets: decode them before the frame, or the still
+    // catches six empty squares.
+    await tester.runAsync(() async {
+      final context = tester.element(find.byType(AudioLibraryScreen));
+      for (final photo in reciterPhotos) {
+        await precacheImage(AssetImage(photo.asset), context);
+      }
+    });
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }

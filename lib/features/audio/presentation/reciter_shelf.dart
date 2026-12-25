@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
 import '../data/audio_library.dart';
+import '../data/reciter_photos.dart';
 
 /// Which shape the reciter shelf takes.
 ///
@@ -65,7 +66,10 @@ class Portrait extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = radius ?? BorderRadius.circular(size / 2);
+    // The portrait the app carries for this reader, if any. A caller-supplied
+    // URL still wins, and everyone else keeps the monogram.
     final photo = photoUrl;
+    final asset = photo == null ? reciterPhotoAsset(reciter.name) : null;
     // size 0 means "fill the box you were given". The featured card and the
     // grid both stretch the portrait, and a zero-sized SizedBox drew nothing
     // at all there, leaving the name floating over blank space.
@@ -75,7 +79,9 @@ class Portrait extends StatelessWidget {
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => _stand(),
           )
-        : _stand();
+        : asset != null
+            ? Image.asset(asset, fit: BoxFit.cover)
+            : _stand();
     return ClipRRect(
       borderRadius: shape,
       child: size > 0

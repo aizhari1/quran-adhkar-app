@@ -67,6 +67,7 @@ import '../../features/quran/reciters/presentation/reciters_screen.dart';
 import '../../core/theme/glass.dart';
 import '../../features/recitation/presentation/recitation_screen.dart';
 import '../../features/settings/presentation/grants_screen.dart';
+import '../../features/imsakiyya/presentation/imsakiyya_screen.dart';
 
 /// Screens in the shell cross-fade instead of snapping, so moving between
 /// tabs reads as one app rather than five pages.
@@ -130,6 +131,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/overlaypreview',
         builder: (context, state) =>
             OverlayPreviewScreen(adhan: state.uri.queryParameters['v'] == 'adhan'),
+      ),
+      GoRoute(
+        path: '/imsakiyya',
+        builder: (context, state) => const ImsakiyyaScreen(),
       ),
       GoRoute(
         path: '/grants',

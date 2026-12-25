@@ -15,6 +15,10 @@ import androidx.core.app.NotificationManagerCompat
 
 class PrayerReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_IMSAK) {
+            onImsak(context, intent)
+            return
+        }
         if (intent.action != ACTION_REMIND) return
         val prefs = PrayerSchedule.preferences(context)
         val now = System.currentTimeMillis()
@@ -51,7 +55,63 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         PrayerTimesWidgetProvider.refreshAll(context)
     }
 
+    /// The imsak reminder: its own channel, its own words, at fajr. It is not
+    /// the adhan and it must never sound like it.
+    private fun onImsak(context: Context, intent: Intent) {
+        val prefs = PrayerSchedule.preferences(context)
+        val now = System.currentTimeMillis()
+        val at = intent.getLongExtra("at", 0)
+        if (!prefs.getBoolean("flutter.imsak_alert", false)) return
+        if (at <= now || at - now > 60_000L) return
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(
+                NotificationChannel(IMSAK_CHANNEL, "الإمساك", NotificationManager.IMPORTANCE_HIGH)
+            )
+        }
+        manager.notify(7802, NotificationCompat.Builder(context, IMSAK_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setLargeIcon(Notifications.largeIcon(context))
+            .setContentTitle("الإمساك")
+            .setContentText("أمسك عن الطعام، بلغنا الله رمضان")
+            .setContentIntent(PrayerSchedule.openPrayer(context))
+            .setAutoCancel(true)
+            .setDefaults(NotificationCompat.DEFAULT_SOUND)
+            .build())
+        scheduleImsak(context)
+    }
+
     companion object {
+        private const val ACTION_IMSAK = "com.example.quran_adhkar_app.IMSAK"
+        private const val IMSAK_CHANNEL = "imsak_notice"
+        private const val IMSAK_REQUEST = 7803
+
+        /// Schedules the next fajr as the imsak reminder, or cancels it when the
+        /// switch is off.
+        fun scheduleImsak(context: Context) {
+            val manager = context.getSystemService(AlarmManager::class.java)
+            val prefs = PrayerSchedule.preferences(context)
+            val now = System.currentTimeMillis()
+            val on = prefs.getBoolean("flutter.imsak_alert", false)
+            val fajr = if (on) PrayerSchedule.read(context).firstOrNull { it.key == "fajr" && it.at > now } else null
+            val intent = Intent(context, PrayerReminderReceiver::class.java).apply {
+                action = ACTION_IMSAK
+                fajr?.let { putExtra("at", it.at) }
+            }
+            val pending = PendingIntent.getBroadcast(context, IMSAK_REQUEST, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            manager.cancel(pending)
+            if (fajr == null) return
+            try {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()) {
+                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fajr.at, pending)
+                    return
+                }
+            } catch (_: SecurityException) { }
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fajr.at, pending)
+        }
+
         private const val ACTION_REMIND = "com.example.quran_adhkar_app.BEFORE_PRAYER"
         private const val CHANNEL = "prayer_advance_notice"
         /// How long before the prayer the reminder comes, in minutes. The
@@ -71,6 +131,7 @@ class PrayerReminderReceiver : BroadcastReceiver() {
                 prefs.getBoolean("flutter.adhan_on_$key", true)
 
         fun refresh(context: Context) {
+            scheduleImsak(context)
             val manager = context.getSystemService(AlarmManager::class.java)
             val prefs = PrayerSchedule.preferences(context)
             val now = System.currentTimeMillis()

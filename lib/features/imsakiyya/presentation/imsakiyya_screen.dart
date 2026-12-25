@@ -8,6 +8,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -15,6 +16,7 @@ import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../city_prayers/data/city_store.dart';
+import '../../../core/notifications/adhkar_times.dart';
 import '../../hijri/data/hijri_month.dart';
 import '../../city_prayers/data/month_table.dart';
 import '../../prayer_times/data/cities.dart';
@@ -36,6 +38,28 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
   /// nine, and that is what decides.
   late final int _hijriYear;
   late final List<HijriDay> _days;
+  bool _imsakAlert = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _readImsakAlert();
+  }
+
+  Future<void> _readImsakAlert() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _imsakAlert = prefs.getBool('imsak_alert') ?? false);
+  }
+
+  Future<void> _setImsakAlert(bool on) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('imsak_alert', on);
+    if (!mounted) return;
+    setState(() => _imsakAlert = on);
+    // The alarm itself is native: ask it to reschedule with the new setting.
+    await refreshNativePrayerSchedule();
+  }
 
   @override
   void initState() {
@@ -135,7 +159,23 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
                       fontFamily: AppTypography.arabicUiFontFamily,
                       fontSize: 12,
                       color: AppColors.textSecondary)),
-              const SizedBox(height: 10),
+              const SizedBox(height: 6),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('تنبيه الإمساك',
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 13.5,
+                        color: AppColors.textPrimary)),
+                subtitle: Text('إشعار عند الفجر، منفصل عن الأذان',
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 11.5,
+                        color: AppColors.textSecondary)),
+                value: _imsakAlert,
+                onChanged: _setImsakAlert,
+              ),
+              const Divider(height: 20),
               Row(
                 children: [
                   _cell('رمضان', head: true),

@@ -15,6 +15,7 @@ import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../city_prayers/data/city_store.dart';
+import '../../hijri/data/hijri_month.dart';
 import '../../city_prayers/data/month_table.dart';
 import '../../prayer_times/data/cities.dart';
 
@@ -30,15 +31,22 @@ class ImsakiyyaScreen extends ConsumerStatefulWidget {
 }
 
 class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
-  late int _year;
-  late int _month;
+  /// The Ramadan he is fasting now, or the next one when this year's has
+  /// passed. A month number is never used to pick it: Ramadan is Hijri month
+  /// nine, and that is what decides.
+  late final int _hijriYear;
+  late final List<HijriDay> _days;
 
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _year = widget.year ?? now.year;
-    _month = widget.month ?? now.month;
+    final today = widget.year == null || widget.month == null
+        ? DateTime.now()
+        : DateTime(widget.year!, widget.month!, 1);
+    final here = hijriMonthOf(today);
+    final ramadanYear = here.month <= 9 ? here.year : here.year + 1;
+    _hijriYear = ramadanYear;
+    _days = daysOfHijriMonth(ramadanYear, 9);
   }
 
   /// The same 12-hour clock the prayer times use, so the imsakiyya and the
@@ -52,14 +60,41 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
 
   Future<void> _share(List<DayTimes> rows, String city) async {
     final buffer = StringBuffer()
-      ..writeln('إمساكية $city — ${arabicDigits(_month)}/${arabicDigits(_year)}')
-      ..writeln('الإمساك · الإفطار');
-    for (final row in rows) {
-      buffer.writeln('${arabicDigits(row.date.day)}  '
+      ..writeln('إمساكية رمضان ${arabicDigits(_hijriYear)} — $city')
+      ..writeln('رمضان · التاريخ · الإمساك · الإفطار');
+    for (var i = 0; i < _days.length && i < rows.length; i++) {
+      final day = _days[i];
+      final row = rows[i];
+      buffer.writeln('${arabicDigits(day.day)}  '
+          '${arabicDigits(row.date.day)}/${arabicDigits(row.date.month)}  '
           '${_clock(row.fajr)}  ${_clock(row.maghrib)}');
     }
     buffer.writeln('من تطبيق مدكر');
     await SharePlus.instance.share(ShareParams(text: buffer.toString()));
+  }
+
+  /// The prayer times for every Ramadan day. A Ramadan can straddle two
+  /// Gregorian months, so both are asked for and looked up by date — the times
+  /// still come from `monthRows`, the same calculation as the prayer screen.
+  List<DayTimes> _rowsFor(PrayerCity city, CalcSettings calc) {
+    final byDate = <String, DayTimes>{};
+    for (final day in _days) {
+      final key = '${day.date.year}-${day.date.month}';
+      if (byDate.containsKey(key)) continue;
+      for (final row in monthRows(
+        city: city,
+        method: calc.method,
+        madhab: calc.madhab,
+        year: day.date.year,
+        month: day.date.month,
+      )) {
+        byDate['${row.date.year}-${row.date.month}-${row.date.day}'] = row;
+      }
+    }
+    return [
+      for (final day in _days)
+        byDate['${day.date.year}-${day.date.month}-${day.date.day}']!,
+    ];
   }
 
   @override
@@ -72,7 +107,7 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
     final city = cityByName(cityName) ?? prayerCities.first;
     return Scaffold(
       appBar: AppBar(
-        title: Text('إمساكية ${arabicDigits(_month)}',
+        title: Text('إمساكية رمضان ${arabicDigits(_hijriYear)}',
             style: TextStyle(
                 fontFamily: AppTypography.arabicUiFontFamily, fontSize: 16)),
         actions: [
@@ -82,15 +117,7 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
             onPressed: settings.valueOrNull == null
                 ? null
                 : () => _share(
-                      monthRows(
-                        city: city,
-                        method: settings.value!.method,
-                        madhab: settings.value!.madhab,
-                        year: _year,
-                        month: _month,
-                      ),
-                      city.name,
-                    ),
+                      _rowsFor(city, settings.value!), city.name),
           ),
         ],
       ),
@@ -98,13 +125,7 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => const Center(child: Text('تعذّر حساب المواقيت')),
         data: (calc) {
-          final rows = monthRows(
-            city: city,
-            method: calc.method,
-            madhab: calc.madhab,
-            year: _year,
-            month: _month,
-          );
+          final rows = _rowsFor(city, calc);
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
@@ -117,20 +138,23 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  _cell('اليوم', head: true),
+                  _cell('رمضان', head: true),
+                  _cell('التاريخ', head: true),
                   _cell('الإمساك', head: true),
                   _cell('الإفطار', head: true),
                 ],
               ),
               const Divider(height: 12),
-              for (final row in rows)
+              for (var i = 0; i < rows.length && i < _days.length; i++)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5),
                   child: Row(
                     children: [
-                      _cell(arabicDigits(row.date.day)),
-                      _cell(_clock(row.fajr)),
-                      _cell(_clock(row.maghrib)),
+                      _cell(arabicDigits(_days[i].day)),
+                      _cell('${arabicDigits(_days[i].date.day)}/'
+                          '${arabicDigits(_days[i].date.month)}'),
+                      _cell(_clock(rows[i].fajr)),
+                      _cell(_clock(rows[i].maghrib)),
                     ],
                   ),
                 ),

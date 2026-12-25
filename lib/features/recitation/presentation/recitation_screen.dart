@@ -170,7 +170,7 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            const Text('الصوت بيتحلّل على التليفون، ومش بيتبعت لحاجة.',
+            Text('الصوت بيتحلّل على التليفون، ومش بيتبعت لحاجة.',
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
                     fontSize: 11,

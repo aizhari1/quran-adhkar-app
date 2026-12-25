@@ -87,6 +87,9 @@ jobs:
       - name: Hadith search stills
         run: flutter test --update-goldens test/hadith_search_stills_test.dart
 
+      - name: Playback moves on after each ayah
+        run: flutter test test/playback_order_test.dart
+
       - name: Recitation word comparison
         run: flutter test test/recitation_scorer_test.dart
 

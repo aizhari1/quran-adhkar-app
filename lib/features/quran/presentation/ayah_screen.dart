@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/ayah_actions.dart';
+import '../data/playback_order.dart';
 import '../data/quran_text.dart';
 import '../data/recitation_repository.dart';
 import '../data/tafsir_repository.dart';
@@ -58,28 +60,52 @@ class _AyahScreenState extends State<AyahScreen> {
   late bool _tafsirOpen = widget.openTafsir;
   int _deferred = 0;
 
+  StreamSubscription<PlayerState>? _stateSub;
+
+  @override
+  void initState() {
+    super.initState();
+    // A clip is one ayah long. When it ends the reading carries on to the next
+    // ayah instead of stopping, which is what listening to a surah means.
+    _stateSub = _player.playerStateStream.listen((state) {
+      if (state.processingState != ProcessingState.completed) return;
+      if (!_playing || !mounted) return;
+      _advanceAfterClip();
+    });
+  }
+
   @override
   void dispose() {
+    _stateSub?.cancel();
     _player.dispose();
     super.dispose();
   }
 
-  /// Streams the ayah from the reciter's file on the Quran.com CDN. Nothing is
-  /// downloaded into the app: their terms allow streaming, not redistribution.
-  Future<void> _togglePlay() async {
-    if (_playing) {
-      await _player.stop();
+  /// Called when an ayah's clip finishes: move to the next ayah and play it,
+  /// and stop cleanly at the end of the passage.
+  Future<void> _advanceAfterClip() async {
+    final next = ayahIndexAfterClip(_index, _ayahs.length);
+    if (next == null) {
       if (mounted) setState(() => _playing = false);
       return;
     }
+    _move(1);
+    await _startCurrent();
+  }
+
+  /// Resolves and plays the ayah at [_index]. Shared by the play button and by
+  /// the advance at the end of a clip.
+  Future<void> _startCurrent() async {
     final ayah = _ayahs[_index];
     setState(() => _resolving = true);
-    final url = await RecitationRepository().urlFor(_reciter.id, ayah.$1, ayah.$2);
+    final url =
+        await RecitationRepository().urlFor(_reciter.id, ayah.$1, ayah.$2);
     if (!mounted) return;
     if (url == null) {
-      setState(() => _resolving = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('التلاوة مش متاحة دلوقتي، جرّب تاني')));
+      setState(() {
+        _resolving = false;
+        _playing = false;
+      });
       return;
     }
     try {
@@ -92,9 +118,25 @@ class _AyahScreenState extends State<AyahScreen> {
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _resolving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('التلاوة مش متاحة دلوقتي')));
+      setState(() {
+        _resolving = false;
+        _playing = false;
+      });
+    }
+  }
+
+  /// Streams the ayah from the reciter's file on the Quran.com CDN. Nothing is
+  /// downloaded into the app: their terms allow streaming, not redistribution.
+  Future<void> _togglePlay() async {
+    if (_playing) {
+      await _player.stop();
+      if (mounted) setState(() => _playing = false);
+      return;
+    }
+    await _startCurrent();
+    if (mounted && !_playing && !_resolving) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('التلاوة مش متاحة دلوقتي، جرّب تاني')));
     }
   }
 

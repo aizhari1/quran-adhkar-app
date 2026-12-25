@@ -66,7 +66,14 @@ Future<void> _shoot(WidgetTester tester, String text, String file) async {
       ),
     ),
   ));
-  await tester.pump(const Duration(milliseconds: 200));
+  // The wordmark is an asset image and decodes off the test's fake clock: give
+  // it real time before the shutter, or the card is shot without its mark.
+  await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+  });
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 150));
+  }
   expect(tester.takeException(), isNull);
   await expectLater(
       find.byType(MaterialApp), matchesGoldenFile('goldens/$file'));

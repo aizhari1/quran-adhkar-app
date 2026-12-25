@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon layer (Android 13+): the mihrab arch alone, since the wordmark
+     has no legible form at themed-icon size. One colour, transparent ground. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="3.07"
+        android:scaleY="3.07"
+        android:translateX="17.2"
+        android:translateY="19.3">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M4.6,21.4 L4.6,10.6 C4.6,6.2 7.9,2.9 12,1.2 C16.1,2.9 19.4,6.2 19.4,10.6 L19.4,21.4 L15.4,21.4 L15.4,10.6 C15.4,8 13.9,5.9 12,4.6 C10.1,5.9 8.6,8 8.6,10.6 L8.6,21.4 Z" />
+    </group>
+</vector>

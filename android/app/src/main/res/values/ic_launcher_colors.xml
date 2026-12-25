@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#415A36</color>
+    <!-- The ground the artwork itself sits on: the deep green of the wordmark
+         sheet, not a tint of it. -->
+    <color name="ic_launcher_background">#1C2216</color>
 </resources>

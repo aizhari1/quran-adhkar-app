@@ -56,7 +56,7 @@ void main() {
   setUpAll(_loadFonts);
 
   Future<void> shoot(WidgetTester tester, AdhanScreenStyle style, String name,
-      {bool dark = true}) async {
+      {bool dark = true, DateTime? at}) async {
     String? dua;
     await tester.runAsync(() async {
       dua = await postAdhanDua();
@@ -70,7 +70,7 @@ void main() {
     await tester.pumpWidget(_wrap(dark: dark,
       AdhanScreen(
         prayer: 'المغرب',
-        at: DateTime(2026, 12, 19, 17, 12),
+        at: at ?? DateTime(2026, 12, 19, 17, 12),
         place: 'طنطا، الغربية',
         reciter: 'عبدالباسط عبدالصمد',
         hijriDate: AdhanScreen.hijriFor(DateTime(2026, 12, 19)),
@@ -94,6 +94,14 @@ void main() {
 
   testWidgets('the star treatment', (tester) async {
     await shoot(tester, AdhanScreenStyle.star, 'adhan_star_390');
+  });
+
+  // A minute that must pad: 12:05. If the formatter ever stopped padding, this
+  // frame would read «١٢:٥» and the crop would show one digit where there must
+  // be two.
+  testWidgets('a padded single-digit minute', (tester) async {
+    await shoot(tester, AdhanScreenStyle.mihrab, 'adhan_mihrab_1205_390',
+        at: DateTime(2026, 12, 19, 12, 5));
   });
 
   testWidgets('the arch treatment in the light theme', (tester) async {

@@ -45,4 +45,12 @@ void main() {
       }
     }
   });
+
+  test('a single-digit minute pads, so 12:05 never reads as 12:5', () {
+    expect(formatTimeArabic(DateTime(2026, 12, 19, 12, 5)),
+        contains('٠٥'));
+    expect(formatTimeArabic(DateTime(2026, 12, 19, 5, 9)), contains('٠٩'));
+    expect(formatTimeArabic(DateTime(2026, 12, 19, 17, 12)),
+        contains('١٢'));
+  });
 }

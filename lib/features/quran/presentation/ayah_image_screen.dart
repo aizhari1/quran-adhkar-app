@@ -369,22 +369,38 @@ class AyahShareCard extends StatelessWidget {
             color: const Color(0xFFD9B569));
         final referenceHeight =
             _heightOf(reference, referenceStyle, innerWidth);
-        final chrome = _padTop +
+        // Every part of the card is measured, and the height is their sum plus
+        // the padding and the fixed gaps. Estimating a share of the card is
+        // what clipped a long ayah twice; this cannot be short of the truth.
+        final shownTafsir = (tafsir ?? '').trim();
+        final tafsirBlock = shownTafsir.isEmpty
+            ? 0.0
+            : 14 + // gap
+                4 + // gap
+                16 + // label
+                _heightOf(
+                    shownTafsir,
+                    const TextStyle(
+                        fontFamily: 'IBMPlexSansArabic',
+                        fontSize: 10,
+                        height: _tafsirLineHeight),
+                    innerWidth);
+        final ayahAtFloor = _heightOf(
+            text, ayahStyle.copyWith(fontSize: ayahSizes.last), innerWidth);
+        final needed = _padTop +
             _padBottom +
+            12 + // gap above the ayah
+            ayahAtFloor +
             14 + // gap
             1 + // rule
             12 + // gap
             referenceHeight +
-            _footerHeight +
-            12 + // gap above the footer
-            34 + // wordmark
-            28; // the two spacers and the gaps between them
-        // The card is 4:5 by default, and taller when the ayah needs it: the
-        // text is measured at the smallest size it may be set at, and the card
-        // takes whichever is larger. Nothing is ever clipped.
-        final smallestAyah = _heightOf(
-            text, ayahStyle.copyWith(fontSize: ayahSizes.last), innerWidth);
-        final needed = chrome + smallestAyah;
+            tafsirBlock +
+            20 + // gap above the footer
+            26 + // wordmark
+            2 + // gap
+            16 + // app name
+            24; // slack, so rounding can never clip the last line
         final cardHeight =
             needed > cardWidth * 5 / 4 ? needed : cardWidth * 5 / 4;
         return SizedBox(
@@ -407,21 +423,9 @@ class AyahShareCard extends StatelessWidget {
             // The ayah is measured and set to the largest size that fits the
             // room the rest of the card leaves it. A fixed size is what clipped
             // the last line of a long ayah.
-            final ayahRoom = constraints.maxHeight -
-                _padTop -
-                _padBottom -
-                14 -
-                1 -
-                12 -
-                _heightOf(
-                    reference,
-                    AppTypography.ui(AppTypography.labelSize,
-                        color: const Color(0xFFD9B569)),
-                    width) -
-                _footerHeight -
-                12 -
-                34 -
-                ((tafsir ?? '').trim().isEmpty ? 0 : _tafsirChrome + 60);
+            // The room the ayah has is the card's height minus everything that
+            // is not the ayah — the same sum the card was sized from.
+            final ayahRoom = constraints.maxHeight - (needed - ayahAtFloor);
             final ayahSize = ayahSizeFor(text, width, ayahRoom);
             final ayahHeight =
                 _heightOf(text, ayahStyle.copyWith(fontSize: ayahSize), width);

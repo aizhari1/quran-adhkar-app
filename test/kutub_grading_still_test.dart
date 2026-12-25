@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
+import 'package:quran_adhkar_app/features/kutub/data/kutub_repository.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/features/kutub/presentation/kutub_hadith_screen.dart';
 
@@ -57,7 +58,16 @@ Future<void> _shoot(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  await tester.pumpWidget(ProviderScope(
+  // Bukhari is 8.8 MB of JSON: parse it before the first frame so the still
+  // is the loaded book rather than a spinner.
+  final container = ProviderContainer();
+  addTearDown(container.dispose);
+  await tester.runAsync(() async {
+    await container.read(kutubBookProvider(book).future);
+  });
+
+  await tester.pumpWidget(UncontrolledProviderScope(
+    container: container,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,

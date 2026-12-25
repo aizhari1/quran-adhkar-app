@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'features/settings/data/ayah_overlay.dart';
@@ -86,6 +88,15 @@ void main() async {
       return null;
     });
   } catch (_) {}
+
+  // Stale alarms outlive the switch that made them: a salawat schedule set on
+  // an earlier build keeps firing every quarter of an hour after the toggle
+  // reads off, because only flipping the toggle clears it. Reconcile at start.
+  unawaited(Future(() async {
+    try {
+      await NotificationService().scheduleSalawat();
+    } catch (_) {}
+  }));
 
   runApp(
     ProviderScope(

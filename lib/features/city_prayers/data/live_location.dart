@@ -49,7 +49,7 @@ PrayerCity? nearestCity(double latitude, double longitude) {
 }
 
 class LiveLocationResult {
-  const LiveLocationResult({this.city, required this.reason});
+  const LiveLocationResult({this.city, this.reason});
 
   /// The city the fix resolved to, when it did.
   final PrayerCity? city;
@@ -78,9 +78,8 @@ Future<LiveLocationResult> locateCity() async {
     return const LiveLocationResult(
         reason: 'إذن الموقع مرفوض دايمًا. افتحه من إعدادات التطبيق.');
   }
-  final position = await Geolocator.getCurrentPosition(
-    locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
-  ).timeout(const Duration(seconds: 12));
+  final position =
+      await Geolocator.getCurrentPosition().timeout(const Duration(seconds: 15));
   final city = nearestCity(position.latitude, position.longitude);
   if (city == null) {
     return const LiveLocationResult(

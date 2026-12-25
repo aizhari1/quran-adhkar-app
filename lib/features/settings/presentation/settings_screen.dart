@@ -722,6 +722,7 @@ class _SalawatTileState extends ConsumerState<_SalawatTile> {
               }
             : null,
       ),
+      if (_on) _QuietHours(service: service),
       ListTile(
         title: const Text('جرّب التذكير'),
         trailing: const Icon(Icons.volume_up),
@@ -729,6 +730,88 @@ class _SalawatTileState extends ConsumerState<_SalawatTile> {
       ),
     ]);
   }
+}
+
+/// The window the quarter-hour reminder stays quiet in: on by default, 23:00
+/// to 06:00, and both ends move.
+class _QuietHours extends StatefulWidget {
+  const _QuietHours({required this.service});
+  final NotificationService service;
+
+  @override
+  State<_QuietHours> createState() => _QuietHoursState();
+}
+
+class _QuietHoursState extends State<_QuietHours> {
+  bool _on = true;
+  int _start = NotificationService.defaultQuietStart;
+  int _end = NotificationService.defaultQuietEnd;
+
+  @override
+  void initState() {
+    super.initState();
+    NotificationService.quietHours().then((v) {
+      if (mounted) {
+        setState(() {
+          _on = v.$1;
+          _start = v.$2;
+          _end = v.$3;
+        });
+      }
+    });
+  }
+
+  static String _label(int minutes) =>
+      '${arabicDigits(minutes ~/ 60).padLeft(2, '٠')}:'
+      '${arabicDigits(minutes % 60).padLeft(2, '٠')}';
+
+  Future<void> _save({bool? on, int? start, int? end}) async {
+    final p = await SharedPreferences.getInstance();
+    final nextOn = on ?? _on;
+    final nextStart = start ?? _start;
+    final nextEnd = end ?? _end;
+    await p.setBool(NotificationService.quietOnKey, nextOn);
+    await p.setInt(NotificationService.quietStartKey, nextStart);
+    await p.setInt(NotificationService.quietEndKey, nextEnd);
+    if (!mounted) return;
+    setState(() {
+      _on = nextOn;
+      _start = nextStart;
+      _end = nextEnd;
+    });
+    await widget.service.scheduleSalawat();
+  }
+
+  Future<void> _pick({required bool isStart}) async {
+    final current = isStart ? _start : _end;
+    final picked = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60));
+    if (picked == null) return;
+    await _save(
+        start: isStart ? picked.hour * 60 + picked.minute : null,
+        end: isStart ? null : picked.hour * 60 + picked.minute);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        SwitchListTile(
+          title: const Text('ساعات هادئة'),
+          subtitle: Text('مفيش تذكير من ${_label(_start)} إلى ${_label(_end)}'),
+          value: _on,
+          onChanged: (v) => _save(on: v),
+        ),
+        if (_on)
+          Row(children: [
+            const SizedBox(width: 16),
+            TextButton(
+                onPressed: () => _pick(isStart: true),
+                child: Text('من ${_label(_start)}')),
+            TextButton(
+                onPressed: () => _pick(isStart: false),
+                child: Text('إلى ${_label(_end)}')),
+          ]),
+      ]);
 }
 
 /// The wird reminder: one time he picks, stored locally, and scheduled as a

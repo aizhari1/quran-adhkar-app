@@ -206,6 +206,31 @@ class NotificationService {
   static const _salawatFirst = 4100;
   static const _salawatSlots = 96;
 
+  /// Quiet hours: on by default, 23:00 to 06:00. Ninety-six alarms a day is
+  /// his call; being woken at three in the morning every quarter of an hour is
+  /// not a default to ship unasked. Both ends are his to move, and the whole
+  /// thing switches off.
+  static const quietOnKey = 'salawat_quiet_on';
+  static const quietStartKey = 'salawat_quiet_start';
+  static const quietEndKey = 'salawat_quiet_end';
+  static const defaultQuietStart = 23 * 60;
+  static const defaultQuietEnd = 6 * 60;
+
+  static Future<(bool, int, int)> quietHours() async {
+    final p = await SharedPreferences.getInstance();
+    return (
+      p.getBool(quietOnKey) ?? true,
+      p.getInt(quietStartKey) ?? defaultQuietStart,
+      p.getInt(quietEndKey) ?? defaultQuietEnd,
+    );
+  }
+
+  static bool _inQuiet(int minutes, int start, int end) {
+    if (start == end) return false;
+    if (start < end) return minutes >= start && minutes < end;
+    return minutes >= start || minutes < end;
+  }
+
   Future<bool> salawatEnabled() async {
     final p = await SharedPreferences.getInstance();
     return p.getBool(_salawatKey) ?? false;
@@ -236,8 +261,11 @@ class NotificationService {
     final p = await SharedPreferences.getInstance();
     if (!(p.getBool(_salawatKey) ?? false)) return;
     if (!(p.getBool('settings_notif') ?? true)) return;
+    final (quiet, quietStart, quietEnd) = await quietHours();
     final now = tz.TZDateTime.now(tz.local);
     for (var i = 0; i < _salawatSlots; i++) {
+      final minuteOfDay = (i ~/ 4) * 60 + (i % 4) * 15;
+      if (quiet && _inQuiet(minuteOfDay, quietStart, quietEnd)) continue;
       final at = tz.TZDateTime(
           tz.local, now.year, now.month, now.day, i ~/ 4, (i % 4) * 15);
       try {

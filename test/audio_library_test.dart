@@ -24,8 +24,8 @@ void main() {
     expect(list.length, 2);
     // The radio generation comes first, whatever order the API sent.
     expect(list.first.name, 'محمود خليل الحصري');
-    expect(list.first.isRadio, isTrue);
-    expect(list.last.isRadio, isFalse);
+    expect(list.first.isEgyptianRadio, isTrue);
+    expect(list.last.isEgyptianRadio, isFalse);
     expect(list.first.editions.length, 2);
     expect(list.first.editions.first.style, 'مرتل');
     expect(list.first.primary.style, 'مرتل');
@@ -59,7 +59,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 80));
     }
     expect(find.text('أرشيف الإذاعة'), findsOneWidget);
-    expect(find.text('قراء الرعيل الأول'), findsOneWidget);
+    expect(find.text('قراء الإذاعة المصرية'), findsOneWidget);
     expect(find.text('الجميع'), findsOneWidget);
     expect(find.text('محمود خليل الحصري'), findsOneWidget);
     // The default shelf is the radio generation, so the other reader is hidden.

@@ -52,7 +52,9 @@ class AudioReciter {
   final String name;
   final List<AudioEdition> editions;
 
-  bool get isRadio => isRadioVoice(name);
+  bool get isEgyptianRadio => egyptianRadioNames.contains(name);
+
+  bool get isMajor => majorReaderNames.contains(name);
 
   /// The first edition that is a murattal, else the first there is.
   AudioEdition get primary => editions.firstWhere(
@@ -61,29 +63,48 @@ class AudioReciter {
       );
 }
 
-/// The readers of the Egyptian Radio generation. The library's first chip is
-/// these, and it is the reason the section exists.
-const List<String> _radioNames = [
-  'عبدالباسط',
-  'عبد الباسط',
-  'المنشاوي',
-  'الحصري',
-  'الطبلاوي',
-  'مصطفى إسماعيل',
+/// The readers of the Egyptian Radio generation, by the exact name the source
+/// spells them with.
+///
+/// This is a list of names, not a substring test: matching on fragments put
+/// «ياسر سلامة» in the radio generation because his name ends in «سلامة».
+/// Names the source does not carry today are not listed — a category is what it
+/// says it is or it is not shown.
+const Set<String> egyptianRadioNames = {
   'محمد رفعت',
-  'نعينع',
-  'الطرابلسي',
-  'البهتيمي',
-  'الشعشاعي',
-  'شعيشع',
-  'متولي',
-  'المحلاوي',
-  'زاهر',
-  'سلامة',
-];
+  'عبدالباسط عبدالصمد',
+  'محمود خليل الحصري',
+  'محمد صديق المنشاوي',
+  'مصطفى إسماعيل',
+  'محمود علي البنا',
+  'محمد الطبلاوي',
+  'أحمد نعينع',
+  'محمود عبدالحكم',
+  'أحمد الطرابلسي',
+  'العشري عمران',
+};
 
-bool isRadioVoice(String name) =>
-    _radioNames.any((radio) => name.contains(radio));
+/// The major voices: the radio generation above plus the readers the app
+/// treats as its main contemporary voices. Every name here is one the source
+/// returns today.
+const Set<String> majorReaderNames = {
+  ...egyptianRadioNames,
+  'عبدالرحمن السديس',
+  'سعود الشريم',
+  'علي بن عبدالرحمن الحذيفي',
+  'ماهر المعيقلي',
+  'مشاري العفاسي',
+  'سعد الغامدي',
+  'شيخ أبو بكر الشاطري',
+  'محمد أيوب',
+  'عبدالله عواد الجهني',
+  'عبدالله بصفر',
+  'ياسر الدوسري',
+  'خالد الجليل',
+};
+
+bool isEgyptianRadio(String name) => egyptianRadioNames.contains(name.trim());
+bool isMajorReader(String name) => majorReaderNames.contains(name.trim());
 
 const String kRecitersUrl = 'https://mp3quran.net/api/v3/reciters?language=ar';
 
@@ -121,7 +142,7 @@ List<AudioReciter> parseReciters(String raw) {
     ));
   }
   out.sort((a, b) {
-    if (a.isRadio != b.isRadio) return a.isRadio ? -1 : 1;
+    if (a.isMajor != b.isMajor) return a.isMajor ? -1 : 1;
     return a.name.compareTo(b.name);
   });
   return out;

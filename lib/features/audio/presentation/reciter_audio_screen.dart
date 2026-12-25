@@ -228,7 +228,7 @@ class _Header extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary)),
           const SizedBox(height: 3),
-          Text(reciter.isRadio ? 'من تسجيلات الإذاعة المصرية' : 'قارئ',
+          Text(reciter.isEgyptianRadio ? 'من تسجيلات الإذاعة المصرية' : 'قارئ',
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
                   fontSize: 11.5,

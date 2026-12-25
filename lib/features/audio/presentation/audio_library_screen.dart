@@ -48,9 +48,9 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
     }
     switch (_shelf) {
       case _Shelf.radio:
-        return [for (final r in list) if (r.isRadio) r];
+        return [for (final r in list) if (r.isEgyptianRadio) r];
       case _Shelf.major:
-        return [for (final r in list) if (!r.isRadio) r];
+        return [for (final r in list) if (r.isMajor) r];
       case _Shelf.all:
         return list;
     }
@@ -96,7 +96,7 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 sliver: SliverToBoxAdapter(
                   child: _Hero(
-                    voices: all.where((r) => r.isRadio).length,
+                    voices: all.where((r) => r.isEgyptianRadio).length,
                     editions:
                         all.fold<int>(0, (sum, r) => sum + r.editions.length),
                     onTap: () => setState(() => _shelf = _Shelf.radio),
@@ -113,7 +113,7 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
                     child: Row(
                     children: [
                       _Chip(
-                        label: 'قراء الرعيل الأول',
+                        label: 'قراء الإذاعة المصرية',
                         selected: _shelf == _Shelf.radio,
                         onTap: () => setState(() => _shelf = _Shelf.radio),
                       ),

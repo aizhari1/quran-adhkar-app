@@ -94,3 +94,36 @@ class AyahOverlay {
     }
   }
 }
+
+/// The grants this app needs to wake a phone that is asleep, and whether each
+/// one is currently held.
+///
+/// Every state here is read from Android at the moment the screen opens, never
+/// remembered: a grant the user revoked in Settings must show as missing the
+/// next time he looks.
+class WakeGrants {
+  static const _channel = MethodChannel('athkar/overlay');
+
+  static Future<bool> exactAlarms() async =>
+      await _channel.invokeMethod<bool>('canExactAlarms') ?? true;
+
+  static Future<void> requestExactAlarms() =>
+      _channel.invokeMethod('requestExactAlarms');
+
+  static Future<bool> fullScreen() async =>
+      await _channel.invokeMethod<bool>('canFullScreenAdhan') ?? true;
+
+  static Future<void> requestFullScreen() =>
+      _channel.invokeMethod('allowFullScreenAdhan');
+
+  static Future<bool> battery() async =>
+      await _channel.invokeMethod<bool>('ignoringBattery') ?? true;
+
+  static Future<void> requestBatteryExemption() =>
+      _channel.invokeMethod('requestBattery');
+
+  /// Opens the ColorOS autostart page when the phone has one. False means the
+  /// page is not there and the written path has to be followed by hand.
+  static Future<bool> openAutoStart() async =>
+      await _channel.invokeMethod<bool>('openAutoStart') ?? false;
+}

@@ -1010,27 +1010,32 @@ class TodayAyahCard extends StatefulWidget {
   /// today, and a still that did not fix the date would change every midnight.
   final DateTime? today;
 
-  static Future<List<(int, int, String, int)>>? _flat;
+  static List<(int, int, String, int)>? _cache;
 
   /// Each ayah with the printed page it sits on, so tapping the card can open
   /// the mushaf at that page instead of a text screen.
-  static Future<List<(int, int, String, int)>> _load() {
-    return _flat ??= rootBundle.loadString('assets/quran/quran.json').then((raw) {
-      final data = jsonDecode(raw) as List<dynamic>;
-      final flat = <(int, int, String, int)>[];
-      for (var p = 0; p < data.length; p++) {
-        for (final a in data[p] as List<dynamic>) {
-          final ayah = a as List<dynamic>;
-          flat.add((
-            ayah[0] as int,
-            ayah[1] as int,
-            joinBrokenWords(ayah[2] as String),
-            p + 1,
-          ));
-        }
+  static Future<List<(int, int, String, int)>> _load() async {
+    final cached = _cache;
+    if (cached != null) return cached;
+    final raw = await rootBundle.loadString('assets/quran/quran.json');
+    final data = jsonDecode(raw) as List<dynamic>;
+    final flat = <(int, int, String, int)>[];
+    for (var p = 0; p < data.length; p++) {
+      for (final a in data[p] as List<dynamic>) {
+        final ayah = a as List<dynamic>;
+        flat.add((
+          ayah[0] as int,
+          ayah[1] as int,
+          joinBrokenWords(ayah[2] as String),
+          p + 1,
+        ));
       }
-      return flat;
-    });
+    }
+    // The parsed list is cached, not the future: a future cached in one zone
+    // never completes its listeners in another, which is why this card stayed
+    // empty in the second theme a test rendered.
+    _cache = flat;
+    return flat;
   }
 
   /// The ayah this card shows on a given day, with the printed page it is on.

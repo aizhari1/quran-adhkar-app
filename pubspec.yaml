@@ -26,6 +26,9 @@ dependencies:
   http: 1.2.2
   # SHA-256 for the recitation model's checksum. Pure Dart, no platform code.
   crypto: ^3.0.6
+  # On-device recitation recogniser and the microphone that feeds it.
+  sherpa_onnx: ^2.0.4
+  record: ^5.2.1
   just_audio: 0.9.42
   share_plus: ^12.0.2
   geolocator: 12.0.0

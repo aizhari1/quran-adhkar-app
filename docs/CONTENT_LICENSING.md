@@ -64,6 +64,26 @@ close it.
 - **What must be true to ship publicly:** permission from that repository's
   owner, or replacement with clips under an explicit licence, or removal, in
   which case the reminders fall back to the default notification sound.
+- **Sources checked for a replacement (25 Dec 2026), none of them good enough:**
+  - `archive.org/details/adhkar_201608` — one 39-minute file, the uploader
+    declares CC0 1.0, but names no reciter and no creator. A CC0 claim by an
+    anonymous uploader over someone else's recording is not a grant this app can
+    rely on.
+  - `archive.org/details/adhkar-morning_202007` — morning adhkar, Public Domain
+    Mark, credited to Miran Gharib (2020). A 2020 recording of a living reciter
+    is not public domain; the mark is the uploader's assertion, not a licence.
+  - Wikimedia Commons — one file only, «الصلاة الإبراهيمية.mp3», CC BY-SA 4.0,
+    own work by أحمد ناجي. Genuine, but it is one dhikr, and share-alike would
+    attach to the clip and its credit line.
+  - Openverse audio search for dhikr/adhkar/tasbih — a pronunciation clip, one
+    CC BY-NC-SA music track, and a lecture. Nothing usable: non-commercial rules
+    out a paid release.
+  - GitHub search — several `adhkar-audio` repositories, none carrying a licence
+    file, which is the same problem as the current source.
+  - **The remaining honest routes:** written permission from the owner of
+    `rn0x/Adhkar-json`, replacing the spoken clips with the app's own chime
+    (`res/raw/calm_chime.mp3`, drawn for this app) so nothing third-party ships,
+    or recording the eight clips ourselves.
 
 ## 4. Tafsir — **partly resolved**
 

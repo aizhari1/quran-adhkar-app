@@ -465,18 +465,17 @@ class AyahShareCard extends StatelessWidget {
                       _padSide, _padTop, _padSide, _padBottom),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.max,
                     children: [
-                      const Spacer(),
-                      // Flexible as well as measured: if the estimate is ever a
-                      // few pixels short, the text shrinks into the room instead
-                      // of overflowing the card.
-                      Flexible(
-                        child: Text(
-                          text,
-                          textDirection: TextDirection.rtl,
-                          textAlign: TextAlign.center,
-                          style: ayahStyle.copyWith(fontSize: ayahSize),
-                        ),
+                      const SizedBox(height: 12),
+                      // Measured, not squeezed: a Flexible here let the
+                      // spacers take the room the text needed, and the text was
+                      // clipped inside its own box instead of the card growing.
+                      Text(
+                        text,
+                        textDirection: TextDirection.rtl,
+                        textAlign: TextAlign.center,
+                        style: ayahStyle.copyWith(fontSize: ayahSize),
                       ),
                       const SizedBox(height: 14),
                       Container(
@@ -506,7 +505,7 @@ class AyahShareCard extends StatelessWidget {
                             style: AppTypography.ui(AppTypography.captionSize,
                                 color: const Color(0xFF8B927F))),
                       ],
-                      const Spacer(),
+                      const SizedBox(height: 20),
                       // The mark, not a decoration: the wordmark from the
                       // artwork, and the app's name under it in the gold. The
                       // star that used to sit here is gone, like every other

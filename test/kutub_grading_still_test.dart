@@ -72,12 +72,16 @@ Future<void> _shoot(
       home: KutubHadithScreen(book: book, number: number),
     ),
   ));
-  // The book and the grading table are both bundled files: real I/O.
-  await tester.runAsync(() async {
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-  });
-  for (var i = 0; i < 6; i++) {
-    await tester.pump(const Duration(milliseconds: 250));
+  // The book and the grading table are both bundled files read in real I/O,
+  // and the grades arrive through a FutureBuilder that only resolves after the
+  // screen is already built: wait for both before the shutter.
+  for (var round = 0; round < 4; round++) {
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+    });
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
   }
   expect(tester.takeException(), isNull);
   await expectLater(

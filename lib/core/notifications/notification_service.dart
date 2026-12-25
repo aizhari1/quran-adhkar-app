@@ -200,6 +200,95 @@ class NotificationService {
     }
   }
 
+  // ---------------------------------------------------------- salawat 15m
+
+  static const _salawatKey = 'salawat_15_enabled';
+  static const _salawatFirst = 4100;
+  static const _salawatSlots = 96;
+
+  Future<bool> salawatEnabled() async {
+    final p = await SharedPreferences.getInstance();
+    return p.getBool(_salawatKey) ?? false;
+  }
+
+  Future<void> setSalawatEnabled(bool enabled) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool(_salawatKey, enabled);
+    await scheduleSalawat();
+  }
+
+  /// «اللهم صل على سيدنا محمد» every quarter of an hour, in his own recording.
+  ///
+  /// Scheduled with the operating system, not with a Dart timer: 96
+  /// notifications, one per quarter hour, each repeating daily at its own
+  /// wall-clock time. They fire with the app closed and the phone in Doze,
+  /// because the alarm belongs to the OS and not to the process.
+  ///
+  /// They are inexact alarms (inexactAllowWhileIdle), which is what avoids
+  /// asking for the SCHEDULE_EXACT_ALARM permission — the one Android 12+
+  /// makes the user grant by hand. The cost is that Doze may move a slot by a
+  /// few minutes; it will not drop it.
+  Future<void> scheduleSalawat() async {
+    await init();
+    for (var i = 0; i < _salawatSlots; i++) {
+      await _plugin.cancel(_salawatFirst + i);
+    }
+    final p = await SharedPreferences.getInstance();
+    if (!(p.getBool(_salawatKey) ?? false)) return;
+    if (!(p.getBool('settings_notif') ?? true)) return;
+    final now = tz.TZDateTime.now(tz.local);
+    for (var i = 0; i < _salawatSlots; i++) {
+      final at = tz.TZDateTime(
+          tz.local, now.year, now.month, now.day, i ~/ 4, (i % 4) * 15);
+      try {
+        await _plugin.zonedSchedule(
+          _salawatFirst + i,
+          'اللهم صل على سيدنا محمد',
+          'الصلاة على النبي ﷺ',
+          at,
+          NotificationDetails(
+            android: AndroidNotificationDetails(
+              'salawat_15',
+              'الصلاة على النبي كل ربع ساعة',
+              channelDescription: 'تذكير بالصلاة على النبي كل ١٥ دقيقة',
+              importance: Importance.high,
+              priority: Priority.high,
+              sound: const RawResourceAndroidNotificationSound('zikr_8'),
+              styleInformation:
+                  const BigTextStyleInformation('اللهم صل على سيدنا محمد'),
+            ),
+          ),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          matchDateTimeComponents: DateTimeComponents.time,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+        );
+      } catch (e) {
+        debugPrint('salawat slot $i failed: $e');
+      }
+    }
+  }
+
+  /// One right now, so the switch can be heard before it is trusted.
+  Future<void> testSalawat() async {
+    await init();
+    await _plugin.show(
+      4199,
+      'اللهم صل على سيدنا محمد',
+      'الصلاة على النبي ﷺ',
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'salawat_15',
+          'الصلاة على النبي كل ربع ساعة',
+          channelDescription: 'تذكير بالصلاة على النبي كل ١٥ دقيقة',
+          importance: Importance.high,
+          priority: Priority.high,
+          sound: RawResourceAndroidNotificationSound('zikr_8'),
+        ),
+      ),
+    );
+  }
+
   Future<void> testVoice() async {
     await init();
     final i = DateTime.now().second % _voice.length;

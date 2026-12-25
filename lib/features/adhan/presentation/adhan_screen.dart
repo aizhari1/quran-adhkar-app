@@ -112,12 +112,21 @@ class AdhanScreen extends StatelessWidget {
                       const SizedBox(height: 10),
                       Expanded(
                         child: Center(
-                          child: _NameBlock(
-                            mihrab: mihrab,
-                            prayer: prayer,
-                            at: at,
-                            place: place,
-                          ),
+                          child: mihrab
+                              ? _MihrabFrame(
+                                  child: _NameBlock(
+                                    mihrab: mihrab,
+                                    prayer: prayer,
+                                    at: at,
+                                    place: place,
+                                  ),
+                                )
+                              : _NameBlock(
+                                  mihrab: mihrab,
+                                  prayer: prayer,
+                                  at: at,
+                                  place: place,
+                                ),
                         ),
                       ),
                       if (dua != null) ...[
@@ -204,24 +213,9 @@ class _Ground extends CustomPainter {
           _star(canvas, Offset(x + step / 2, y + step / 2), 7, paint);
         }
       }
-      // The arch over the name, drawn as a gold hairline.
-      final arch = Rect.fromCenter(
-        center: Offset(size.width / 2, size.height * 0.36),
-        width: size.width * 0.74,
-        height: size.height * 0.40,
-      );
-      final path = Path()
-        ..moveTo(arch.left, arch.bottom)
-        ..lineTo(arch.left, arch.top + arch.width * 0.5)
-        ..arcToPoint(Offset(arch.right, arch.top + arch.width * 0.5),
-            radius: Radius.circular(arch.width / 2))
-        ..lineTo(arch.right, arch.bottom);
-      canvas.drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.1
-            ..color = gold.withOpacity(0.45));
+      // The arch is not drawn here: it is drawn around the name, by
+      // _MihrabFrame, so that it hugs the name instead of sitting in the middle
+      // of the page with empty space under it.
     } else {
       // One large star behind the name, very faint.
       _star(
@@ -326,29 +320,28 @@ class _NameBlock extends StatelessWidget {
                   fontFamily: mihrab
                       ? AppTypography.quranFontFamily
                       : AppTypography.arabicUiFontFamily,
-                  fontSize: mihrab ? 76 : 62,
+                  fontSize: mihrab ? 82 : 62,
                   fontWeight: mihrab ? FontWeight.w400 : FontWeight.w700,
-                  height: 1.2,
+                  height: 1.15,
                   color: AppColors.cream,
                 ),
               ),
             ),
           ),
-          if (!mihrab)
-            Container(
-              width: 56,
-              height: 1.4,
-              margin: const EdgeInsets.only(top: 8),
-              color: AppColors.mutedGold.withOpacity(0.7),
-            ),
-          const SizedBox(height: 8),
+          Container(
+            width: mihrab ? 46 : 56,
+            height: mihrab ? 1.2 : 1.4,
+            margin: EdgeInsets.only(top: mihrab ? 10 : 8),
+            color: AppColors.mutedGold.withOpacity(mihrab ? 0.62 : 0.7),
+          ),
+          const SizedBox(height: 10),
           Text(
             AdhanScreen.timeLabel(at),
             style: TextStyle(
               fontFamily: AppTypography.arabicUiFontFamily,
-              fontSize: mihrab ? 32 : 30,
+              fontSize: mihrab ? 30 : 30,
               fontWeight: FontWeight.w600,
-              color: AppColors.cream,
+              color: AppColors.cream.withOpacity(0.94),
             ),
           ),
           // The place is the user's own. When it is unknown the line is not
@@ -367,6 +360,70 @@ class _NameBlock extends StatelessWidget {
           ],
         ],
       );
+}
+
+/// The niche the name stands in.
+///
+/// It is sized to the name block, not to the page: drawn on the page it left a
+/// tall empty half under the name, which read as a screen that had not loaded.
+/// Here the arch is the name's own frame — the apex just above it, the jambs
+/// running down past the place, and a hairline across the foot.
+class _MihrabFrame extends StatelessWidget {
+  const _MihrabFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        painter: _ArchPainter(),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 54, 22, 34),
+          child: child,
+        ),
+      );
+}
+
+class _ArchPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final radius = w / 2;
+    final arch = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, radius)
+      ..arcToPoint(Offset(w, radius), radius: Radius.circular(radius))
+      ..lineTo(w, h);
+    canvas.drawPath(
+        arch,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = AppColors.mutedGold.withOpacity(0.55));
+    // A second, fainter line inside the first: the niche has thickness.
+    final inner = Rect.fromLTWH(7, 7, w - 14, h - 7);
+    final innerPath = Path()
+      ..moveTo(inner.left, inner.bottom)
+      ..lineTo(inner.left, inner.width / 2 + 7)
+      ..arcToPoint(Offset(inner.right, inner.width / 2 + 7),
+          radius: Radius.circular(inner.width / 2))
+      ..lineTo(inner.right, inner.bottom);
+    canvas.drawPath(
+        innerPath,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8
+          ..color = AppColors.mutedGold.withOpacity(0.24));
+    // The foot: a short gold rule centred on the base line.
+    canvas.drawLine(
+        Offset(w / 2 - 26, h), Offset(w / 2 + 26, h),
+        Paint()
+          ..strokeWidth = 1.4
+          ..color = AppColors.mutedGold.withOpacity(0.75));
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArchPainter old) => false;
 }
 
 // --------------------------------------------------------------------- dua
@@ -488,30 +545,33 @@ class _Progress extends StatelessWidget {
     final value = (elapsed.inSeconds / totalSeconds).clamp(0.0, 1.0);
     return Column(
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: LinearProgressIndicator(
-            value: value,
-            minHeight: 3.5,
-            backgroundColor: AppColors.cream.withOpacity(0.14),
-            valueColor: AlwaysStoppedAnimation(AppColors.mutedGold),
-          ),
-        ),
-        const SizedBox(height: 6),
+        // What the bar is, said out loud: the times at either end of a bare
+        // track told nobody whether it was the adhan, the page, or a timer.
         Row(
           children: [
-            Text(_clock(total),
+            Text('الأذان',
                 style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    color: AppColors.cream.withOpacity(0.55))),
+                    color: AppColors.mutedGold.withOpacity(0.9))),
             const Spacer(),
-            Text(_clock(elapsed),
+            Text('${_clock(elapsed)} / ${_clock(total)}',
                 style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 11.5,
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    color: AppColors.cream.withOpacity(0.55))),
+                    color: AppColors.cream.withOpacity(0.62))),
           ],
+        ),
+        const SizedBox(height: 7),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+            value: value,
+            minHeight: 4,
+            backgroundColor: AppColors.cream.withOpacity(0.13),
+            valueColor: AlwaysStoppedAnimation(AppColors.mutedGold),
+          ),
         ),
       ],
     );

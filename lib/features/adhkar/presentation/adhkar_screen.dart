@@ -290,31 +290,80 @@ class AdhkarScreen extends ConsumerWidget {
   }
 }
 
-class AdhkarSectionPage extends ConsumerWidget {
+class AdhkarSectionPage extends ConsumerStatefulWidget {
   const AdhkarSectionPage(this.section,
       {super.key, this.returnToIndex = false});
   final bool returnToIndex;
   final AdhkarSection section;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AdhkarSectionPage> createState() => _AdhkarSectionPageState();
+}
+
+class _AdhkarSectionPageState extends ConsumerState<AdhkarSectionPage> {
+  final ScrollController _scroll = ScrollController();
+  final Map<int, GlobalKey> _keys = {};
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// The dhikr he just finished is done, so the next one comes to him: a smooth
+  /// scroll to the card below, never a jump. Nothing happens when he is not on
+  /// this screen — the route check is the guard, because a reminder or a
+  /// background rebuild must not move a list he cannot see.
+  Future<void> _advanceFrom(int index) async {
+    if (!mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    final items = widget.section.items;
+    if (index + 1 >= items.length) return;
+    final key = _keys[items[index + 1].id];
+    final contextBelow = key?.currentContext;
+    if (contextBelow != null) {
+      await Scrollable.ensureVisible(
+        contextBelow,
+        duration: const Duration(milliseconds: 520),
+        curve: Curves.easeInOutCubic,
+        alignment: 0.06,
+      );
+      return;
+    }
+    // The next card is not built yet (a long list builds lazily), so the list
+    // is moved by roughly one card and the builder makes it on the way.
+    if (!_scroll.hasClients) return;
+    final target = (_scroll.offset + 280)
+        .clamp(_scroll.position.minScrollExtent, _scroll.position.maxScrollExtent);
+    await _scroll.animateTo(target,
+        duration: const Duration(milliseconds: 520), curve: Curves.easeInOutCubic);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final notifier = ref.read(adhkarProvider.notifier);
+    final items = widget.section.items;
     return Scaffold(
       appBar: AppBar(
-          leading: returnToIndex
+          leading: widget.returnToIndex
               ? BackButton(onPressed: () => context.go('/adhkar'))
               : null,
-          title: Text(section.title),
+          title: Text(widget.section.title),
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh),
-              onPressed: () => notifier.resetCategory(section.items),
+              onPressed: () => notifier.resetCategory(items),
             ),
           ]),
       body: ListView.builder(
+        controller: _scroll,
         padding: const EdgeInsets.all(12),
-        itemCount: section.items.length,
-        itemBuilder: (_, i) => _AdhkarCard(item: section.items[i]),
+        itemCount: items.length,
+        itemBuilder: (_, i) => _AdhkarCard(
+          key: _keys.putIfAbsent(items[i].id, () => GlobalKey()),
+          item: items[i],
+          onCompleted: () => _advanceFrom(i),
+        ),
       ),
     );
   }
@@ -365,8 +414,12 @@ class AdhkarItemScreen extends ConsumerWidget {
 }
 
 class _AdhkarCard extends ConsumerWidget {
-  const _AdhkarCard({super.key, required this.item});
+  const _AdhkarCard({super.key, required this.item, this.onCompleted});
   final AdhkarItem item;
+
+  /// Called the moment this dhikr's count reaches its target, and only then:
+  /// a reset or a restored count does not fire it.
+  final VoidCallback? onCompleted;
 
   Future<void> _remind(BuildContext context) async {
     if (kIsWeb ||
@@ -429,6 +482,14 @@ class _AdhkarCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Fires on the count reaching its target, not on every rebuild: the
+    // listener sees the false-to-true edge of this dhikr's completion.
+    ref.listen<bool>(
+      adhkarProvider.select((p) => p.completed.contains(item.id)),
+      (previous, next) {
+        if (next && previous != true) onCompleted?.call();
+      },
+    );
     final progress = ref.watch(adhkarProvider);
     final done = progress.completed.contains(item.id);
     return Card(

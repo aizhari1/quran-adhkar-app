@@ -288,6 +288,7 @@ class SettingsScreen extends ConsumerWidget {
           const _AyahOverlayTile(),
           const _WirdReminderTile(),
           const _VoiceTiles(),
+          const _SalawatTile(),
           const _AdhanSoundTile(),
           const _ReminderSoundTile(),
           if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
@@ -669,6 +670,62 @@ class _VoiceTilesState extends ConsumerState<_VoiceTiles> {
         title: const Text('جرّب الذكر الصوتي'),
         trailing: const Icon(Icons.volume_up),
         onTap: service.testVoice,
+      ),
+    ]);
+  }
+}
+
+/// الصلاة على النبي كل ربع ساعة: off unless he turns it on.
+///
+/// A sound every quarter of an hour is not something to switch on for anyone,
+/// so the switch starts off and stays off until he says otherwise. The slots are
+/// scheduled with the OS (see NotificationService.scheduleSalawat), which is why
+/// they survive the app being killed.
+class _SalawatTile extends ConsumerStatefulWidget {
+  const _SalawatTile();
+
+  @override
+  ConsumerState<_SalawatTile> createState() => _SalawatTileState();
+}
+
+class _SalawatTileState extends ConsumerState<_SalawatTile> {
+  bool _on = false;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => _on = p.getBool('salawat_15_enabled') ?? false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final service = ref.read(notificationServiceProvider);
+    final allowed = ref.watch(appSettingsProvider).notificationsEnabled;
+    return Column(children: [
+      SwitchListTile(
+        title: const Text('الصلاة على النبي كل ربع ساعة'),
+        subtitle: const Text('تذكير صوتي بتسجيلك، ٩٦ مرة في اليوم'),
+        value: _on,
+        onChanged: allowed
+            ? (v) async {
+                if (v && !await service.requestPermission()) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text('اسمح بالإشعارات عشان التذكير يشتغل')));
+                  }
+                  return;
+                }
+                setState(() => _on = v);
+                await service.setSalawatEnabled(v);
+              }
+            : null,
+      ),
+      ListTile(
+        title: const Text('جرّب التذكير'),
+        trailing: const Icon(Icons.volume_up),
+        onTap: service.testSalawat,
       ),
     ]);
   }

@@ -108,6 +108,9 @@ jobs:
       - name: Adhkar screen still
         run: flutter test --update-goldens test/adhkar_still_test.dart
 
+      - name: Adhkar advance still
+        run: flutter test --update-goldens test/adhkar_advance_still_test.dart
+
       - name: Render the stills
         run: flutter test --update-goldens test/hijri_calendar_still_test.dart
 
@@ -147,6 +150,7 @@ jobs:
             test/goldens/about_390.png
             test/goldens/mushaf_page_586*.png
             test/goldens/mushaf_page_5.png
+            test/goldens/adhkar_advance_390.png
             test/goldens/adhkar_390.png
             test/failures/*.png
           if-no-files-found: warn

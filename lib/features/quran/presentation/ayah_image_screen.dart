@@ -15,6 +15,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
 import '../data/quran_text.dart';
+import '../data/share_ayah.dart';
 import '../data/tafsir_repository.dart';
 import '../data/surah_metadata.dart';
 
@@ -33,8 +34,8 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
 
   /// The ayah on the card. Empty until one is passed in or chosen here, which
   /// is what stops the screen from quietly showing the same line every time.
-  String _text = '';
-  String _reference = '';
+  /// The ayah on the card, as one value: text and citation cannot drift apart.
+  ShareAyah? _share;
 
   /// Which ayah this is, when it is known, so its tafsir can be shown under it.
   int? _surah;
@@ -53,17 +54,16 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
     _resolved = true;
     final q = GoRouterState.of(context).uri.queryParameters;
     final text = q['t'];
-    final reference = q['r'];
-    if (text != null && text.trim().isNotEmpty) {
-      _text = text;
-      _reference = reference ?? '';
-      final s = int.tryParse(q['s'] ?? '');
-      final a = int.tryParse(q['a'] ?? '');
-      if (s != null && a != null) {
-        _surah = s;
-        _ayah = a;
-        _loadTafsir(s, a);
-      }
+    final s = int.tryParse(q['s'] ?? '');
+    final a = int.tryParse(q['a'] ?? '');
+    // A citation is never taken from the URL: it is derived from the surah and
+    // the number the text arrived with, so a link cannot pair one ayah's words
+    // with another ayah's reference.
+    if (text != null && text.trim().isNotEmpty && s != null && a != null) {
+      _share = ShareAyah(surah: s, ayah: a, text: text);
+      _surah = s;
+      _ayah = a;
+      _loadTafsir(s, a);
       return;
     }
     // Opened without an ayah: let the user pick one instead of inventing a default.
@@ -86,8 +86,7 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
 
   void _choose(int surah, int ayah, String text) {
     setState(() {
-      _text = text;
-      _reference = '${surahByNumber(surah).nameArabic} ${arabicDigits(ayah)}';
+      _share = ShareAyah(surah: surah, ayah: ayah, text: text);
       _pickingSurah = null;
       _surah = surah;
       _ayah = ayah;
@@ -157,7 +156,7 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_text.isEmpty) {
+    if (_share == null) {
       return Scaffold(
         appBar: AppBar(
           title: const Text('الآية كصورة'),
@@ -174,8 +173,7 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
         actions: [
           TextButton(
             onPressed: () => setState(() {
-              _text = '';
-              _reference = '';
+              _share = null;
               _pickingSurah = null;
               if (_all == null) _loadMushaf();
             }),
@@ -271,24 +269,27 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
   }
 
   /// The picture itself: fixed 4:5 so it looks the same in every chat app.
-  Widget _cardView() => AyahShareCard(
-        text: _text,
-        reference: _reference,
-        tafsir: _tafsir,
-      );
+  Widget _cardView() {
+    final share = _share;
+    if (share == null) return const SizedBox.shrink();
+    return AyahShareCard(ayah: share, tafsir: _tafsir);
+  }
 }
 
 class AyahShareCard extends StatelessWidget {
   const AyahShareCard({
     super.key,
-    required this.text,
-    required this.reference,
+    required this.ayah,
     this.tafsir,
   });
 
-  final String text;
-  final String reference;
+  /// The ayah and its citation, as one value. There is no way to pass a
+  /// reference that does not belong to this text.
+  final ShareAyah ayah;
   final String? tafsir;
+
+  String get text => ayah.text;
+  String get reference => ayah.reference;
 
   /// Tried in order; the first that fits is used.
   static const List<double> tafsirSizes = [13, 12.5, 12, 11.5, 11, 10.5, 10];

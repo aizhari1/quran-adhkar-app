@@ -17,6 +17,7 @@ import '../data/ayah_actions.dart';
 import '../data/playback_order.dart';
 import '../data/quran_text.dart';
 import '../data/recitation_repository.dart';
+import '../data/share_ayah.dart';
 import '../data/tafsir_repository.dart';
 import '../data/surah_metadata.dart';
 
@@ -341,13 +342,15 @@ class _AyahScreenState extends State<AyahScreen> {
               onShare: ayah == null
                   ? null
                   : () {
-                      final text = ayah.$3;
-                      final reference = '$surahName ${arabicDigits(ayah.$2)}';
-                      final here = _ayahs[_index];
-                      context.push('/ayahimage'
-                          '?t=${Uri.encodeComponent(text)}'
-                          '&r=${Uri.encodeComponent(reference)}'
-                          '&s=${here.$1}&a=${here.$2}');
+                      // The text and the citation come from the same ayah,
+                      // as one value. Reading the number from a different
+                      // source is how a verse gets shared with the wrong
+                      // reference.
+                      context.push(ShareAyah(
+                        surah: ayah.$1,
+                        ayah: ayah.$2,
+                        text: ayah.$3,
+                      ).route);
                     },
             ),
             Expanded(

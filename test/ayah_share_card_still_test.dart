@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
+import 'package:quran_adhkar_app/features/quran/data/share_ayah.dart';
 import 'package:quran_adhkar_app/features/quran/presentation/ayah_image_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -33,11 +34,18 @@ Future<void> _loadFonts() async {
   ]);
 }
 
-const _short = 'وَقُل رَّبِّ زِدْنِي عِلْمًا';
-const _long =
+const _taHa114 =
+    ShareAyah(surah: 20, ayah: 114, text: 'وَقُل رَّبِّ زِدْنِي عِلْمًا');
+const _baqarah186 = ShareAyah(
+    surah: 2,
+    ayah: 186,
+    text:
     'وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ أُجِيبُ دَعْوَةَ الدَّاعِ '
-    'إِذَا دَعَانِ فَلْيَسْتَجِيبُوا لِي وَلْيُؤْمِنُوا بِي لَعَلَّهُمْ يَرْشُدُونَ';
-const _longest =
+    'إِذَا دَعَانِ فَلْيَسْتَجِيبُوا لِي وَلْيُؤْمِنُوا بِي لَعَلَّهُمْ يَرْشُدُونَ');
+const _baqarah282 = ShareAyah(
+    surah: 2,
+    ayah: 282,
+    text:
     'يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا تَدَايَنتُم بِدَيْنٍ إِلَى أَجَلٍ '
     'مُّسَمًّى فَاكْتُبُوهُ وَلْيَكْتُب بَّيْنَكُمْ كَاتِبٌ بِالْعَدْلِ وَلَا '
     'يَأْبَ كَاتِبٌ أَن يَكْتُبَ كَمَا عَلَّمَهُ اللَّهُ فَلْيَكْتُبْ وَلْيُمْلِلِ '
@@ -45,9 +53,9 @@ const _longest =
     'شَيْئًا فَإِن كَانَ الَّذِي عَلَيْهِ الْحَقُّ سَفِيهًا أَوْ ضَعِيفًا أَوْ لَا '
     'يَسْتَطِيعُ أَن يُمْلِلَ هُوَ فَلْيُمْلِلْ وَلِيُّهُ بِالْعَدْلِ '
     'وَاسْتَشْهِدُوا شَهِيدَيْنِ مِن رِّجَالِكُمْ فَإِن لَّمْ يَكُونَا رَجُلَيْنِ '
-    'فَرَجُلٌ وَامْرَأَتَانِ مِمَّن تَرْضَوْنَ مِنَ الشُّهَدَاءِ';
+    'فَرَجُلٌ وَامْرَأَتَانِ مِمَّن تَرْضَوْنَ مِنَ الشُّهَدَاءِ');
 
-Future<void> _shoot(WidgetTester tester, String text, String file) async {
+Future<void> _shoot(WidgetTester tester, ShareAyah ayah, String file) async {
   tester.view.physicalSize = const Size(360 * 2, 1200 * 2);
   tester.view.devicePixelRatio = 2.0;
   addTearDown(tester.view.resetPhysicalSize);
@@ -61,7 +69,7 @@ Future<void> _shoot(WidgetTester tester, String text, String file) async {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: AyahShareCard(text: text, reference: 'البقرة ٢٨٢'),
+          child: AyahShareCard(ayah: ayah),
         ),
       ),
     ),
@@ -82,8 +90,16 @@ Future<void> _shoot(WidgetTester tester, String text, String file) async {
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('short ayah', (t) => _shoot(t, _short, 'share_card_short.png'));
-  testWidgets('long ayah', (t) => _shoot(t, _long, 'share_card_long.png'));
-  testWidgets(
-      'the longest ayah in the Quran', (t) => _shoot(t, _longest, 'share_card_longest.png'));
+  testWidgets('short ayah, Ta-Ha 114',
+      (t) => _shoot(t, _taHa114, 'share_card_short.png'));
+  testWidgets('long ayah, Al-Baqarah 186',
+      (t) => _shoot(t, _baqarah186, 'share_card_long.png'));
+  testWidgets('the longest ayah in the Quran, Al-Baqarah 282',
+      (t) => _shoot(t, _baqarah282, 'share_card_longest.png'));
+
+  test('the citation comes from the same numbers as the text', () {
+    expect(_taHa114.reference, 'طه ١١٤');
+    expect(_baqarah186.reference, 'البقرة ١٨٦');
+    expect(_baqarah282.reference, 'البقرة ٢٨٢');
+  });
 }

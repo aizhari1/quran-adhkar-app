@@ -50,6 +50,14 @@ class AboutScreen extends StatelessWidget {
                 '\nBoth public domain, cropped to a square.',
           ),
           _Credit(
+            title: 'تخريج الأحاديث',
+            body: 'أحكام العلماء على الأحاديث من طبعة fawazahmed0/hadith-api '
+                'الإنجليزية لنفس المصدر، بأرقام الأحاديث نفسها.',
+            latin: 'Grading data: fawazahmed0/hadith-api '
+                '(https://github.com/fawazahmed0/hadith-api), '
+                'Abu Dawud, Tirmidhi, Nasa\'i, Ibn Majah.',
+          ),
+          _Credit(
             title: 'التلاوات',
             body:
                 'تُبَثّ التلاوات من نفس المصدر ولا تُحفظ داخل التطبيق. الأصوات المصرية أولًا: عبد الباسط، المنشاوي، الحصري، الطبلاوي.',

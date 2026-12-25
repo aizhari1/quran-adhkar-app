@@ -35,7 +35,7 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
   /// The ayah on the card. Empty until one is passed in or chosen here, which
   /// is what stops the screen from quietly showing the same line every time.
   /// The ayah on the card, as one value: text and citation cannot drift apart.
-  ShareAyah? _share;
+  ShareAyah? _cardAyah;
 
   /// Which ayah this is, when it is known, so its tafsir can be shown under it.
   int? _surah;
@@ -60,7 +60,7 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
     // the number the text arrived with, so a link cannot pair one ayah's words
     // with another ayah's reference.
     if (text != null && text.trim().isNotEmpty && s != null && a != null) {
-      _share = ShareAyah(surah: s, ayah: a, text: text);
+      _cardAyah = ShareAyah(surah: s, ayah: a, text: text);
       _surah = s;
       _ayah = a;
       _loadTafsir(s, a);
@@ -86,7 +86,7 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
 
   void _choose(int surah, int ayah, String text) {
     setState(() {
-      _share = ShareAyah(surah: surah, ayah: ayah, text: text);
+      _cardAyah = ShareAyah(surah: surah, ayah: ayah, text: text);
       _pickingSurah = null;
       _surah = surah;
       _ayah = ayah;
@@ -156,7 +156,7 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_share == null) {
+    if (_cardAyah == null) {
       return Scaffold(
         appBar: AppBar(
           title: const Text('الآية كصورة'),
@@ -173,7 +173,7 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
         actions: [
           TextButton(
             onPressed: () => setState(() {
-              _share = null;
+              _cardAyah = null;
               _pickingSurah = null;
               if (_all == null) _loadMushaf();
             }),
@@ -270,7 +270,7 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
 
   /// The picture itself: fixed 4:5 so it looks the same in every chat app.
   Widget _cardView() {
-    final share = _share;
+    final share = _cardAyah;
     if (share == null) return const SizedBox.shrink();
     return AyahShareCard(ayah: share, tafsir: _tafsir);
   }

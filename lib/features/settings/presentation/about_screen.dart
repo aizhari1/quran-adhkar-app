@@ -47,9 +47,13 @@ class AboutScreen extends StatelessWidget {
             title: 'صوت الذكر',
             body:
                 'تسجيلات أذكار التذكير محفوظة داخل التطبيق وتشتغل بدون إنترنت، '
-                'والنصوص من مجموعة «حصن المسلم» (Hisn al-Muslim).\n\n'
-                'Recitation by Muhammad Jumah for OpenDua. OpenDua audio v0.0.3, '
-                'licensed CC BY 4.0 - https://opendua.org/licence/audio',
+                'والنصوص من مجموعة «حصن المسلم».',
+            // The licence line is kept verbatim and set as Latin text, so it
+            // reads in its own direction instead of being wrapped by the
+            // Arabic paragraph.
+            latin: 'Recitation by Muhammad Jumah for OpenDua. OpenDua audio '
+                'v0.0.3, licensed CC BY 4.0 - https://opendua.org/licence/audio'
+                '\nCollection: Hisn al-Muslim.',
           ),
           _Credit(
             title: 'صوت الأذان',
@@ -73,10 +77,13 @@ class AboutScreen extends StatelessWidget {
 }
 
 class _Credit extends StatelessWidget {
-  const _Credit({required this.title, required this.body});
+  const _Credit({required this.title, required this.body, this.latin});
 
   final String title;
   final String body;
+
+  /// A credit that has to be shown in its own words and its own direction.
+  final String? latin;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +120,16 @@ class _Credit extends StatelessWidget {
               style: AppTypography.ui(AppTypography.bodySize,
                   color: AppColors.textSecondary, height: 1.9),
             ),
+            if (latin != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                latin!,
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.left,
+                style: AppTypography.ui(AppTypography.bodySize,
+                    color: AppColors.textSecondary, height: 1.7),
+              ),
+            ],
           ],
         ),
       ),

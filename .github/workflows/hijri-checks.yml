@@ -90,6 +90,9 @@ jobs:
       - name: The overlay card, as previewed
         run: flutter test --update-goldens test/overlay_card_still_test.dart
 
+      - name: Every way the app can be started from outside
+        run: flutter test test/launch_route_test.dart
+
       - name: The overlay's own rotation pool
         run: flutter test test/ayah_overlay_pool_test.dart
 

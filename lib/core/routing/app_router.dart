@@ -16,6 +16,8 @@ import '../../features/settings/presentation/overlay_preview_screen.dart';
 import '../../features/settings/presentation/widget_preview_screen.dart';
 import '../../features/quran/presentation/search_and_marks.dart';
 import 'package:go_router/go_router.dart';
+
+import 'launch_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -114,8 +116,12 @@ GoRouter? rootRouter;
 final goRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: ref.read(notificationLaunchRouteProvider) ?? '/home',
+    initialLocation:
+        resolveLaunchRoute(ref.read(notificationLaunchRouteProvider)),
     debugLogDiagnostics: true,
+    // Last line of defence: if any location ever fails to match, the app opens
+    // on home instead of the framework's "Page Not Found".
+    errorBuilder: (context, state) => const HomeScreen(),
     routes: [
       // The mushaf sits outside the shell on purpose: a printed page needs the
       // full height of the screen for its fifteen lines, so it reads without the

@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'adhkar_times.dart';
 import 'reminder_sound.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+import '../routing/launch_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -114,7 +116,7 @@ class NotificationService {
         android: reminderDetails(await reminderSound(), 'أذكار'),
         iOS: const DarwinNotificationDetails(),
       ),
-      payload: '/adhkar/item/$itemId',
+      payload: resolveLaunchRoute('/adhkar/item/$itemId'),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
       uiLocalNotificationDateInterpretation:
@@ -348,7 +350,7 @@ class NotificationService {
           android: reminderDetails(await reminderSound(), 'أذكار'),
           iOS: const DarwinNotificationDetails(),
         ),
-        payload: route,
+        payload: resolveLaunchRoute(route),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
@@ -396,7 +398,7 @@ class NotificationService {
         android: reminderDetails(await reminderSound(), 'تذكير الختمة'),
         iOS: const DarwinNotificationDetails(),
       ),
-      payload: '/quran/khatma',
+      payload: resolveLaunchRoute('/quran/khatma'),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
       uiLocalNotificationDateInterpretation:
@@ -442,7 +444,7 @@ class NotificationService {
           android: reminderDetails(await reminderSound(), 'أذكار'),
           iOS: const DarwinNotificationDetails(),
         ),
-        payload: route,
+        payload: resolveLaunchRoute(route),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
         uiLocalNotificationDateInterpretation:

@@ -102,4 +102,60 @@ void main() {
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/prayer_screen_390.png'));
   });
+
+  // The edit sheet over the real screen, not over a blank page: a still of a
+  // sheet floating on an empty grey field says nothing about how it lands on
+  // the card he actually taps.
+  testWidgets('editing a marked prayer', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'lat': 30.7865,
+      'lng': 31.0004,
+      'place': 'طنطا، الغربية',
+      'last_page': 586,
+    });
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        prayerTimesProvider.overrideWith((ref) => PrayerTimesNotifier(
+              ref.read(appSettingsProvider),
+            )..setLocation(30.7865, 31.0004, 'طنطا، الغربية')),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        locale: const Locale('ar'),
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('ar')],
+        builder: (context, inner) => IslamicBackground(child: inner!),
+        home: const PrayerTimesScreen(),
+      ),
+    ));
+    await tester.pump();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+    });
+    await tester.pump();
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    // Mark الفجر, then tap the same prayer again: the second tap edits the
+    // record instead of taking it away.
+    await tester.tap(find.byTooltip('سجّل صلاة الفجر'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byTooltip('عدّل تسجيل الفجر'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/prayer_mark_sheet_390.png'));
+  });
 }

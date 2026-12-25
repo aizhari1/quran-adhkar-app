@@ -124,8 +124,6 @@ void main() {
     await tester.tap(find.text('افتح'));
     await tester.pumpAndSettle();
     expect(find.text('مسجّلة إنك صلّيتها'), findsOneWidget);
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/prayer_mark_sheet_390.png'));
 
     await tester.tap(find.text('مش صلّيتها'));
     await tester.pumpAndSettle();

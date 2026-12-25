@@ -543,23 +543,25 @@ class _Progress extends StatelessWidget {
   Widget build(BuildContext context) {
     final totalSeconds = total.inSeconds == 0 ? 1 : total.inSeconds;
     final value = (elapsed.inSeconds / totalSeconds).clamp(0.0, 1.0);
+    final left = total.inSeconds - elapsed.inSeconds;
+    final remaining = Duration(seconds: left < 0 ? 0 : left);
     return Column(
       children: [
         // What the bar is, said out loud: the times at either end of a bare
         // track told nobody whether it was the adhan, the page, or a timer.
+        // Both numbers carry a word: a bare pair of times gets reordered by
+        // the bidi algorithm and the reader can meet the total first, so each
+        // side says what its number is and there is nothing left to reorder.
         Row(
           children: [
-            Text('الأذان',
+            Text('الأذان · مضى ${_clock(elapsed)}',
                 style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     fontFamily: AppTypography.arabicUiFontFamily,
                     color: AppColors.mutedGold.withOpacity(0.9))),
             const Spacer(),
-            // «٠:٤١ من ٣:١٢», not "a / b": in a right-to-left row a slash
-            // puts the total first, which read as if the adhan had 41 seconds
-            // left of three minutes and twelve.
-            Text('${_clock(elapsed)} من ${_clock(total)}',
+            Text('المتبقي ${_clock(remaining)}',
                 style: TextStyle(
                     fontSize: 11.5,
                     fontFamily: AppTypography.arabicUiFontFamily,

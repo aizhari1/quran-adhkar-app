@@ -188,7 +188,7 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
                 activeColor: Colors.white,
                 activeTrackColor: AppColors.mutedGold,
                 inactiveThumbColor: Colors.white,
-                inactiveTrackColor: AppColors.textSecondary.withValues(alpha: 0.38),
+                inactiveTrackColor: AppColors.textSecondary.withOpacity(0.38),
                 onChanged: _setImsakAlert,
               ),
               const Divider(height: 20),

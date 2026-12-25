@@ -26,11 +26,11 @@ jobs:
         include:
           - name: arm64
             platforms: android-arm64
-            gradle_env: ''
+            gradle_env: 'ORG_GRADLE_PROJECT_abiFilters=arm64-v8a'
             note: 'arm64 only, R8 on'
           - name: universal
             platforms: android-arm,android-arm64
-            gradle_env: 'ORG_GRADLE_PROJECT_noMinify=true'
+            gradle_env: 'ORG_GRADLE_PROJECT_noMinify=true ORG_GRADLE_PROJECT_abiFilters=armeabi-v7a,arm64-v8a'
             note: 'both ARM ABIs, no R8'
     steps:
       - uses: actions/checkout@v4

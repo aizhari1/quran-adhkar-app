@@ -29,6 +29,15 @@ android {
     defaultConfig {
         applicationId = "com.example.quran_adhkar_app"
         minSdk = 24
+        // The recogniser's engine ships prebuilt native libraries for every
+        // processor type, and Flutter's --target-platform only controls
+        // Flutter's own libraries. This is what keeps the ones the build is
+        // not for out of the APK: -PabiFilters=arm64-v8a for his phone.
+        if (project.hasProperty('abiFilters')) {
+            ndk {
+                abiFilters(*project.property('abiFilters').toString().split(','))
+            }
+        }
         targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName

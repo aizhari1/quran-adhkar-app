@@ -114,6 +114,9 @@ jobs:
       - name: Render the adhan screen
         run: flutter test --update-goldens test/adhan_screen_still_test.dart
 
+      - name: Render the about screen
+        run: flutter test --update-goldens test/about_still_test.dart
+
       - name: Render the prayer edit sheet
         run: flutter test --update-goldens test/prayer_mark_test.dart
 
@@ -141,6 +144,7 @@ jobs:
             test/goldens/prayer_screen_390.png
             test/goldens/prayer_mark_sheet_390.png
             test/goldens/adhan_*.png
+            test/goldens/about_390.png
             test/goldens/mushaf_page_586*.png
             test/goldens/adhkar_390.png
             test/failures/*.png

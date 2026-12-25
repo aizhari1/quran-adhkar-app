@@ -28,6 +28,7 @@ class AdhanService : Service() {
 
     private var player: MediaPlayer? = null
     private var focus: AudioFocusRequest? = null
+    private var wakeLock: android.os.PowerManager.WakeLock? = null
     private var adhanOverlay: android.view.View? = null
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private val silentCleanup = Runnable { stopEverything() }
@@ -102,9 +103,11 @@ class AdhanService : Service() {
             return
         }
         val audio = getSystemService(AUDIO_SERVICE) as AudioManager
-        // Silent and vibrate mean silent. The card still appears, so the moment
-        // is not lost, but nothing is played over the user's own setting.
-        if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+        // The adhan is an alarm, not a notification: it plays on the alarm
+        // stream, which is why the phone being on silent no longer silences it.
+        // The one setting that still wins is the alarm volume itself — if he
+        // has turned alarms to zero, the phone is telling us not to sound.
+        if (audio.getStreamVolume(AudioManager.STREAM_ALARM) == 0) {
             // Silent or vibrate: nothing plays, and the alert that was just
             // posted stays in the shade for him to find when he looks. The
             // service has nothing left to do, so it stops now rather than
@@ -114,12 +117,13 @@ class AdhanService : Service() {
         }
         handler.removeCallbacks(silentCleanup)
         requestFocus(audio)
+        acquireWakeLock()
         player?.release()
         player = MediaPlayer().apply {
             setAudioAttributes(
                 AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
             )
             try {
@@ -147,11 +151,15 @@ class AdhanService : Service() {
 
     private fun requestFocus(audio: AudioManager) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            // Transient *exclusive*: a music app has to stop for the adhan, not
+            // duck under it until the adhan is inaudible.
+            val request = AudioFocusRequest.Builder(
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE
+            )
                 .setAudioAttributes(
                     AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build()
                 )
                 .setOnAudioFocusChangeListener { change ->
@@ -164,10 +172,37 @@ class AdhanService : Service() {
             @Suppress("DEPRECATION")
             audio.requestAudioFocus(
                 null,
-                AudioManager.STREAM_MUSIC,
+                AudioManager.STREAM_ALARM,
                 AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
             )
         }
+    }
+
+    /// A partial wake lock for as long as the adhan plays: the CPU must not go
+    /// back to sleep mid-recording because the screen went off. It is released
+    /// in stopEverything, and it carries its own timeout so a crash cannot
+    /// leave the phone awake.
+    private fun acquireWakeLock() {
+        if (wakeLock?.isHeld == true) return
+        try {
+            val power = getSystemService(POWER_SERVICE) as android.os.PowerManager
+            wakeLock = power.newWakeLock(
+                android.os.PowerManager.PARTIAL_WAKE_LOCK,
+                "quran_adhkar_app:adhan"
+            ).apply {
+                setReferenceCounted(false)
+                acquire(15 * 60 * 1000L)
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun releaseWakeLock() {
+        try {
+            if (wakeLock?.isHeld == true) wakeLock?.release()
+        } catch (_: Exception) {
+        }
+        wakeLock = null
     }
 
     private fun abandonFocus() {
@@ -191,6 +226,7 @@ class AdhanService : Service() {
         player?.release()
         player = null
         abandonFocus()
+        releaseWakeLock()
         // The foreground notification goes with the service; the alert stays,
         // now pointing at the prayer screen so a tap after the adhan still
         // lands somewhere useful.

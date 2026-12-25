@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- The adhan holds a partial wake lock while it plays, so the CPU does
+         not go back to sleep in the middle of the recording. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <!-- The ayah card at unlock. Special permission, granted by the user in
          system settings; the app explains why before sending them there. -->

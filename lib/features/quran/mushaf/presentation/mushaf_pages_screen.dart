@@ -16,6 +16,7 @@ import '../../../../core/widgets/back_text_button.dart';
 import '../../data/last_page.dart';
 import '../data/ayah_map.dart';
 import '../data/ayah_x.dart';
+import '../data/plate_crops.dart';
 import 'ayah_actions_sheet.dart';
 import '../../data/recitation_repository.dart';
 import '../../khatma/presentation/khatma_screen.dart';
@@ -455,14 +456,10 @@ class MushafPageSheet extends StatefulWidget {
 }
 
 class MushafPageSheetState extends State<MushafPageSheet> {
-  /// Every plate carries the printed page's own margin. On a mid-surah page
-  /// that is 13.1% of the height above the first line and 12.9% below the last
-  /// (page 5: ink rows 283..1882 of 2160), which on a phone reads as a page
-  /// floating in white. This rectangle is the union of the ink of all 604
-  /// plates, measured one by one, plus a few pixels of margin: cropping to it
-  /// cannot touch a line of Quran on any page, and because it is one rectangle
-  /// for the whole mushaf the line height stays the same from page to page.
-  static const Rect plateCrop = Rect.fromLTRB(0.030, 0.040, 0.984, 0.978);
+  /// What is actually printed on this plate, in fractions of it. The table is
+  /// measured from the 604 plates themselves; until it has loaded, and for any
+  /// page it does not name, the standard fifteen-line grid is used.
+  Rect _plateCrop = PlateCrops.grid;
 
   AyahMap? _map;
   AyahX? _x;
@@ -475,6 +472,9 @@ class MushafPageSheetState extends State<MushafPageSheet> {
     }).catchError((_) {});
     AyahX.load().then((m) {
       if (mounted) setState(() => _x = m);
+    }).catchError((_) {});
+    PlateCrops.load().then((m) {
+      if (mounted) setState(() => _plateCrop = m.of(widget.page));
     }).catchError((_) {});
   }
 
@@ -492,8 +492,8 @@ class MushafPageSheetState extends State<MushafPageSheet> {
     final fx = (details.localPosition.dx - imageRect.left) / imageRect.width;
     final fy = (details.localPosition.dy - imageRect.top) / imageRect.height;
     if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
-    final dx = plateCrop.left + fx * plateCrop.width;
-    final dy = plateCrop.top + fy * plateCrop.height;
+    final dx = _plateCrop.left + fx * _plateCrop.width;
+    final dy = _plateCrop.top + fy * _plateCrop.height;
     final hit = map.hitTest(widget.page, dx, dy);
     if (hit == null) return;
     final one = hit.ref;
@@ -536,11 +536,11 @@ class MushafPageSheetState extends State<MushafPageSheet> {
         padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Fit the crop, not the whole plate: the plate's margin is what
-            // made the page look small, and the crop is the largest rectangle
-            // that holds every page's ink, so nothing is lost by leaving it out.
-            final cropW = plateCrop.width * 1080;
-            final cropH = plateCrop.height * 2160;
+            // Fit what is printed, not the paper: the plate's margin is what
+            // made the page look small, and the crop always contains every
+            // mark the plate carries, so nothing is lost by leaving it out.
+            final cropW = _plateCrop.width * 1080;
+            final cropH = _plateCrop.height * 2160;
             var w = constraints.maxWidth;
             var h = w * cropH / cropW;
             if (h > constraints.maxHeight) {
@@ -552,8 +552,8 @@ class MushafPageSheetState extends State<MushafPageSheet> {
             final rect = Rect.fromLTWH(left, top, w, h);
             // The plate at the scale the crop is drawn at, then slid so the
             // crop's top-left corner lands on the frame's.
-            final imgW = w / plateCrop.width;
-            final imgH = h / plateCrop.height;
+            final imgW = w / _plateCrop.width;
+            final imgH = h / _plateCrop.height;
             final bands = _bands();
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -567,8 +567,8 @@ class MushafPageSheetState extends State<MushafPageSheet> {
                         clipBehavior: Clip.none,
                         children: [
                           Positioned(
-                            left: -plateCrop.left * imgW,
-                            top: -plateCrop.top * imgH,
+                            left: -_plateCrop.left * imgW,
+                            top: -_plateCrop.top * imgH,
                             width: imgW,
                             height: imgH,
                             child: Image.asset(
@@ -590,17 +590,17 @@ class MushafPageSheetState extends State<MushafPageSheet> {
                           // through it.
                           for (final band in bands)
                             Positioned(
-                              left: (band.x0 - plateCrop.left) /
-                                  plateCrop.width *
+                              left: (band.x0 - _plateCrop.left) /
+                                  _plateCrop.width *
                                   w,
-                              top: (band.y0 - plateCrop.top) /
-                                  plateCrop.height *
+                              top: (band.y0 - _plateCrop.top) /
+                                  _plateCrop.height *
                                   h,
                               width: (band.x1 - band.x0) /
-                                  plateCrop.width *
+                                  _plateCrop.width *
                                   w,
                               height: (band.y1 - band.y0) /
-                                  plateCrop.height *
+                                  _plateCrop.height *
                                   h,
                               child: IgnorePointer(
                                 child: Container(

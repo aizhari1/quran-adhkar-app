@@ -150,6 +150,7 @@ jobs:
             test/goldens/about_390.png
             test/goldens/mushaf_page_586*.png
             test/goldens/mushaf_page_5.png
+            test/goldens/mushaf_page_5_reading.png
             test/goldens/adhkar_advance_390.png
             test/goldens/adhkar_390.png
             test/failures/*.png

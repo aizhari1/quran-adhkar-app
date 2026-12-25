@@ -152,4 +152,47 @@ void main() {
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/mushaf_page_5.png'));
   });
+
+  testWidgets('the reading state: the bar gives its height to the page',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        locale: const Locale('ar'),
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('ar')],
+        home: const MushafPagesScreen(initialPage: 5),
+      ),
+    ));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    });
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    final before = tester.getTopLeft(find.byType(PageView)).dy;
+
+    // A vertical drag up: the gesture that does not compete with the ayah tap
+    // or the page turn.
+    await tester.drag(find.byType(PageView), const Offset(0, -260));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final after = tester.getTopLeft(find.byType(PageView)).dy;
+    expect(after, lessThan(before),
+        reason: 'the page should have taken the bar\'s height');
+
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/mushaf_page_5_reading.png'));
+  });
 }

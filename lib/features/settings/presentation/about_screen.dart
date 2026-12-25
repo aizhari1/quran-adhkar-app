@@ -44,6 +44,14 @@ class AboutScreen extends StatelessWidget {
                 'تُبَثّ التلاوات من نفس المصدر ولا تُحفظ داخل التطبيق. الأصوات المصرية أولًا: عبد الباسط، المنشاوي، الحصري، الطبلاوي.',
           ),
           _Credit(
+            title: 'صوت الذكر',
+            body:
+                'تسجيلات أذكار التذكير محفوظة داخل التطبيق وتشتغل بدون إنترنت، '
+                'والنصوص من مجموعة «حصن المسلم» (Hisn al-Muslim).\n\n'
+                'Recitation by Muhammad Jumah for OpenDua. OpenDua audio v0.0.3, '
+                'licensed CC BY 4.0 - https://opendua.org/licence/audio',
+          ),
+          _Credit(
             title: 'صوت الأذان',
             body:
                 'أصوات الأذان محفوظة داخل التطبيق، وتشتغل بدون إنترنت: الحرم المكي، الحرم المدني، المسجد الأقصى، مشاري العفاسي، ناصر القطامي، عبدالباسط عبدالصمد، محمود خليل الحصري، وأذان الفجر لكل من مكة والمدينة والقاهرة. الأسماء كما تُعرف بها التسجيلات المنشورة.',
@@ -82,8 +90,16 @@ class _Credit extends StatelessWidget {
           children: [
             Row(
               children: [
-                AppIconView(AppIcon.star, size: 12, color: AppColors.mutedGold),
-                const SizedBox(width: 8),
+                // A gold ring, not a star: no star anywhere in this app.
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.mutedGold, width: 1.4),
+                  ),
+                ),
+                const SizedBox(width: 9),
                 Text(title,
                     style: AppTypography.ui(AppTypography.labelSize,
                         weight: FontWeight.w600,

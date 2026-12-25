@@ -54,36 +54,40 @@ close it.
   scheduling code, so this is a file swap plus one line in
   `lib/features/settings/data/adhan_voices.dart`.
 
-## 3. Adhkar reminder audio — **unresolved**
+## 3. Adhkar reminder audio — **resolved (25 Dec 2026)**
 
 - **What ships:** eight clips in `android/app/src/main/res/raw/`
-  (`zikr_0` to `zikr_7`), 5 to 17 seconds each, used as the sound on the adhkar
-  reminder notifications.
-- **Where they came from:** `github.com/rn0x/Adhkar-json` (the `audio/` folder),
-  which has no licence file.
-- **What must be true to ship publicly:** permission from that repository's
-  owner, or replacement with clips under an explicit licence, or removal, in
-  which case the reminders fall back to the default notification sound.
-- **Sources checked for a replacement (25 Dec 2026), none of them good enough:**
-  - `archive.org/details/adhkar_201608` — one 39-minute file, the uploader
-    declares CC0 1.0, but names no reciter and no creator. A CC0 claim by an
-    anonymous uploader over someone else's recording is not a grant this app can
-    rely on.
-  - `archive.org/details/adhkar-morning_202007` — morning adhkar, Public Domain
-    Mark, credited to Miran Gharib (2020). A 2020 recording of a living reciter
-    is not public domain; the mark is the uploader's assertion, not a licence.
-  - Wikimedia Commons — one file only, «الصلاة الإبراهيمية.mp3», CC BY-SA 4.0,
-    own work by أحمد ناجي. Genuine, but it is one dhikr, and share-alike would
-    attach to the clip and its credit line.
-  - Openverse audio search for dhikr/adhkar/tasbih — a pronunciation clip, one
-    CC BY-NC-SA music track, and a lecture. Nothing usable: non-commercial rules
-    out a paid release.
-  - GitHub search — several `adhkar-audio` repositories, none carrying a licence
-    file, which is the same problem as the current source.
-  - **The remaining honest routes:** written permission from the owner of
-    `rn0x/Adhkar-json`, replacing the spoken clips with the app's own chime
-    (`res/raw/calm_chime.mp3`, drawn for this app) so nothing third-party ships,
-    or recording the eight clips ourselves.
+  (`zikr_0` to `zikr_7`), used as the sound on the adhkar reminder
+  notifications.
+- **Where they come from now:** OpenDua audio release v0.0.3,
+  `https://audio.opendua.org/hisn/v0.0.3/OD-<id>.mp3`, recitation by Muhammad
+  Jumah. Licensed CC BY 4.0 per `https://opendua.org/licence/audio`; the data
+  licence (`https://opendua.org/licence/data`) requires crediting Hisn al-Muslim
+  as the collection.
+- **The mapping, and how each one was checked:** the catalogue at
+  `https://opendua.org/v0.0.5/catalogue.json` was read for each id and its
+  Arabic text compared with the dhikr being replaced; every file answered 200,
+  starts with an ID3 tag, and its own title tag names the same id. `zikr_6` and
+  `zikr_7` are the same text in the app's list, so both carry OD-092.
+
+  | resource | id | duration | bytes |
+  | --- | --- | --- | --- |
+  | zikr_0 | OD-254 | 3.5 s | 35,912 |
+  | zikr_1 | OD-096 | 6.4 s | 65,192 |
+  | zikr_2 | OD-124 | 13.9 s | 140,072 |
+  | zikr_3 | OD-240 | 2.4 s | 25,352 |
+  | zikr_4 | OD-083 | 13.9 s | 140,072 |
+  | zikr_5 | OD-087 | 17.1 s | 171,752 |
+  | zikr_6 | OD-092 | 18.1 s | 182,072 |
+  | zikr_7 | OD-092 | 18.1 s | 182,072 |
+
+- **What the licence requires of the app:** the credit line, verbatim, with the
+  licence link, on an about screen reachable from settings; no claim that
+  OpenDua, Ihsan Labs or the Human Development Fund endorses the app. Both are
+  in `lib/features/settings/presentation/about_screen.dart`.
+- **What was not verified:** the recordings were not listened to. The ids,
+  catalogue texts, durations and byte sizes were checked; that the recitation
+  itself says what the text says cannot be checked from here.
 
 ## 4. Tafsir — **partly resolved**
 

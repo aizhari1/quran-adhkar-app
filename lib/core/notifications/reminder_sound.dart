@@ -5,10 +5,10 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 /// Android fixes a channel's sound the moment the channel is created, so a
 /// choice cannot be applied to an existing channel: each choice is its own
 /// channel id, and changing the choice schedules future reminders on the new
-/// one. The dhikr entries are the eight spoken clips the app already ships in
-/// res/raw, softened: the same recitation at a lower level, with the top end
-/// taken off and both ends faded, so it arrives quietly instead of cutting in.
-/// «نغمة هادئة» is a chime drawn here, not a recording.
+/// one. The dhikr entries are the eight spoken clips in res/raw, recorded by
+/// Muhammad Jumah for OpenDua (audio v0.0.3, CC BY 4.0); the credit line the
+/// licence requires is on the about screen. «نغمة هادئة» is a chime drawn here,
+/// not a recording.
 class ReminderSound {
   const ReminderSound({required this.id, required this.label, this.raw});
 

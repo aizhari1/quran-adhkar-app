@@ -33,6 +33,9 @@ class HeardWord {
   /// Sounds expected in this word.
   final int expected;
 
+  /// Sounds heard in this word's place, in order.
+  final int heard;
+
   /// Sounds of it that came back, in order.
   final int covered;
 

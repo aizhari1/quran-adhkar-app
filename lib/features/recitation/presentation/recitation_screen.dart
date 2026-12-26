@@ -13,12 +13,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_typography.dart';
 import '../data/mic_capture.dart';
 import '../data/model_store.dart';
 import '../data/recitation_engine.dart';
 import '../data/recitation_scorer.dart';
+import 'recitation_view.dart';
 
 /// The ayahs of one surah, in order, from the bundled text.
 final surahAyahsProvider =
@@ -52,6 +51,52 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
   bool _busy = false;
   String? _note;
 
+  RecitationPhase _phase = RecitationPhase.checking;
+  int _received = 0;
+  int _total = RecitationModel.modelBytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkModel();
+  }
+
+  Future<void> _checkModel() async {
+    var ready = false;
+    try {
+      ready = await RecitationModel.isReady();
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => _phase = ready ? RecitationPhase.ready : RecitationPhase.absent);
+  }
+
+  Future<void> _download() async {
+    setState(() {
+      _phase = RecitationPhase.downloading;
+      _received = 0;
+      _total = RecitationModel.modelBytes;
+      _note = null;
+    });
+    try {
+      await RecitationModel.download(onProgress: (received, total) {
+        if (!mounted) return;
+        setState(() {
+          _received = received;
+          if (total > 0) _total = total;
+        });
+      });
+      final ready = await RecitationModel.isReady();
+      if (!mounted) return;
+      setState(() {
+        _phase = ready ? RecitationPhase.ready : RecitationPhase.failed;
+        if (!ready) _note = 'الملف نزل بس مش مطابق. جرّب تنزّله تاني.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _phase = RecitationPhase.failed);
+    }
+  }
+
   @override
   void dispose() {
     _mic.dispose();
@@ -77,14 +122,6 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
     if (!mounted) return;
     setState(() => _busy = true);
     try {
-      if (!await RecitationModel.isReady()) {
-        if (!mounted) return;
-        setState(() {
-          _note = 'النموذج مش منزّل على الجهاز لسه. تنزيله ٣٤ ميجا، مرة واحدة.';
-          _busy = false;
-        });
-        return;
-      }
       await RecitationEngine.instance.ensureLoaded();
       final text = RecitationEngine.instance.transcribe(samples);
       final ayahs = await ref.read(surahAyahsProvider(widget.surah).future);
@@ -108,177 +145,21 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
   @override
   Widget build(BuildContext context) {
     final ayahs = ref.watch(surahAyahsProvider(widget.surah));
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.surahName ?? 'قوله',
-            style: TextStyle(
-                fontFamily: AppTypography.arabicUiFontFamily, fontSize: 16)),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(child: _body(ayahs)),
-            if (_note != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Text(_note!,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 12.5,
-                        height: 1.6,
-                        color: AppColors.textSecondary)),
-              ),
-            _controls(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _body(AsyncValue<List<String>> ayahs) => ayahs.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) =>
-            const Center(child: Text('تعذّر قراءة نص السورة')),
-        data: (list) {
-          final score = _score;
-          if (score == null) {
-            return _EmptyPage(listening: _mic.isRecording);
-          }
-          return _ScoredPage(ayahs: list, score: score, heard: _heard);
-        },
-      );
-
-  Widget _controls() => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_busy)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
-                child: LinearProgressIndicator(minHeight: 2),
-              ),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _busy
-                    ? null
-                    : (_mic.isRecording ? _stop : _start),
-                icon: Icon(_mic.isRecording ? Icons.stop : Icons.mic, size: 20),
-                label: Text(_mic.isRecording ? 'خلصت' : 'اقرأ'),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text('صوتك بيتحلّل على التليفون، ومش بيتسجل ولا بيتبعت.',
-                style: TextStyle(
-                    fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11,
-                    color: AppColors.textSecondary)),
-          ],
-        ),
-      );
-}
-
-class _EmptyPage extends StatelessWidget {
-  const _EmptyPage({required this.listening});
-
-  final bool listening;
-
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(listening ? Icons.graphic_eq : Icons.menu_book_outlined,
-                size: 34, color: AppColors.mutedGold),
-            const SizedBox(height: 12),
-            Text(listening ? 'بسمعك…' : 'الصفحة فاضية. اقرأ وهتلاقي الآيات بتظهر.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 13,
-                    height: 1.7,
-                    color: AppColors.textSecondary)),
-          ],
-        ),
-      );
-}
-
-class _ScoredPage extends StatelessWidget {
-  const _ScoredPage(
-      {required this.ayahs, required this.score, required this.heard});
-
-  final List<String> ayahs;
-  final RecitationScore score;
-  final String? heard;
-
-  @override
-  Widget build(BuildContext context) {
-    // Words are laid out ayah by ayah; the score is over the whole passage, so
-    // the cursor walks it in the same order the ayahs are read.
-    var cursor = 0;
-    final rows = <Widget>[];
-    for (var a = 0; a < ayahs.length; a++) {
-      final count = ayahs[a].split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
-      final slice = score.words.skip(cursor).take(count).toList();
-      cursor += count;
-      if (slice.every((w) => w.status != WordStatus.matched)) continue;
-      rows.add(Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Wrap(
-          textDirection: TextDirection.rtl,
-          alignment: WrapAlignment.end,
-          runSpacing: 6,
-          children: [
-            for (final word in slice)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Text(
-                  word.expected,
-                  style: TextStyle(
-                    fontFamily: AppTypography.quranFontFamily,
-                    fontSize: 24,
-                    height: 1.9,
-                    color: word.status == WordStatus.matched
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
-                    decoration: word.status == WordStatus.outOfOrder
-                        ? TextDecoration.underline
-                        : null,
-                    decorationColor: AppColors.mutedGold,
-                    decorationStyle: TextDecorationStyle.dotted,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ));
-    }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(22, 18, 22, 8),
-      children: [
-        ...rows,
-        if (heard != null && heard!.isNotEmpty) ...[
-          const SizedBox(height: 18),
-          Container(height: 1, color: AppColors.glassBorder),
-          const SizedBox(height: 10),
-          Text('اللي سمعه المُستمع: $heard',
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                  fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11.5,
-                  height: 1.7,
-                  color: AppColors.textSecondary)),
-          const SizedBox(height: 6),
-          Text('${score.matched} من ${score.words.length} كلمة في مكانها',
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                  fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11.5,
-                  color: AppColors.mutedGold)),
-        ],
-      ],
+    return RecitationView(
+      surahName: widget.surahName,
+      ayahs: ayahs.valueOrNull,
+      phase: _phase,
+      received: _received,
+      total: _total,
+      score: _score,
+      heard: _heard,
+      note: _note,
+      recording: _mic.isRecording,
+      busy: _busy,
+      onStart: _start,
+      onStop: _stop,
+      onDownload: _download,
+      onRetry: _download,
     );
   }
 }

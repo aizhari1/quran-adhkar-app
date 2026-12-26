@@ -147,6 +147,9 @@ jobs:
       - name: Render the prayer edit sheet
         run: flutter test --update-goldens test/prayer_mark_test.dart
 
+      - name: Render the recitation screen
+        run: flutter test --update-goldens test/recitation_still_test.dart
+
       - name: Upload the stills
         if: always()
         uses: actions/upload-artifact@v4
@@ -158,6 +161,7 @@ jobs:
             test/goldens/home_full_390.png
             test/goldens/home_full_390_dark.png
             test/goldens/sections_*.png
+            test/goldens/recitation_*.png
             test/goldens/mushaf_highlight_390.png
             test/goldens/audio_library_390.png
             test/goldens/audio_nav_390.png

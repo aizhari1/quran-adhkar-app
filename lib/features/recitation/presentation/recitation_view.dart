@@ -1,0 +1,316 @@
+/// The recitation screen as pixels: the passage, the model card, the mic.
+///
+/// Split from the stateful screen so each of the three states the reader can
+/// meet — model not on the phone, model downloading, model ready — can be
+/// rendered and looked at without a phone or a network.
+library;
+
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
+import '../data/recitation_scorer.dart';
+
+enum RecitationPhase { checking, absent, downloading, ready, failed }
+
+class RecitationView extends StatelessWidget {
+  const RecitationView({
+    super.key,
+    required this.surahName,
+    required this.ayahs,
+    required this.phase,
+    this.received = 0,
+    this.total = 0,
+    this.score,
+    this.heard,
+    this.note,
+    this.recording = false,
+    this.busy = false,
+    this.onStart,
+    this.onStop,
+    this.onDownload,
+    this.onRetry,
+  });
+
+  final String? surahName;
+  final List<String>? ayahs;
+  final RecitationPhase phase;
+  final int received;
+  final int total;
+  final RecitationScore? score;
+  final String? heard;
+  final String? note;
+  final bool recording;
+  final bool busy;
+  final VoidCallback? onStart;
+  final VoidCallback? onStop;
+  final VoidCallback? onDownload;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(surahName ?? 'قوله',
+            style: TextStyle(
+                fontFamily: AppTypography.arabicUiFontFamily, fontSize: 16)),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(child: _body()),
+            if (note != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                child: Text(note!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 12.5,
+                        height: 1.6,
+                        color: AppColors.textSecondary)),
+              ),
+            _modelCard(),
+            _controls(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _body() {
+    final list = ayahs;
+    if (list == null) return const Center(child: CircularProgressIndicator());
+    final s = score;
+    if (s == null) {
+      return _EmptyPage(listening: recording, ready: phase == RecitationPhase.ready);
+    }
+    return _ScoredPage(ayahs: list, score: s, heard: heard);
+  }
+
+  Widget _modelCard() {
+    switch (phase) {
+      case RecitationPhase.checking:
+        return const SizedBox(height: 4);
+      case RecitationPhase.ready:
+        return const SizedBox(height: 4);
+      case RecitationPhase.absent:
+        return _card(
+          title: 'مستمع التلاوة لسه مش على التليفون',
+          body:
+              'النموذج ٣٤ ميجا، بيتنزّل مرة واحدة على تليفونك، وبعدها بيشتغل من غير نت.',
+          action: FilledButton(
+            onPressed: onDownload,
+            child: const Text('نزّل النموذج (٣٤ ميجا)'),
+          ),
+        );
+      case RecitationPhase.downloading:
+        final fraction = total > 0 ? (received / total).clamp(0.0, 1.0) : null;
+        final mb = (received / (1024 * 1024)).toStringAsFixed(1);
+        final totalMb = (total / (1024 * 1024)).round();
+        return _card(
+          title: 'بننزّل النموذج',
+          body: total > 0 ? '$mb من $totalMb ميجا' : 'بنجهّز التنزيل…',
+          action: ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+                value: fraction,
+                minHeight: 4,
+                backgroundColor: AppColors.deepEmerald.withOpacity(0.12)),
+          ),
+        );
+      case RecitationPhase.failed:
+        return _card(
+          title: 'التنزيل ما كمّلش',
+          body: 'النت فصل في النص. اللي نزل محفوظ، والتنزيل بيكمّل من مكانه.',
+          action: OutlinedButton(
+            onPressed: onRetry,
+            child: const Text('كمّل التنزيل'),
+          ),
+        );
+    }
+  }
+
+  Widget _card(
+      {required String title,
+      required String body,
+      required Widget action}) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+        decoration: BoxDecoration(
+          color: AppColors.cardDark,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.deepEmerald.withOpacity(0.16)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary)),
+            const SizedBox(height: 4),
+            Text(body,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 11.5,
+                    height: 1.6,
+                    color: AppColors.textSecondary)),
+            const SizedBox(height: 10),
+            Align(alignment: AlignmentDirectional.centerStart, child: action),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _controls() {
+    final ready = phase == RecitationPhase.ready;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (busy)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: LinearProgressIndicator(minHeight: 2),
+            ),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: !ready
+                  ? null
+                  : (busy ? null : (recording ? onStop : onStart)),
+              icon: Icon(recording ? Icons.stop : Icons.mic, size: 20),
+              label: Text(recording ? 'خلصت' : 'اقرأ'),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text('صوتك بيتحلّل على التليفون، ومش بيتسجل ولا بيتبعت.',
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 11,
+                  color: AppColors.textSecondary)),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyPage extends StatelessWidget {
+  const _EmptyPage({required this.listening, required this.ready});
+
+  final bool listening;
+  final bool ready;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(listening ? Icons.graphic_eq : Icons.menu_book_outlined,
+                size: 34, color: AppColors.mutedGold),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Text(
+                  listening
+                      ? 'بسمعك…'
+                      : (ready
+                          ? 'الصفحة فاضية. اقرأ وهتلاقي الآيات بتظهر.'
+                          : 'لما النموذج يخلص تنزيل، اضغط «اقرأ» واقرأ بصوتك.'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 13,
+                      height: 1.7,
+                      color: AppColors.textSecondary)),
+            ),
+          ],
+        ),
+      );
+}
+
+class _ScoredPage extends StatelessWidget {
+  const _ScoredPage(
+      {required this.ayahs, required this.score, required this.heard});
+
+  final List<String> ayahs;
+  final RecitationScore score;
+  final String? heard;
+
+  @override
+  Widget build(BuildContext context) {
+    var cursor = 0;
+    final rows = <Widget>[];
+    for (var a = 0; a < ayahs.length; a++) {
+      final count =
+          ayahs[a].split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+      final slice = score.words.skip(cursor).take(count).toList();
+      cursor += count;
+      if (slice.every((w) => w.status != WordStatus.matched)) continue;
+      rows.add(Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Wrap(
+          textDirection: TextDirection.rtl,
+          alignment: WrapAlignment.end,
+          runSpacing: 6,
+          children: [
+            for (final word in slice)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Text(
+                  word.expected,
+                  style: TextStyle(
+                    fontFamily: AppTypography.quranFontFamily,
+                    fontSize: 24,
+                    height: 1.9,
+                    color: word.status == WordStatus.matched
+                        ? AppColors.textPrimary
+                        : AppColors.textSecondary,
+                    decoration: word.status == WordStatus.outOfOrder
+                        ? TextDecoration.underline
+                        : null,
+                    decorationColor: AppColors.mutedGold,
+                    decorationStyle: TextDecorationStyle.dotted,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ));
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(22, 18, 22, 8),
+      children: [
+        ...rows,
+        if (heard != null && heard!.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          Container(height: 1, color: AppColors.glassBorder),
+          const SizedBox(height: 10),
+          Text('اللي سمعه المُستمع: $heard',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 11.5,
+                  height: 1.7,
+                  color: AppColors.textSecondary)),
+          const SizedBox(height: 6),
+          Text('${score.matched} من ${score.words.length} كلمة في مكانها',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 11.5,
+                  color: AppColors.mutedGold)),
+        ],
+      ],
+    );
+  }
+}

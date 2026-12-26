@@ -217,7 +217,7 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       // One ayah at a time: the model is asked about this ayah only, and
       // nothing else is judged.
       final match = matchAyah(ayah: ayahs[at], heard: text);
-      if (!mounted) return;
+      if (!mounted) return true;
       setState(() {
         _match = match;
         _heard = text.trim();

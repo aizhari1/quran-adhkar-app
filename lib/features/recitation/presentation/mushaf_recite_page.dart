@@ -181,7 +181,11 @@ class _RevealedAyah extends StatelessWidget {
       right: inset,
       top: y0,
       height: bandHeight,
-      child: ClipRect(
+      // The printed line under a revealed ayah is covered first: our text is
+      // written on a clean leaf, never over the print it replaces.
+      child: Container(
+        color: const Color(0xFFFBF9F1),
+        child: ClipRect(
         child: Align(
           alignment: AlignmentDirectional.centerEnd,
           child: FittedBox(
@@ -199,6 +203,7 @@ class _RevealedAyah extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

@@ -65,7 +65,9 @@ class _GrantBannerState extends State<GrantBanner> {
       if (!await WakeGrants.exactAlarms()) await WakeGrants.requestExactAlarms();
     } catch (_) {}
     if (!mounted) return;
-    await context.push('/grants');
+    try {
+      await context.push('/grants');
+    } catch (_) {}
     _read();
   }
 

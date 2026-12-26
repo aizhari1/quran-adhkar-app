@@ -36,10 +36,6 @@ class MainActivity : FlutterActivity() {
         // Alarms die with a reboot, and the adhan has to survive one, so the
         // service is asked to re-schedule every time the app is opened.
         AdhanService.refresh(this)
-        // The reminders before each prayer are their own alarms; opening the
-        // app is the one moment the schedule is certainly still alive, so they
-        // are re-armed here too, not only at boot.
-        PrayerReminderReceiver.refresh(this)
     }
 
     /// Set once Dart asks for the launch route, so a tap that arrives while the

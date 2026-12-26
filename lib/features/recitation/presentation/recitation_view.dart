@@ -13,6 +13,14 @@ import '../data/recitation_scorer.dart';
 
 enum RecitationPhase { checking, absent, downloading, ready, failed }
 
+/// The app counts in Arabic-Indic digits; a download figure is no exception.
+String _arabicDigits(String value) => value
+    .split('')
+    .map((c) => c.codeUnitAt(0) >= 0x30 && c.codeUnitAt(0) <= 0x39
+        ? String.fromCharCode(0x0660 + (c.codeUnitAt(0) - 0x30))
+        : c)
+    .join();
+
 class RecitationView extends StatelessWidget {
   const RecitationView({
     super.key,
@@ -106,8 +114,8 @@ class RecitationView extends StatelessWidget {
         );
       case RecitationPhase.downloading:
         final fraction = total > 0 ? (received / total).clamp(0.0, 1.0) : null;
-        final mb = (received / (1024 * 1024)).toStringAsFixed(1);
-        final totalMb = (total / (1024 * 1024)).round();
+        final mb = _arabicDigits((received / (1024 * 1024)).toStringAsFixed(1));
+        final totalMb = _arabicDigits('${(total / (1024 * 1024)).round()}');
         return _card(
           title: 'بننزّل النموذج',
           body: total > 0 ? '$mb من $totalMb ميجا' : 'بنجهّز التنزيل…',

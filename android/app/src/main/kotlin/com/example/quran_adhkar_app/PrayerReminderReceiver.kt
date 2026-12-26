@@ -56,8 +56,14 @@ class PrayerReminderReceiver : BroadcastReceiver() {
             // prayer's name, on the alarm stream so it is heard with the phone
             // locked. Nothing is bundled and the adhan recording is not reused.
             if (prefs.getBoolean("flutter.prayer_advance_voice", true)) {
-                PrayerVoice.say(context, "اقتربت صلاة ${prayer.label}")
+                // The receiver returns as soon as it is done, and the process
+                // may be killed before a text-to-speech engine has finished
+                // starting: goAsync keeps it alive until the line is spoken.
+                val pending = goAsync()
+                PrayerVoice.say(context, "اقتربت صلاة ${prayer.label}") { pending.finish() }
             }
+            // The next one, so a fired reminder does not leave the chain empty.
+            refresh(context)
         }
         refresh(context)
         PrayerTimesWidgetProvider.refreshAll(context)

@@ -256,14 +256,15 @@ class _ScoredPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Every ayah of the surah is on the page, from the app's own Quran text,
+    // with its tashkeel. What the model heard decides how a word is drawn, not
+    // what is written: nothing here replaces the mushaf with a transcript.
     var cursor = 0;
     final rows = <Widget>[];
     for (var a = 0; a < ayahs.length; a++) {
-      final count =
-          ayahs[a].split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
-      final slice = score.words.skip(cursor).take(count).toList();
-      cursor += count;
-      if (slice.every((w) => w.status != WordStatus.matched)) continue;
+      final words = ayahs[a].split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+      final slice = score.words.skip(cursor).take(words.length).toList();
+      cursor += words.length;
       rows.add(Padding(
         padding: const EdgeInsets.only(bottom: 14),
         child: Wrap(
@@ -271,19 +272,21 @@ class _ScoredPage extends StatelessWidget {
           alignment: WrapAlignment.end,
           runSpacing: 6,
           children: [
-            for (final word in slice)
+            for (var i = 0; i < words.length; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Text(
-                  word.expected,
+                  words[i],
                   style: TextStyle(
                     fontFamily: AppTypography.quranFontFamily,
                     fontSize: 24,
                     height: 1.9,
-                    color: word.status == WordStatus.matched
+                    color: i < slice.length &&
+                            slice[i].status == WordStatus.matched
                         ? AppColors.textPrimary
                         : AppColors.textSecondary,
-                    decoration: word.status == WordStatus.outOfOrder
+                    decoration: i < slice.length &&
+                            slice[i].status == WordStatus.outOfOrder
                         ? TextDecoration.underline
                         : null,
                     decorationColor: AppColors.mutedGold,
@@ -299,24 +302,24 @@ class _ScoredPage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(22, 18, 22, 8),
       children: [
         ...rows,
+        const SizedBox(height: 10),
+        Container(height: 1, color: AppColors.glassBorder),
+        const SizedBox(height: 10),
+        Text('${score.matched} من ${score.words.length} كلمة في مكانها',
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+                fontFamily: AppTypography.arabicUiFontFamily,
+                fontSize: 11.5,
+                color: AppColors.mutedGold)),
         if (heard != null && heard!.isNotEmpty) ...[
-          const SizedBox(height: 18),
-          Container(height: 1, color: AppColors.glassBorder),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Text('اللي سمعه المُستمع: $heard',
               textDirection: TextDirection.rtl,
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11.5,
-                  height: 1.7,
+                  fontSize: 10.5,
+                  height: 1.6,
                   color: AppColors.textSecondary)),
-          const SizedBox(height: 6),
-          Text('${score.matched} من ${score.words.length} كلمة في مكانها',
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                  fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11.5,
-                  color: AppColors.mutedGold)),
         ],
       ],
     );

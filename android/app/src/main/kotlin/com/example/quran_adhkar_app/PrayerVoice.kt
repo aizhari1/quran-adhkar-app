@@ -2,7 +2,10 @@ package com.example.quran_adhkar_app
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 
 /**
@@ -17,13 +20,17 @@ object PrayerVoice {
     private var engine: TextToSpeech? = null
     private var pending: String? = null
 
-    fun say(context: Context, line: String) {
+    /// [done] is called when the line has been spoken, or after a bounded wait
+    /// when the phone has no Arabic voice: a receiver that asked to stay alive
+    /// for this must be released either way.
+    fun say(context: Context, line: String, done: (() -> Unit)? = null) {
         val existing = engine
         if (existing != null) {
-            speak(existing, line)
+            speak(existing, line, done)
             return
         }
         pending = line
+        finish = done
         val app = context.applicationContext
         engine = TextToSpeech(app) { status ->
             val tts = engine ?: return@TextToSpeech
@@ -37,6 +44,9 @@ object PrayerVoice {
                 // No Arabic voice on this phone: stay silent on purpose and let
                 // the notification carry the reminder alone.
                 pending = null
+                val f = finish
+                finish = null
+                f?.invoke()
                 return@TextToSpeech
             }
             tts.language = Locale.forLanguageTag("ar")
@@ -46,7 +56,7 @@ object PrayerVoice {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build()
             )
-            pending?.let { speak(tts, it) }
+            pending?.let { speak(tts, it, finish) }
             pending = null
         }
     }
@@ -64,12 +74,39 @@ object PrayerVoice {
             .apply()
     }
 
-    private fun speak(tts: TextToSpeech, line: String) {
+    private var finish: (() -> Unit)? = null
+    private const val UTTERANCE = "prayer-advance"
+
+    private fun speak(tts: TextToSpeech, line: String, done: (() -> Unit)?) {
+        if (done == null) {
+            try {
+                tts.speak(line, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE)
+            } catch (_: Exception) {
+                // A voice that fails to speak must never take the notification
+                // with it: the notification is posted before we get here.
+            }
+            return
+        }
+        var released = false
+        val release = {
+            if (!released) {
+                released = true
+                done()
+            }
+        }
+        // A receiver waiting on this must not wait for ever: the engine can
+        // report nothing at all on a phone whose voice was removed.
+        Handler(Looper.getMainLooper()).postDelayed({ release() }, 12_000)
         try {
-            tts.speak(line, TextToSpeech.QUEUE_FLUSH, null, "prayer-advance")
+            tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {}
+                override fun onDone(utteranceId: String?) = release()
+                @Deprecated("Deprecated in Java")
+                override fun onError(utteranceId: String?) = release()
+            })
+            tts.speak(line, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE)
         } catch (_: Exception) {
-            // A voice that fails to speak must never take the notification with
-            // it: the notification is already posted by the time we get here.
+            release()
         }
     }
 }

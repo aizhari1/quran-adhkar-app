@@ -11,6 +11,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
+import 'package:quran_adhkar_app/features/recitation/data/recitation_scorer.dart';
 import 'package:quran_adhkar_app/features/recitation/presentation/recitation_view.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -98,15 +99,95 @@ void main() {
         'recitation_model_downloading_390');
   });
 
-  testWidgets('ready to listen', (tester) async {
+  const fatiha = <String>[
+    'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+    'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ',
+    'ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+    'مَٰلِكِ يَوْمِ ٱلدِّينِ',
+    'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+    'ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ',
+    'صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
+  ];
+
+  RecitationScore scoreOf(List<WordStatus> perAyah) {
+    final words = <RecitationWord>[];
+    for (var i = 0; i < fatiha.length; i++) {
+      for (final w in fatiha[i].split(' ')) {
+        words.add(RecitationWord(
+            expected: w,
+            status: perAyah[i] == WordStatus.matched
+                ? WordStatus.matched
+                : (w == fatiha[i].split(' ').first
+                    ? WordStatus.matched
+                    : WordStatus.missed)));
+      }
+    }
+    return RecitationScore(words);
+  }
+
+  testWidgets('the blank page before he starts', (tester) async {
     await shoot(
         tester,
         const RecitationView(
           surahName: 'الفاتحة',
-          ayahs: <String>[],
+          surah: 1,
+          ayahs: fatiha,
           phase: RecitationPhase.ready,
           onStart: _noop,
+          onStartRecite: _noop,
         ),
-        'recitation_ready_390');
+        'recitation_page_blank_390');
+  });
+
+  testWidgets('mid-recitation, three ayat written back', (tester) async {
+    await shoot(
+        tester,
+        RecitationView(
+          surahName: 'الفاتحة',
+          surah: 1,
+          ayahs: fatiha,
+          phase: RecitationPhase.ready,
+          started: true,
+          recording: true,
+          onStart: _noop,
+          onStop: _noop,
+          onStartRecite: _noop,
+          score: scoreOf(const [
+            WordStatus.matched,
+            WordStatus.matched,
+            WordStatus.matched,
+            WordStatus.missed,
+            WordStatus.missed,
+            WordStatus.missed,
+            WordStatus.missed,
+          ]),
+        ),
+        'recitation_page_mid_390');
+  });
+
+  testWidgets('the result', (tester) async {
+    await shoot(
+        tester,
+        RecitationView(
+          surahName: 'الفاتحة',
+          surah: 1,
+          ayahs: fatiha,
+          phase: RecitationPhase.ready,
+          started: true,
+          onStart: _noop,
+          onStop: _noop,
+          onStartRecite: _noop,
+          heard: 'الحمد لله رب العالمين',
+          score: scoreOf(const [
+            WordStatus.matched,
+            WordStatus.matched,
+            WordStatus.matched,
+            WordStatus.matched,
+            WordStatus.missed,
+            WordStatus.missed,
+            WordStatus.missed,
+          ]),
+        ),
+        'recitation_page_result_390');
   });
 }

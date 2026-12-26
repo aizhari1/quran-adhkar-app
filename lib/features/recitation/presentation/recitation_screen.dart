@@ -174,6 +174,12 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
   }
 
   Future<void> _start() async {
+    // The page's own «ابدأ التلاوة» is on screen while the model is still
+    // coming down; it says why rather than opening a take nothing can read.
+    if (_phase != RecitationPhase.ready) {
+      setState(() => _note = 'المستمع لسه مش جاهز. نزّله الأول، وبعدها اقرأ.');
+      return;
+    }
     setState(() {
       _note = null;
       _score = null;

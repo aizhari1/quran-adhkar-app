@@ -68,14 +68,17 @@ class MushafRecitePage extends StatelessWidget {
                   // The text column is blank until he starts, and stays blank
                   // wherever he has not yet recited.
                   Positioned(
-                    left: w * 0.115,
-                    right: w * 0.115,
-                    top: span == null ? h * 0.115 : span[0] * h,
-                    bottom: span == null ? h * 0.10 : (1 - span[1]) * h,
+                    // The printed page's own paper is pure white, so a white
+                    // leaf over the text column is invisible as an object: the
+                    // only thing that changes is that the print is not there.
+                    left: w * 0.03,
+                    right: w * 0.03,
+                    top: span == null ? h * 0.30 : (span[0] - 0.008) * h,
+                    bottom: span == null ? h * 0.28 : (1 - span[1] - 0.008) * h,
                     // The page's own paper, not the app's cream: an empty
                     // column has to read as this page unprinted, not as a box
                     // laid over it.
-                    child: Container(color: const Color(0xFFFFFDF8)),
+                    child: Container(color: const Color(0xFFFFFFFF)),
                   ),
                   if (started && bands.isNotEmpty)
                     ClipPath(

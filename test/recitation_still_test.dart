@@ -171,6 +171,32 @@ void main() {
         'recitation_page_mid_390');
   });
 
+  testWidgets('the whole page, fully recited', (tester) async {
+    await shoot(
+        tester,
+        RecitationView(
+          surahName: 'الفاتحة',
+          surah: 1,
+          ayahs: fatiha,
+          phase: RecitationPhase.ready,
+          started: true,
+          onStart: _noop,
+          onStop: _noop,
+          onStartRecite: _noop,
+          heard: 'بسم الله الرحمن الرحيم الحمد لله رب العالمين',
+          score: scoreOf(const [
+            WordStatus.matched,
+            WordStatus.matched,
+            WordStatus.matched,
+            WordStatus.matched,
+            WordStatus.matched,
+            WordStatus.matched,
+            WordStatus.matched,
+          ]),
+        ),
+        'recitation_page_full_390');
+  });
+
   testWidgets('the result', (tester) async {
     await shoot(
         tester,

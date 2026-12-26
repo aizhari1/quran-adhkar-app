@@ -9,7 +9,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../quran/data/surah_metadata.dart';
 import '../data/recitation_scorer.dart';
+import 'mushaf_recite_page.dart';
 
 enum RecitationPhase { checking, absent, downloading, ready, failed }
 
@@ -27,6 +29,7 @@ class RecitationView extends StatelessWidget {
     required this.surahName,
     required this.ayahs,
     required this.phase,
+    this.surah = 1,
     this.received = 0,
     this.total = 0,
     this.score,
@@ -38,13 +41,20 @@ class RecitationView extends StatelessWidget {
     this.onStop,
     this.onDownload,
     this.onRetry,
+    this.started = false,
+    this.onStartRecite,
   });
+
+  /// Whether the reader has begun: the printed page is blank until he does.
+  final bool started;
+  final VoidCallback? onStartRecite;
 
   final String? surahName;
   final List<String>? ayahs;
   final RecitationPhase phase;
   final int received;
   final int total;
+  final int surah;
   final RecitationScore? score;
   final String? heard;
   final String? note;
@@ -89,11 +99,43 @@ class RecitationView extends StatelessWidget {
   Widget _body() {
     final list = ayahs;
     if (list == null) return const Center(child: CircularProgressIndicator());
-    final s = score;
-    if (s == null) {
-      return _EmptyPage(listening: recording, ready: phase == RecitationPhase.ready);
+    if (phase != RecitationPhase.ready) {
+      return _EmptyPage(listening: recording, ready: false);
     }
-    return _ScoredPage(ayahs: list, score: s, heard: heard);
+    final page = surahByNumber(surah).pageStart;
+    return Column(
+      children: [
+        Expanded(
+          child: MushafRecitePage(
+            page: page,
+            surah: surah,
+            ayahs: list,
+            firstAyah: 1,
+            revealed: _revealed(list),
+            started: started,
+            listening: recording,
+            onStart: onStartRecite ?? () {},
+          ),
+        ),
+        if (score != null) _ResultBar(score: score!, heard: heard),
+      ],
+    );
+  }
+
+  /// An ayah counts as revealed once any of its words was heard in place: the
+  /// page fills ayah by ayah, never word by word over the print.
+  Set<int> _revealed(List<String> list) {
+    final s = score;
+    if (s == null) return const <int>{};
+    var cursor = 0;
+    final out = <int>{};
+    for (var i = 0; i < list.length; i++) {
+      final n = list[i].split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+      final slice = s.words.skip(cursor).take(n);
+      cursor += n;
+      if (slice.any((w) => w.status == WordStatus.matched)) out.add(i);
+    }
+    return out;
   }
 
   Widget _modelCard() {
@@ -210,6 +252,43 @@ class RecitationView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What the recitation produced: the count, and the transcript as a small
+/// second line, never as the page.
+class _ResultBar extends StatelessWidget {
+  const _ResultBar({required this.score, required this.heard});
+  final RecitationScore score;
+  final String? heard;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        color: AppColors.cardDark,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('${score.matched} من ${score.words.length} كلمة في مكانها',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 12,
+                    color: AppColors.mutedGold)),
+            if (heard != null && heard!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text('اللي سمعه المُستمع: $heard',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 10,
+                        color: AppColors.textSecondary)),
+              ),
+          ],
+        ),
+      );
 }
 
 class _EmptyPage extends StatelessWidget {

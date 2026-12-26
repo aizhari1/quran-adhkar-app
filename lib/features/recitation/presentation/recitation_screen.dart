@@ -49,6 +49,7 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
   RecitationScore? _score;
   String? _heard;
   bool _busy = false;
+  bool _started = false;
   String? _note;
 
   RecitationPhase _phase = RecitationPhase.checking;
@@ -108,6 +109,7 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       _note = null;
       _score = null;
       _heard = null;
+      _started = true;
     });
     final ok = await _mic.start();
     if (!ok) {
@@ -147,6 +149,9 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
     final ayahs = ref.watch(surahAyahsProvider(widget.surah));
     return RecitationView(
       surahName: widget.surahName,
+      surah: widget.surah,
+      started: _started,
+      onStartRecite: _start,
       ayahs: ayahs.valueOrNull,
       phase: _phase,
       received: _received,

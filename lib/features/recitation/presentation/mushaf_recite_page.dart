@@ -247,8 +247,12 @@ class _RevealedBand extends StatelessWidget {
       top: y0,
       height: bandHeight,
       child: ClipRect(
-        child: Row(
+        // A printed line is read right to left, whichever ayat share it: the
+        // direction is stated here rather than inherited, so the first ayah of
+        // the group is always the rightmost.
+        child: Directionality(
           textDirection: TextDirection.rtl,
+          child: Row(
           children: [
             for (final i in indexes)
               Expanded(
@@ -272,6 +276,7 @@ class _RevealedBand extends StatelessWidget {
                 ),
               ),
           ],
+        ),
         ),
       ),
     );

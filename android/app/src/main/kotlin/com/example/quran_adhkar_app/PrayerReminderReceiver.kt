@@ -238,6 +238,9 @@ class PrayerReminderReceiver : BroadcastReceiver() {
             manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fajr.at, pending)
         }
 
+        private fun log(t: Throwable, what: String) =
+            android.util.Log.w("AthkarAlarms", "$what scheduling failed", t)
+
         private const val ACTION_DUHA = "com.example.quran_adhkar_app.DUHA"
         private const val DUHA_CHANNEL = "duha_reminder"
         private const val DUHA_REQUEST = 7812
@@ -263,9 +266,11 @@ class PrayerReminderReceiver : BroadcastReceiver() {
                 prefs.getBoolean("flutter.adhan_on_$key", true)
 
         fun refresh(context: Context) {
-            scheduleImsak(context)
-            scheduleKursi(context)
-            scheduleDuha(context)
+            // Each alarm is armed on its own: one that cannot be set must not
+            // take the others, or the launch, down with it.
+            try { scheduleImsak(context) } catch (t: Throwable) { log(t, "imsak") }
+            try { scheduleKursi(context) } catch (t: Throwable) { log(t, "kursi") }
+            try { scheduleDuha(context) } catch (t: Throwable) { log(t, "duha") }
             val manager = context.getSystemService(AlarmManager::class.java)
             val prefs = PrayerSchedule.preferences(context)
             val now = System.currentTimeMillis()

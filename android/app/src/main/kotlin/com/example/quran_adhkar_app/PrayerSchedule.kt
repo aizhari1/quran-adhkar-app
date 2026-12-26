@@ -28,7 +28,14 @@ internal object PrayerSchedule {
     fun city(context: Context): String = preferences(context).let { prefs ->
         prefs.getString("flutter.place", null) ?: prefs.getString("flutter.adhkar_times_city", "").orEmpty()
     }
-    fun read(context: Context): List<Entry> {
+    fun read(context: Context): List<Entry> = try {
+        readOrThrow(context)
+    } catch (t: Throwable) {
+        android.util.Log.w("AthkarAlarms", "prayer schedule unreadable", t)
+        emptyList()
+    }
+
+    private fun readOrThrow(context: Context): List<Entry> {
         val json = preferences(context).getString("flutter.widget_prayers", null) ?: return emptyList()
         val keys = cardLabels.entries.associate { it.value to it.key }
         return try {
@@ -44,7 +51,11 @@ internal object PrayerSchedule {
     }
     /// The five prayers, without sunrise. Sunrise is on the card, but it is not
     /// a prayer: no adhan belongs to it and no reminder before it.
-    fun prayed(context: Context) = read(context).filter { names.containsKey(it.key) }
+    fun prayed(context: Context): List<Entry> = try {
+        read(context).filter { names.containsKey(it.key) }
+    } catch (t: Throwable) {
+        emptyList()
+    }
 
     fun dayKey(at: Long) = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date(at))
     fun timeLabel(at: Long): String {

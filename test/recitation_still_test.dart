@@ -57,6 +57,16 @@ void _noop() {}
 void main() {
   setUpAll(_loadFonts);
 
+  const fatiha = <String>[
+    'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+    'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ',
+    'ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+    'مَٰلِكِ يَوْمِ ٱلدِّينِ',
+    'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+    'ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ',
+    'صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
+  ];
+
   Future<void> shoot(WidgetTester tester, RecitationView view,
       String name) async {
     tester.view.physicalSize = const Size(780, 1688);
@@ -89,11 +99,14 @@ void main() {
         tester,
         const RecitationView(
           surahName: 'الفاتحة',
-          ayahs: <String>[],
+          surah: 1,
+          ayahs: fatiha,
           phase: RecitationPhase.absent,
           tajweed: true,
           total: 55500000,
           onDownload: _noop,
+          onStart: _noop,
+          onStartRecite: _noop,
         ),
         'recitation_tajweed_absent_390');
   });
@@ -103,12 +116,15 @@ void main() {
         tester,
         const RecitationView(
           surahName: 'الفاتحة',
-          ayahs: <String>[],
+          surah: 1,
+          ayahs: fatiha,
           phase: RecitationPhase.downloading,
           tajweed: true,
           received: 20114500,
           total: 55500000,
           onDownload: _noop,
+          onStart: _noop,
+          onStartRecite: _noop,
         ),
         'recitation_tajweed_downloading_390');
   });
@@ -118,10 +134,13 @@ void main() {
         tester,
         const RecitationView(
           surahName: 'الفاتحة',
-          ayahs: <String>[],
+          surah: 1,
+          ayahs: fatiha,
           phase: RecitationPhase.absent,
           total: 36081762,
           onDownload: _noop,
+          onStart: _noop,
+          onStartRecite: _noop,
         ),
         'recitation_model_absent_390');
   });
@@ -131,24 +150,17 @@ void main() {
         tester,
         const RecitationView(
           surahName: 'الفاتحة',
-          ayahs: <String>[],
+          surah: 1,
+          ayahs: fatiha,
           phase: RecitationPhase.downloading,
           received: 12998246,
           total: 36081762,
           onDownload: _noop,
+          onStart: _noop,
+          onStartRecite: _noop,
         ),
         'recitation_model_downloading_390');
   });
-
-  const fatiha = <String>[
-    'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-    'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ',
-    'ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-    'مَٰلِكِ يَوْمِ ٱلدِّينِ',
-    'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
-    'ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ',
-    'صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
-  ];
 
   RecitationScore scoreOf(List<WordStatus> perAyah) {
     final words = <RecitationWord>[];

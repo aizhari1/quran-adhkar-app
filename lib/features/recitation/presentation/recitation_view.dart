@@ -116,8 +116,12 @@ class RecitationView extends StatelessWidget {
   Widget _body() {
     final list = ayahs;
     if (list == null) return const Center(child: CircularProgressIndicator());
-    if (phase != RecitationPhase.ready) {
-      return _EmptyPage(listening: recording, ready: false);
+    // The printed page stays on screen in every state: what changes while the
+    // model is missing or coming down is the card and the button, not the page
+    // he is reading from.
+    if (list.isEmpty) {
+      return _EmptyPage(
+          listening: recording, ready: phase == RecitationPhase.ready);
     }
     final page = surahByNumber(surah).pageStart;
     return Column(
@@ -153,16 +157,17 @@ class RecitationView extends StatelessWidget {
           body: tajweed
               ? 'النموذج ٥٥٫٥ ميجا، بيتنزّل مرة واحدة على تليفونك، وبعدها بيشتغل من غير نت. '
                   'لحد ما ينزل، زرار «اقرأ» واقف لأن المستمع مش جاهز، مش لأنه عطلان.'
-              : 'النموذج ٣٤ ميجا، بيتنزّل مرة واحدة على تليفونك، وبعدها بيشتغل من غير نت.',
+              : 'النموذج ٣٦٫١ ميجا، بيتنزّل مرة واحدة على تليفونك، وبعدها بيشتغل من غير نت.',
           action: FilledButton(
             onPressed: onDownload,
-            child: Text(tajweed ? 'نزّل المستمع (٥٥٫٥ ميجا)' : 'نزّل النموذج (٣٤ ميجا)'),
+            child: Text(tajweed ? 'نزّل المستمع (٥٥٫٥ ميجا)' : 'نزّل النموذج (٣٦٫١ ميجا)'),
           ),
         );
       case RecitationPhase.downloading:
         final fraction = total > 0 ? (received / total).clamp(0.0, 1.0) : null;
-        final mb = _arabicDigits((received / (1024 * 1024)).toStringAsFixed(1));
-        final totalMb = _arabicDigits('${(total / (1024 * 1024)).round()}');
+        // Decimal megabytes, the same unit the card names the size in.
+        final mb = _arabicDigits((received / 1000000).toStringAsFixed(1));
+        final totalMb = _arabicDigits((total / 1000000).toStringAsFixed(1));
         return _card(
           title: 'بننزّل النموذج',
           body: total > 0 ? '$mb من $totalMb ميجا' : 'بنجهّز التنزيل…',

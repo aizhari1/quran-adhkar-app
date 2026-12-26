@@ -135,9 +135,11 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       } catch (_) {
         if (!mounted) return;
         setState(() {
-          _phase = RecitationPhase.failed;
-          _note = 'التنزيل ما كمّلش. اللي نزل محفوظ، والتنزيل بيكمّل من مكانه.';
+          _tajweed = false;
+          _phase = RecitationPhase.checking;
+          _note = 'المستمع الجديد ما نزلش. رجعت للمستمع القديم.';
         });
+        await _checkModel();
       }
       return;
     }
@@ -198,10 +200,11 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
     final samples = await _mic.stop();
     if (!mounted) return;
     setState(() => _busy = true);
-    if (_tajweed) {
-      await _stopTajweed(samples);
-      return;
-    }
+    if (_tajweed && await _stopTajweed(samples)) return;
+    await _stopSherpa(samples);
+  }
+
+  Future<void> _stopSherpa(Float32List samples) async {
     try {
       await RecitationEngine.instance.ensureLoaded();
       final text = RecitationEngine.instance.transcribe(samples);
@@ -236,12 +239,12 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
 
   /// The new path: the sounds the model heard, against the ayah's expected
   /// sounds. What is said back is what was heard, never a ruling.
-  Future<void> _stopTajweed(Float32List samples) async {
+  Future<bool> _stopTajweed(Float32List samples) async {
     try {
       final ayahs = await ref.read(surahAyahsProvider(widget.surah).future);
       if (ayahs.isEmpty) {
         if (mounted) setState(() => _busy = false);
-        return;
+        return true;
       }
       final at = _current.clamp(0, ayahs.length - 1);
       final heard = await TajweedEngine.instance.recognize(samples);
@@ -264,14 +267,18 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
         }
         _busy = false;
       });
+      return true;
     } catch (error) {
-      if (!mounted) return;
+      // The new listener did not answer: the take goes to the sherpa model
+      // instead, so a failure here costs the new check and not the recitation.
+      if (!mounted) return false;
       setState(() {
+        _tajweed = false;
         _note = error is TajweedUnavailable && error.code == 'needs_connection'
-            ? 'المستمع محتاج نت مرة واحدة عشان يفتح. وصّل النت وجرّب تاني.'
-            : 'المستمع ما قدرش يسمع الجولة دي. جرّب تاني.';
-        _busy = false;
+            ? 'المستمع الجديد محتاج نت مرة واحدة عشان يفتح. سمعت الجولة دي بالمستمع القديم.'
+            : 'المستمع الجديد ما ردّش. سمعت الجولة دي بالمستمع القديم.';
       });
+      return false;
     }
   }
 

@@ -75,6 +75,7 @@ jobs:
             # ARM only: x86_64 native libraries are code nothing on his device
             # runs. Which ARM ABIs go in is the difference between the two APKs.
             if env $GRADLE_ENV flutter build apk --release \
+                --dart-define=TAJWEED_V4=true \
                 --target-platform ${{ matrix.platforms }}; then
               exit 0
             fi

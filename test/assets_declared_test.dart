@@ -49,7 +49,10 @@ void main() {
   // files directly inside a declared directory, never a subdirectory, so every
   // file on disk has to be covered by an entry that names its own directory.
   test('every file under assets/ is inside a declared directory', () {
-    final declared = _declared().where((e) => e.endsWith('/')).toSet();
+    // Fonts are declared under `fonts:`, each with its own asset path, so they
+    // are bundled without an entry in the assets list.
+    final declared = _declared().where((e) => e.endsWith('/')).toSet()
+      ..add('assets/fonts/');
     final missing = <String>[];
     for (final entity in Directory('assets').listSync(recursive: true)) {
       if (entity is! File) continue;

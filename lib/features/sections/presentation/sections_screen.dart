@@ -174,7 +174,7 @@ class _GroupGrid extends StatelessWidget {
           children: [
             Expanded(
               child: SizedBox(
-                height: 140,
+                height: 126,
                 child: _SectionCard(
                   title: first.title,
                   subtitle: first.subtitle,
@@ -188,7 +188,7 @@ class _GroupGrid extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: SizedBox(
-                  height: 140,
+                  height: 126,
                   child: _SectionCard(
                     title: second.title,
                     subtitle: second.subtitle,
@@ -275,8 +275,8 @@ class _SectionCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: 34,
+                  height: 34,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(11),
                     color: accent

@@ -75,7 +75,6 @@ void main() {
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 80));
     }
-    expect(find.text('أرشيف الإذاعة'), findsOneWidget);
     expect(find.text('قراء الإذاعة المصرية'), findsOneWidget);
     expect(find.text('الجميع'), findsOneWidget);
     expect(find.text('محمود خليل الحصري'), findsOneWidget);

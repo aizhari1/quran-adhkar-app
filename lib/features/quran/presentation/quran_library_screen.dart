@@ -383,7 +383,7 @@ class _Shortcuts extends StatelessWidget {
   static const _items = [
     ('المصحف', AppIcon.mushafOpen, '/mushaf'),
     ('الختمة', AppIcon.flag, '/quran/khatma'),
-    ('القراء', AppIcon.mic, '/quran/reciters'),
+    ('القراء', AppIcon.mic, '/audio'),
     ('الإشارات', AppIcon.bookmark, '/quran/bookmarks'),
   ];
 

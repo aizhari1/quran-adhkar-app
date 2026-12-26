@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -140,9 +142,12 @@ class TasbeehNotifier extends StateNotifier<TasbeehState> {
     );
     _persist();
 
-    // A target marks the day once it is reached. With no limit there is nothing
-    // to reach, so the first tap of the day is what keeps the chain alive.
-    final reached = state.unlimited ? dayCount == 1 : count >= state.target;
+    // One round of 33 in a day keeps the chain alive, whatever the counter is
+    // set to: a target of a thousand should not hide a day that had its dhikr.
+    // With no limit, the first tap of the day is enough.
+    final reached = state.unlimited
+        ? dayCount == 1
+        : dayCount >= math.min(33, state.target);
     if (reached) {
       StreakStore.mark(StreakKind.tasbeeh, DateTime.now(), DayState.done)
           .then((_) async {
@@ -279,8 +284,9 @@ class TasbeehScreen extends ConsumerWidget {
                       height: 208,
                       child: CircularProgressIndicator(
                         value: progress,
-                        strokeWidth: 6,
-                        backgroundColor: AppColors.sand,
+                        strokeWidth: 9,
+                        backgroundColor:
+                            AppColors.deepEmerald.withOpacity(0.18),
                         valueColor:
                             AlwaysStoppedAnimation(AppColors.deepEmerald),
                       ),
@@ -372,7 +378,7 @@ class TasbeehScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              'اضغط الدائرة للتسبيح',
+              'دوس على الدايرة وسبّح',
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
                   color: AppColors.textSecondary.withOpacity(0.75),

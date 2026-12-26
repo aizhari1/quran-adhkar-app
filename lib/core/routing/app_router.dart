@@ -611,9 +611,16 @@ class AppBottomNav extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Screens without a seat of their own light the one they belong to.
+    final place = location.startsWith('/tasbeeh') ||
+            location.startsWith('/dhikr')
+        ? '/adhkar'
+        : location.startsWith('/settings')
+            ? '/sections'
+            : location;
     var index = 0;
     for (var i = 0; i < items.length; i++) {
-      if (location.startsWith(items[i].$1)) index = i;
+      if (place.startsWith(items[i].$1)) index = i;
     }
 
     // The expressive dock: cream, floating, one filled pill on the active

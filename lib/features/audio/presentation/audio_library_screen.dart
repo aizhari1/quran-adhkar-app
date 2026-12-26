@@ -17,10 +17,10 @@ import 'reciter_shelf.dart';
 /// style the user recites in, and a ring — and a surah becomes available offline only
 /// when the reader taps its download.
 class AudioLibraryScreen extends ConsumerStatefulWidget {
-  const AudioLibraryScreen({super.key, this.style = ShelfStyle.grid});
+  const AudioLibraryScreen({super.key, this.style = ShelfStyle.rows});
 
-  /// Which shelf shape to draw. The three new directions are rendered by the
-  /// stills so a direction can be picked; the grid is what ships until then.
+  /// Which shelf shape to draw. The list ships: most readers have no portrait,
+  /// and a small circle carries that where a grid of large tiles does not.
   final ShelfStyle style;
 
   @override
@@ -59,7 +59,6 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final catalogue = ref.watch(audioCatalogueProvider);
-    final store = ref.watch(audioStoreProvider).valueOrNull;
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
@@ -93,18 +92,7 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
           return CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                sliver: SliverToBoxAdapter(
-                  child: _Hero(
-                    voices: all.where((r) => r.isEgyptianRadio).length,
-                    editions:
-                        all.fold<int>(0, (sum, r) => sum + r.editions.length),
-                    onTap: () => setState(() => _shelf = _Shelf.radio),
-                  ),
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
                 sliver: SliverToBoxAdapter(
                   // Scrolls sideways rather than overflowing: the three chips
                   // are wider than a phone at this type size.
@@ -202,17 +190,6 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
                   ),
                 ),
               ),
-              if (store != null && store.all.isNotEmpty)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  sliver: SliverToBoxAdapter(
-                    child: _SavedRow(
-                      count: store.all.length,
-                      bytes: store.totalBytes,
-                      onTap: () => context.push('/audio/saved'),
-                    ),
-                  ),
-                ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
                 sliver: SliverToBoxAdapter(
@@ -230,83 +207,6 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
       ),
     );
   }
-}
-
-class _Hero extends StatelessWidget {
-  const _Hero({required this.voices, required this.editions, required this.onTap});
-
-  final int voices;
-  final int editions;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.mutedGold.withOpacity(0.55)),
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: [
-                AppColors.deepEmerald.withOpacity(0.92),
-                AppColors.deepEmeraldDark,
-              ],
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border:
-                      Border.all(color: AppColors.mutedGold.withOpacity(0.8)),
-                ),
-                child: Text(
-                  arabicDigits(voices),
-                  style: TextStyle(
-                      fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.mutedGold),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('أرشيف الإذاعة',
-                        style: TextStyle(
-                            fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textOnEmerald)),
-                    const SizedBox(height: 3),
-                    Text(
-                        'تسجيلات الإذاعة المصرية، مرتل ومجوّد، '
-                        'و${arabicDigits(editions)} نسخة متلاوة',
-                        style: TextStyle(
-                            fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 11.5,
-                            height: 1.5,
-                            color: AppColors.textOnEmerald.withOpacity(0.85))),
-                  ],
-                ),
-              ),
-              AppIconView(AppIcon.chevron,
-                  size: 17, color: AppColors.mutedGold.withOpacity(0.9)),
-            ],
-          ),
-        ),
-      );
 }
 
 class _Chip extends StatelessWidget {
@@ -338,45 +238,6 @@ class _Chip extends StatelessWidget {
                   color: selected
                       ? AppColors.deepEmeraldDark
                       : AppColors.textSecondary)),
-        ),
-      );
-}
-
-class _SavedRow extends StatelessWidget {
-  const _SavedRow({required this.count, required this.bytes, required this.onTap});
-
-  final int count;
-  final int bytes;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: AppColors.cardDark,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.glassBorder),
-          ),
-          child: Row(
-            children: [
-              AppIconView(AppIcon.download, size: 17, color: AppColors.mutedGold),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                    'متحمّل على التليفون: ${arabicDigits(count)} سورة · '
-                    '${formatBytes(bytes)}',
-                    style: TextStyle(
-                        fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 12.5,
-                        color: AppColors.textPrimary)),
-              ),
-              AppIconView(AppIcon.chevron,
-                  size: 16, color: AppColors.textSecondary),
-            ],
-          ),
         ),
       );
 }

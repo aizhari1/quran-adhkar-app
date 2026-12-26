@@ -89,7 +89,7 @@ class _OppoPermissionsScreenState extends State<OppoPermissionsScreen> {
             onTap: () => _call('openAutoStart'),
             fallback: _autoStartOpened
                 ? null
-                : 'لو مفتحش: الإعدادات ← التطبيقات ← إدارة التطبيقات ← القرآن والأذكار '
+                : 'لو مفتحش: الإعدادات ← التطبيقات ← إدارة التطبيقات ← مدكر '
                     '← التشغيل التلقائي ← اسمح.',
           ),
           const SizedBox(height: 12),
@@ -102,7 +102,7 @@ class _OppoPermissionsScreenState extends State<OppoPermissionsScreen> {
             onTap: () => _call('requestBattery'),
             fallback: _batteryFree
                 ? null
-                : 'لو مفتحش: الإعدادات ← البطارية ← استهلاك البطارية ← القرآن والأذكار '
+                : 'لو مفتحش: الإعدادات ← البطارية ← استهلاك البطارية ← مدكر '
                     '← اسمح بالنشاط في الخلفية.',
           ),
           const SizedBox(height: 12),
@@ -115,7 +115,7 @@ class _OppoPermissionsScreenState extends State<OppoPermissionsScreen> {
             onTap: () => _call('requestExactAlarms'),
             fallback: _exact
                 ? null
-                : 'لو مفتحش: الإعدادات ← التطبيقات ← القرآن والأذكار ← المنبهات '
+                : 'لو مفتحش: الإعدادات ← التطبيقات ← مدكر ← المنبهات '
                     'والتذكيرات ← اسمح.',
           ),
         ],

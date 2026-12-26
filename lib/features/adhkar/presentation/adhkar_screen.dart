@@ -148,22 +148,12 @@ class AdhkarScreen extends ConsumerWidget {
   // beside them, so the row reads as one set and the icon and the word carry
   // the difference. Every gradient ends dark enough for white text.
   static const _featured = [
-    (0, 'الصباح', AppIcon.sun, [Color(0xFF3A5730), Color(0xFF1E3019)]),
-    (1, 'المساء', AppIcon.moon, [Color(0xFF2C4527), Color(0xFF16200F)]),
-    (2, 'النوم', AppIcon.sleep, [Color(0xFF233A20), Color(0xFF101A0D)]),
-    (
-      27,
-      'بعد الصلاة',
-      AppIcon.mosqueDoor,
-      [Color(0xFF33502C), Color(0xFF1A2A15)]
-    ),
-    (
-      3,
-      'الاستيقاظ',
-      AppIcon.sunrise,
-      [Color(0xFF7A4E30), Color(0xFF2C1D13)]
-    ),
-    (96, 'السفر', AppIcon.travel, [Color(0xFF8A5836), Color(0xFF2E1E15)]),
+    (0, 'الصباح', AppIcon.sun),
+    (1, 'المساء', AppIcon.moon),
+    (2, 'النوم', AppIcon.sleep),
+    (27, 'بعد الصلاة', AppIcon.mosqueDoor),
+    (3, 'الاستيقاظ', AppIcon.sunrise),
+    (96, 'السفر', AppIcon.travel),
   ];
 
   void _open(BuildContext context, AdhkarSection section) => Navigator.push(
@@ -235,11 +225,10 @@ class AdhkarScreen extends ConsumerWidget {
                             mainAxisSpacing: 9),
                     itemCount: featured.length,
                     itemBuilder: (context, i) {
-                      final (category, title, icon, colors) = featured[i];
+                      final (category, title, icon) = featured[i];
                       return IllustratedTile(
                           title: title,
                           icon: icon,
-                          colors: colors,
                           onTap: () => _open(context, list[category]));
                     },
                   )),

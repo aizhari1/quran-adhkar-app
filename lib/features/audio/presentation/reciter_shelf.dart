@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
@@ -150,8 +151,10 @@ class _RowShelf extends StatelessWidget {
                                   color: AppColors.textPrimary)),
                           const SizedBox(height: 2),
                           Text(
-                              '${reciters[i].primary.style} · '
-                              '${reciters[i].editions.length} نسخ',
+                              reciters[i].editions.length > 1
+                                  ? '${reciters[i].primary.style} · '
+                                      '${arabicDigits(reciters[i].editions.length)} نسخ'
+                                  : reciters[i].primary.style,
                               style: TextStyle(
                                   fontFamily:
                                       AppTypography.arabicUiFontFamily,

@@ -87,9 +87,6 @@ class AyahOverlayService : Service() {
         super.onDestroy()
     }
 
-        super.onDestroy()
-    }
-
     // ------------------------------------------------------------------ card
 
     private val prefs by lazy {
@@ -374,17 +371,6 @@ class AyahOverlayService : Service() {
         } catch (_: Exception) {
         }
         overlay = null
-    }
-
-    /** Fajr and asr from the app's own calculation: the morning set at fajr, the
-    private fun hideAyah() {
-        val view = overlay ?: return
-        try {
-            (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(view)
-        } catch (_: Exception) {
-        }
-        overlay = null
-        unlocked = false
     }
 
     /** Fajr and asr from the app's own calculation: the morning set at fajr, the

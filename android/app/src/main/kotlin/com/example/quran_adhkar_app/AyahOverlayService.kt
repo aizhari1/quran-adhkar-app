@@ -28,6 +28,7 @@ import android.widget.FrameLayout
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -48,7 +49,12 @@ class AyahOverlayService : Service() {
 
     private val unlockReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_USER_PRESENT) showAyah()
+            when (intent.action) {
+                Intent.ACTION_USER_PRESENT -> showAyah()
+                // A card left over from before the screen went off would block
+                // the next unlock's card, so it goes with the screen.
+                Intent.ACTION_SCREEN_OFF -> hideAyah()
+            }
         }
     }
 
@@ -58,7 +64,9 @@ class AyahOverlayService : Service() {
         super.onCreate()
         startForeground(NOTIFICATION_ID, buildNotification())
         scheduleAdhanAlarms()
-        val filter = IntentFilter(Intent.ACTION_USER_PRESENT)
+        val filter = IntentFilter(Intent.ACTION_USER_PRESENT).apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(unlockReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
@@ -68,6 +76,9 @@ class AyahOverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Every startForegroundService expects this, running already or not.
+        startForeground(NOTIFICATION_ID, buildNotification())
+        if (intent?.action != ACTION_STOP) keepAlive(this)
         when (intent?.action) {
             ACTION_STOP -> {
                 stopSelf()
@@ -90,6 +101,13 @@ class AyahOverlayService : Service() {
             }
         }
         return START_STICKY
+    }
+
+    /** Swiping the app away from recents takes the service with it on some
+     *  phones, so the next check is brought forward. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        keepAlive(this, 2_000L)
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
@@ -450,12 +468,12 @@ class AyahOverlayService : Service() {
                 action = ACTION_SHOW_SET
                 putExtra("label", label)
             }
-            val pending = PendingIntent.getService(
-                this,
-                id,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
+            // Started as a foreground service, so the reminder still arrives
+            // when the system has killed the service in the meantime.
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            val pending = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                PendingIntent.getForegroundService(this, id, intent, flags)
+            else PendingIntent.getService(this, id, intent, flags)
             manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, best, pending)
         }
     }
@@ -506,6 +524,9 @@ class AyahOverlayService : Service() {
         private val INK = Color.parseColor("#0F2C24")
         private val GREEN = Color.parseColor("#2E5E3E")
         private val GOLD = Color.parseColor("#8A6A1F")
+        private const val KEEP_ALIVE_ID = 4212
+        private const val KEEP_ALIVE_MS = 10 * 60_000L
+        const val ACTION_KEEP_ALIVE = "com.example.quran_adhkar_app.KEEP_AYAH_OVERLAY"
         const val ACTION_STOP = "com.example.quran_adhkar_app.STOP_AYAH_OVERLAY"
         const val ACTION_SHOW_SET = "com.example.quran_adhkar_app.SHOW_ADHKAR_SET"
         const val ACTION_SHOW_AYAH = "com.example.quran_adhkar_app.SHOW_AYAH_NOW"
@@ -517,6 +538,29 @@ class AyahOverlayService : Service() {
             } else {
                 context.startService(intent)
             }
+        }
+
+        /**
+         * ColorOS and others kill the service without restarting it, and an
+         * unlock alone does not start an app that is not running. This alarm
+         * brings it back. It does not wake the phone: it is delivered when the
+         * phone is next awake, so it costs nothing while the screen is off.
+         */
+        fun keepAlive(context: Context, delay: Long = KEEP_ALIVE_MS) {
+            val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val pending = PendingIntent.getBroadcast(
+                context,
+                KEEP_ALIVE_ID,
+                Intent(context, BootReceiver::class.java).setAction(ACTION_KEEP_ALIVE),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val at = SystemClock.elapsedRealtime() + delay
+            // Only an exact alarm may start a foreground service from the
+            // background on Android 12 and later.
+            val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                manager.canScheduleExactAlarms()
+            if (exact) manager.setExact(AlarmManager.ELAPSED_REALTIME, at, pending)
+            else manager.set(AlarmManager.ELAPSED_REALTIME, at, pending)
         }
 
         /** Starts the service if it is not running, then asks it to draw once. */

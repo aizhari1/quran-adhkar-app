@@ -213,6 +213,7 @@ class MainActivity : FlutterActivity() {
                 }
             }
         // The qibla screen needs the live magnetometer, not a one-off reading.
+        TajweedChannel.register(this, engine.dartExecutor.binaryMessenger)
         EventChannel(engine.dartExecutor.binaryMessenger, "athkar/compass")
             .setStreamHandler(CompassChannel(this))
         // The ayah card on the home screen is drawn by Android; this lets the

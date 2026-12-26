@@ -64,6 +64,9 @@ jobs:
       - name: Build release APK
         env:
           GRADLE_ENV: ${{ matrix.gradle_env }}
+          # The Quran Lab key reaches the app as a BuildConfig field. Without
+          # it the build still works and the new engine stays off.
+          QURANLAB_KEY: ${{ secrets.QURANLAB_KEY }}
         run: |
           # Maven Central answers 429 to shared runner IPs often enough that a
           # single attempt is a coin toss, so a failed build is retried with a

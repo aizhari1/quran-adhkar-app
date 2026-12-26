@@ -89,6 +89,28 @@ class AyahOverlayService : Service() {
 
     /** The next ayah from the pool the app wrote, so the card is not the same
      *  line every unlock. */
+    private fun poolItems(): List<AyahCardItem> {
+        val prefs = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
+        val raw = prefs.getString("flutter.ayah_overlay_rotate_pool", null) ?: return emptyList()
+        return try {
+            val array = JSONArray(raw)
+            (0 until array.length()).mapNotNull { i ->
+                val o = array.optJSONObject(i) ?: return@mapNotNull null
+                val text = o.optString("t")
+                if (text.isBlank()) return@mapNotNull null
+                AyahCardItem(
+                    text = text,
+                    reference = o.optString("r"),
+                    surahName = o.optString("n"),
+                    ayahNumber = o.optInt("a", 0),
+                    tafsir = o.optString("f"),
+                )
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
     private fun nextAyah(): Pair<String, String>? {
         val prefs = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
         // The overlay rotates through its own pool. The home-screen widget
@@ -128,60 +150,98 @@ class AyahOverlayService : Service() {
     }
 
     private fun showAyah() {
-        val next = nextAyah() ?: return
-        currentRoute = routeFor(next.second)
-        showCard(next.first, next.second)
+        val items = poolItems()
+        if (items.isEmpty()) {
+            val next = nextAyah() ?: return
+            currentRoute = routeFor(next.second)
+            showCard(next.first, next.second)
+            return
+        }
+        val prefs = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
+        val index = ((prefs.getInt("flutter.ayah_overlay_last", -1)) + 1).mod(items.size)
+        prefs.edit().putInt("flutter.ayah_overlay_last", index).apply()
+        showItem(items[index], index to items.size)
     }
 
+    /** The designed card: our ground, our band, the ayah, its reference, the
+     *  letter count and the Muyassar tafsir. */
+    private fun showItem(item: AyahCardItem, position: Pair<Int, Int>) {
+        if (!Settings.canDrawOverlays(this) || overlay != null) return
+        currentRoute = routeFor(item.reference)
+        val items = poolItems()
+        val card = AyahCard.build(
+            this,
+            item,
+            position,
+            onPrev = {
+                if (items.isNotEmpty()) {
+                    val i = (position.first - 1 + items.size) % items.size
+                    hideAyah()
+                    showItem(items[i], i to items.size)
+                }
+            },
+            onNext = {
+                if (items.isNotEmpty()) {
+                    val i = (position.first + 1) % items.size
+                    hideAyah()
+                    showItem(items[i], i to items.size)
+                }
+            },
+            onShare = { share(item) },
+            onOpen = { openRoute(currentRoute) },
+        )
+        addOverlay(card)
+    }
+
+    private fun share(item: AyahCardItem) {
+        try {
+            val text = "${item.text}\n${item.surahName} · ${item.ayahNumber}"
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+            }, "مشاركة الآية").apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun openRoute(route: String?) {
+        hideAyah()
+        if (route == null) return
+        try {
+            startActivity(Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("route", route)
+            })
+        } catch (_: Exception) {
+        }
+    }
+
+    /// A non-ayah card (the adhkar set notice) uses the same frame, with the
+    /// line where the ayah would be and nothing else.
     private fun showCard(body: String, reference: String) {
         if (!Settings.canDrawOverlays(this) || overlay != null) return
+        val card = AyahCard.build(
+            this,
+            AyahCardItem(
+                text = body,
+                reference = reference,
+                surahName = "",
+                ayahNumber = 0,
+                tafsir = "",
+            ),
+            null,
+            onPrev = {},
+            onNext = {},
+            onShare = {},
+            onOpen = { openRoute(currentRoute) },
+        )
+        addOverlay(card)
+    }
 
+    /// Puts the card in its own small window over the screen: only as wide and
+    /// as tall as the card, so the apps behind it stay visible and usable.
+    private fun addOverlay(card: View) {
         val manager = getSystemService(WINDOW_SERVICE) as WindowManager
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(56, 64, 56, 56)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 56f
-                setColor(Color.parseColor("#F20E120F"))
-                setStroke(2, Color.parseColor("#66C5A46D"))
-            }
-        }
-        val ayah = TextView(this).apply {
-            text = body
-            setTextColor(Color.parseColor("#EFEBE0"))
-            textSize = 22f
-            gravity = Gravity.CENTER
-            typeface = Typeface.create("serif", Typeface.NORMAL)
-            setLineSpacing(14f, 1.0f)
-        }
-        val ref = TextView(this).apply {
-            text = reference
-            setTextColor(Color.parseColor("#D9B569"))
-            textSize = 13f
-            gravity = Gravity.CENTER
-            setPadding(0, 28, 0, 0)
-        }
-        card.addView(ayah)
-        card.addView(ref)
-        card.setOnClickListener {
-            val route = currentRoute
-            hideAyah()
-            if (route != null) {
-                try {
-                    startActivity(Intent(this, MainActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                            Intent.FLAG_ACTIVITY_CLEAR_TOP
-                        putExtra("route", route)
-                    })
-                } catch (_: Exception) {
-                }
-            }
-        }
-
-        // A card over the screen, not a page on it: the window is only as big
-        // as the card, so the apps behind it stay visible and usable.
         val metrics = resources.displayMetrics
         val width = (metrics.widthPixels * 0.86f).toInt()
         val params = WindowManager.LayoutParams(
@@ -200,15 +260,6 @@ class AyahOverlayService : Service() {
         )
         params.gravity = Gravity.CENTER
         try {
-            // The window itself carries no background; the card does. Setting
-            // it on the window as well is what makes the panel solid instead of
-            // showing the app behind it through a half-applied fill.
-            card.setBackgroundDrawable(GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 56f
-                setColor(Color.parseColor("#0E120F"))
-                setStroke(2, Color.parseColor("#C5A46D"))
-            })
             // Tapping outside the card, or waiting, dismisses it: the card must
             // never be something he has to fight to get out of.
             card.setOnTouchListener { _, event ->
@@ -221,13 +272,11 @@ class AyahOverlayService : Service() {
             overlay = card
             unlocked = true
             handler.removeCallbacksAndMessages(null)
-            handler.postDelayed({ hideAyah() }, 20_000)
+            handler.postDelayed({ hideAyah() }, 25_000)
         } catch (_: Exception) {
             overlay = null
         }
     }
-
-    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
 
     private fun hideAyah() {
         handler.removeCallbacksAndMessages(null)

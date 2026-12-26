@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../quran/data/surah_metadata.dart';
+
 /// The ayah at unlock: the service that shows it is Android's, so this class
 /// only asks for what it needs and keeps the ayah in the storage that service
 /// reads.
@@ -71,6 +73,7 @@ class AyahOverlay {
   /// The key the overlay service rotates through. Must match the string the
   /// service reads in `AyahOverlayService.nextAyah`.
   static const String rotatePoolKey = 'ayah_overlay_rotate_pool';
+  static const String poolVersionKey = 'ayah_overlay_pool_version';
 
   static const openingText = 'وَقُل رَّبِّ زِدْنِي عِلْمًا';
   static const openingRef = 'طه ١١٤';
@@ -86,13 +89,45 @@ class AyahOverlay {
     // The rotation pool is the overlay's own. The home-screen widget owns
     // `ayah_overlay_pool` and rewrites it on every update, so sharing that key
     // left the overlay with one ayah and no way to move off it.
-    if ((p.getString(rotatePoolKey) ?? '').isEmpty) {
+    // The pool carries what the card needs to draw itself: the ayah, its
+    // reference, the surah it belongs to, its number in the surah, and the
+    // Muyassar tafsir from our own bundled data. The version key rewrites an
+    // older pool that carried only the first two.
+    final version = p.getInt(poolVersionKey) ?? 0;
+    if ((p.getString(rotatePoolKey) ?? '').isEmpty || version < 2) {
+      Map<String, dynamic> tafsir = const {};
+      try {
+        tafsir = jsonDecode(
+                await rootBundle.loadString('assets/tafsir/muyassar.json'))
+            as Map<String, dynamic>;
+      } catch (_) {}
       final encoded = jsonEncode([
-        for (final entry in pool) {'t': entry.$1, 'r': entry.$2},
+        for (final entry in pool)
+          {
+            't': entry.$1,
+            'r': entry.$2,
+            'n': _surahNameOf(entry.$2),
+            'a': _ayahOf(entry.$2),
+            'f': (tafsir[entry.$2] as String?) ?? '',
+          },
       ]);
       await p.setString(rotatePoolKey, encoded);
+      await p.setInt(poolVersionKey, 2);
     }
   }
+}
+
+String _surahNameOf(String reference) {
+  final parts = reference.split(':');
+  final number = int.tryParse(parts.first.trim());
+  if (number == null || number < 1 || number > 114) return '';
+  return surahByNumber(number).nameArabic;
+}
+
+int _ayahOf(String reference) {
+  final parts = reference.split(':');
+  if (parts.length < 2) return 0;
+  return int.tryParse(parts[1].trim()) ?? 0;
 }
 
 /// The grants this app needs to wake a phone that is asleep, and whether each

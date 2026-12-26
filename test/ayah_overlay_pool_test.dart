@@ -10,17 +10,24 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('the overlay reads the same key the app writes', () {
+  // The card at unlock now reads the whole mushaf itself, from the app's own
+  // bundled text, instead of a short pool written by the app: one source, the
+  // same file the mushaf page and the rest of the app read.
+  test('the card reads the app\'s own mushaf, not a second copy', () {
     final kotlin = File(
             'android/app/src/main/kotlin/com/example/quran_adhkar_app/AyahOverlayService.kt')
         .readAsStringSync();
-    final dart = File('lib/features/settings/data/ayah_overlay.dart')
+    final data = File(
+            'android/app/src/main/kotlin/com/example/quran_adhkar_app/QuranData.kt')
         .readAsStringSync();
-    const key = 'ayah_overlay_rotate_pool';
-    expect(dart.contains("rotatePoolKey = '$key'"), isTrue,
-        reason: 'the Dart side must write $key');
-    expect(kotlin.contains('"flutter.$key"'), isTrue,
-        reason: 'the service must read flutter.$key, with the plugin prefix');
+    expect(kotlin.contains('QuranData.load'), isTrue,
+        reason: 'the card must take its text from QuranData');
+    expect(data.contains('assets/quran/quran.json'), isTrue,
+        reason: 'and QuranData must read the same asset the app reads');
+    expect(data.contains('assets/tafsir/muyassar.json'), isTrue,
+        reason: 'the tafsir is the bundled Muyassar, not a fetched one');
+    expect(data.contains('joinBrokenWords'), isTrue,
+        reason: 'the native text must be joined the way quran_text.dart joins it');
   });
 
   test('the seeded pool has more than one ayah, so it can rotate', () {

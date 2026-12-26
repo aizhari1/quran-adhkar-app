@@ -25,7 +25,9 @@ class BootReceiver : BroadcastReceiver() {
         }
         PrayerReminderReceiver.refresh(context)
         PrayerTimesWidgetProvider.refreshAll(context)
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        // An update kills the service too, not only a reboot.
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
+            intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         if (!prefs.getBoolean("flutter.ayah_overlay_on", false)) return
         try {

@@ -36,6 +36,16 @@ class MainActivity : FlutterActivity() {
         // Alarms die with a reboot, and the adhan has to survive one, so the
         // service is asked to re-schedule every time the app is opened.
         AdhanService.refresh(this)
+        // The system may have killed the unlock card's service; bring it back.
+        // Guarded: nothing added to the launch path may take the app down.
+        try {
+            val prefs = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
+            if (prefs.getBoolean("flutter.ayah_overlay_on", false)) {
+                AyahOverlayService.start(this)
+            }
+        } catch (t: Throwable) {
+            android.util.Log.w("AthkarAlarms", "overlay start at launch failed", t)
+        }
         // The reminders before each prayer are their own alarms. A launch must
         // never die because of them: whatever goes wrong here is logged and the
         // app opens anyway.

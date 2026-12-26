@@ -1515,7 +1515,7 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
         SwitchListTile(
           title: const Text('آية عند فتح الشاشة'),
           subtitle: Text(_canDraw
-              ? 'آية قصيرة تظهر كل ما تفتح الموبايل'
+              ? 'الآية وتفسيرها كل ما تفتح القفل'
               : 'محتاج تصريح «الرسم فوق التطبيقات» عشان يشتغل'),
           value: _on,
           activeColor: AppColors.mutedGoldLight,

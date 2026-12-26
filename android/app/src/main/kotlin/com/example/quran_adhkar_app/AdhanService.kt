@@ -120,6 +120,7 @@ class AdhanService : Service() {
         acquireWakeLock()
         player?.release()
         player = MediaPlayer().apply {
+            setWakeMode(applicationContext, android.os.PowerManager.PARTIAL_WAKE_LOCK)
             setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
@@ -482,7 +483,11 @@ class AdhanService : Service() {
             else PendingIntent.getService(context, ALARM_ID_BASE, intent, flags)
             try {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()) {
-                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at, alarm)
+                    // An alarm clock is the one alarm Doze and vendor battery
+                    // savers do not hold back or batch.
+                    manager.setAlarmClock(
+                        AlarmManager.AlarmClockInfo(next.at, PrayerSchedule.openPrayer(context)),
+                        alarm)
                     return
                 }
             } catch (_: SecurityException) { /* The exact-alarm permission changed. */ }

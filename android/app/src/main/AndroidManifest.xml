@@ -19,7 +19,12 @@
     <!-- The adhan has to start on the minute. Android 13+ makes the user grant
          this in Alarms & reminders; without it the alarm is inexact and may
          arrive late, so the app explains that where the sound is set up. -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32"/>
+    <!-- Android 13+: granted at install for alarm apps, so the adhan is never
+         silently downgraded to an inexact (late) alarm. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <!-- Asking the system to exempt the app from battery optimisation, which is
          what ColorOS and MIUI silently apply to alarm apps. The dialog is the
          system's; the app only opens it. -->

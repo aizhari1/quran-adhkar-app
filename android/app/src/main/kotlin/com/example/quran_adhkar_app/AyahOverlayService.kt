@@ -87,171 +87,260 @@ class AyahOverlayService : Service() {
         super.onDestroy()
     }
 
-    /** The next ayah from the pool the app wrote, so the card is not the same
-     *  line every unlock. */
-    private fun poolItems(): List<AyahCardItem> {
-        val prefs = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
-        val raw = prefs.getString("flutter.ayah_overlay_rotate_pool", null) ?: return emptyList()
-        return try {
-            val array = JSONArray(raw)
-            (0 until array.length()).mapNotNull { i ->
-                val o = array.optJSONObject(i) ?: return@mapNotNull null
-                val text = o.optString("t")
-                if (text.isBlank()) return@mapNotNull null
-                AyahCardItem(
-                    text = text,
-                    reference = o.optString("r"),
-                    surahName = o.optString("n"),
-                    ayahNumber = o.optInt("a", 0),
-                    tafsir = o.optString("f"),
-                )
-            }
-        } catch (_: Exception) {
-            emptyList()
-        }
+        super.onDestroy()
     }
 
-    private fun nextAyah(): Pair<String, String>? {
-        val prefs = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
-        // The overlay rotates through its own pool. The home-screen widget
-        // writes the ayah it is showing into a different key, and it rewrites
-        // that key every time it updates: reading it here meant the overlay
-        // showed the widget's single ayah at every unlock and never moved.
-        val raw = prefs.getString("flutter.ayah_overlay_rotate_pool", null)
-            ?: prefs.getString("flutter.ayah_overlay_pool", null)
-        if (raw.isNullOrBlank()) {
-            val text = prefs.getString("flutter.ayah_overlay_text", null) ?: return null
-            return text to (prefs.getString("flutter.ayah_overlay_ref", "") ?: "")
-        }
-        return try {
-            val array = JSONArray(raw)
-            if (array.length() == 0) return null
-            val last = prefs.getInt("flutter.ayah_overlay_last", -1)
-            val index = (last + 1) % array.length()
-            prefs.edit().putInt("flutter.ayah_overlay_last", index).apply()
-            val item = array.getJSONObject(index)
-            item.getString("t") to item.getString("r")
-        } catch (e: Exception) {
-            null
-        }
+    // ------------------------------------------------------------------ card
+
+    private val prefs by lazy {
+        getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
     }
 
-    /** The card: deep olive, the ayah in the app's own cream, tap to dismiss. */
-    /// The ayah on the card, as an in-app route, so tapping the card opens that
-    /// ayah instead of only dismissing it.
+    /// Where the reader is in the mushaf: an index into all 6236 ayat.
+    private var position: Int
+        get() = prefs.getInt(KEY_POSITION, 0)
+        set(value) = prefs.edit().putInt(KEY_POSITION, value).apply()
+
     private var currentRoute: String? = null
-
-    private fun routeFor(reference: String): String? {
-        val parts = reference.trim().split(":")
-        if (parts.size != 2) return null
-        val surah = parts[0].trim().toIntOrNull() ?: return null
-        val ayah = parts[1].trim().toIntOrNull() ?: return null
-        return "/ayah?surah=$surah&ayah=$ayah"
-    }
+    private var listenButton: TextView? = null
+    private var playing = false
 
     private fun showAyah() {
-        val items = poolItems()
-        if (items.isEmpty()) {
-            val next = nextAyah() ?: return
-            currentRoute = routeFor(next.second)
-            showCard(next.first, next.second)
+        if (!Settings.canDrawOverlays(this) || overlay != null || loading) return
+        // Never cover a call that is ringing or in progress.
+        val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+        if (audio.mode != AudioManager.MODE_NORMAL) return
+        loading = true
+        Thread {
+            val ayat = try {
+                QuranData.load(applicationContext)
+            } catch (e: Exception) {
+                android.util.Log.e("AthkarOverlay", "quran load failed", e)
+                null
+            }
+            main.post {
+                loading = false
+                if (ayat != null && overlay == null) drawAyah(ayat)
+            }
+        }.start()
+    }
+
+    private fun drawAyah(ayat: List<QuranData.Ayah>) {
+        val index = Math.floorMod(position, ayat.size)
+        val ayah = ayat[index]
+        currentRoute = "/ayah?surah=${ayah.surah}&ayah=${ayah.number}"
+
+        val card = newCard()
+
+        // Top: what you did with it on one side, help with it on the other.
+        val top = row()
+        top.addView(button("قريتها", filled = true) {
+            markRead(ayah)
+            position = (index + 1) % ayat.size
+            hideAyah()
+        })
+        top.addView(button("بعدين") { hideAyah() })
+        top.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        val tafsirToggle = button("التفسير") {}
+        val listen = button("استمع") { toggleListen(ayah) }
+        listenButton = listen
+        top.addView(tafsirToggle)
+        top.addView(listen)
+        card.addView(top)
+        card.addView(rule())
+
+        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val quran = font("UthmanicHafs.ttf")
+        if (ayah.number == 1 && ayah.surah != 1 && ayah.surah != 9) {
+            body.addView(label(ayat[0].text, 20f, INK, quran))
+        }
+        body.addView(label(ayah.text, 24f, INK, quran).apply { setLineSpacing(dp(6).toFloat(), 1f) })
+        body.addView(label(
+            "${ayah.surahName} ${arabic(ayah.number)} · الجزء ${arabic(ayah.juz)}",
+            13f, GOLD, font("IBMPlexSansArabic-Medium.ttf")))
+        val tafsir = label(QuranData.tafsirOf(ayah), 15f, GREEN, font("IBMPlexSansArabic-Regular.ttf")).apply {
+            setLineSpacing(dp(5).toFloat(), 1f)
+            visibility = if (prefs.getBoolean(KEY_TAFSIR, true)) View.VISIBLE else View.GONE
+        }
+        body.addView(tafsir)
+        tafsirToggle.setOnClickListener {
+            val show = tafsir.visibility != View.VISIBLE
+            tafsir.visibility = if (show) View.VISIBLE else View.GONE
+            prefs.edit().putBoolean(KEY_TAFSIR, show).apply()
+        }
+        // Long ayat scroll inside the card; the buttons stay where they are.
+        val scroll = ScrollView(this).apply { addView(body) }
+        card.addView(scroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(rule())
+
+        val bottom = row()
+        bottom.addView(button("السابقة") { move(ayat, -1) })
+        bottom.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        bottom.addView(button("مشاركة") { share(ayah) })
+        bottom.addView(button("افتحها") { openApp() })
+        bottom.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        bottom.addView(button("التالية") { move(ayat, 1) })
+        card.addView(bottom)
+
+        attach(card)
+    }
+
+    /** The adhkar reminder keeps a short card of its own. */
+    private fun showCard(body: String, reference: String) {
+        if (!Settings.canDrawOverlays(this) || overlay != null) return
+        currentRoute = null
+        val card = newCard()
+        card.addView(label(body, 20f, INK, font("IBMPlexSansArabic-SemiBold.ttf")))
+        card.addView(label(reference, 14f, GREEN, font("IBMPlexSansArabic-Regular.ttf")))
+        card.addView(button("تمام", filled = true) { hideAyah() })
+        attach(card)
+    }
+
+    private fun move(ayat: List<QuranData.Ayah>, delta: Int) {
+        position = Math.floorMod(position + delta, ayat.size)
+        hideAyah()
+        drawAyah(ayat)
+    }
+
+    private fun markRead(ayah: QuranData.Ayah) {
+        val now = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).format(Date())
+        prefs.edit().putString("flutter.ayah_read_${ayah.key}", now).apply()
+    }
+
+    /// Listening opens the ayah in the app and plays it there, with the reciter
+    /// the reader chose. The card itself does not stream: a reciter hardcoded
+    /// into the overlay would ignore his choice, and the app already knows how
+    /// to play the one he picked.
+    private fun toggleListen(ayah: QuranData.Ayah) {
+        if (playing) {
+            stopListening()
             return
         }
-        val prefs = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
-        val index = ((prefs.getInt("flutter.ayah_overlay_last", -1)) + 1).mod(items.size)
-        prefs.edit().putInt("flutter.ayah_overlay_last", index).apply()
-        showItem(items[index], index to items.size)
-    }
-
-    /** The designed card: our ground, our band, the ayah, its reference, the
-     *  letter count and the Muyassar tafsir. */
-    private fun showItem(item: AyahCardItem, position: Pair<Int, Int>) {
-        if (!Settings.canDrawOverlays(this) || overlay != null) return
-        currentRoute = routeFor(item.reference)
-        val items = poolItems()
-        val card = AyahCard.build(
-            this,
-            item,
-            position,
-            onPrev = {
-                if (items.isNotEmpty()) {
-                    val i = (position.first - 1 + items.size) % items.size
-                    hideAyah()
-                    showItem(items[i], i to items.size)
-                }
-            },
-            onNext = {
-                if (items.isNotEmpty()) {
-                    val i = (position.first + 1) % items.size
-                    hideAyah()
-                    showItem(items[i], i to items.size)
-                }
-            },
-            onShare = { share(item) },
-            onOpen = { openRoute(currentRoute) },
-        )
-        addOverlay(card)
-    }
-
-    private fun share(item: AyahCardItem) {
-        try {
-            val text = "${item.text}\n${item.surahName} · ${item.ayahNumber}"
-            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, text)
-            }, "مشاركة الآية").apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun openRoute(route: String?) {
         hideAyah()
-        if (route == null) return
         try {
             startActivity(Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("route", route)
+                putExtra("route", "/ayah?surah=${ayah.surah}&ayah=${ayah.number}&play=1")
             })
         } catch (_: Exception) {
         }
     }
 
-    /// A non-ayah card (the adhkar set notice) uses the same frame, with the
-    /// line where the ayah would be and nothing else.
-    private fun showCard(body: String, reference: String) {
-        if (!Settings.canDrawOverlays(this) || overlay != null) return
-        val card = AyahCard.build(
-            this,
-            AyahCardItem(
-                text = body,
-                reference = reference,
-                surahName = "",
-                ayahNumber = 0,
-                tafsir = "",
-            ),
-            null,
-            onPrev = {},
-            onNext = {},
-            onShare = {},
-            onOpen = { openRoute(currentRoute) },
-        )
-        addOverlay(card)
+    private fun stopListening() {
+        if (!playing) return
+        playing = false
+        listenButton?.text = "استمع"
+        AyahAudioService.stop(this)
     }
 
-    /// Puts the card in its own small window over the screen: only as wide and
-    /// as tall as the card, so the apps behind it stay visible and usable.
-    private fun addOverlay(card: View) {
-        val manager = getSystemService(WINDOW_SERVICE) as WindowManager
-        val metrics = resources.displayMetrics
-        val width = (metrics.widthPixels * 0.86f).toInt()
+    private fun share(ayah: QuranData.Ayah) {
+        val text = "﴿${ayah.text}﴾\n[${ayah.surahName}: ${arabic(ayah.number)}]\n\n" +
+            "التفسير الميسر:\n${QuranData.tafsirOf(ayah)}"
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        hideAyah()
+        try {
+            startActivity(Intent.createChooser(send, "مشاركة الآية")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun openApp() {
+        val route = currentRoute
+        hideAyah()
+        try {
+            startActivity(Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                if (route != null) putExtra("route", route)
+            })
+        } catch (_: Exception) {
+        }
+    }
+
+    // ----------------------------------------------------------------- views
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private fun arabic(n: Int) =
+        n.toString().map { '٠' + (it - '0') }.joinToString("")
+
+    private fun font(name: String): Typeface = try {
+        Typeface.createFromAsset(assets, "flutter_assets/assets/fonts/$name")
+    } catch (_: Exception) {
+        Typeface.DEFAULT
+    }
+
+    private fun shape(fill: Int, radius: Int) = GradientDrawable().apply {
+        cornerRadius = dp(radius).toFloat()
+        setColor(fill)
+    }
+
+    private fun newCard() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutDirection = View.LAYOUT_DIRECTION_RTL
+        setPadding(dp(14), dp(12), dp(14), dp(10))
+        background = shape(PAPER, 14)
+        // Swallows taps, so only the dimmed area around the card dismisses it.
+        isClickable = true
+    }
+
+    private fun row() = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    private fun rule() = View(this).apply {
+        setBackgroundColor(Color.parseColor("#40A8842C"))
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(1)
+        ).apply { setMargins(0, dp(8), 0, dp(8)) }
+    }
+
+    private fun label(value: String, size: Float, color: Int, face: Typeface) =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            typeface = face
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(6), dp(4), dp(6))
+        }
+
+    private fun button(value: String, filled: Boolean = false, onTap: () -> Unit) =
+        TextView(this).apply {
+            text = value
+            textSize = 13f
+            typeface = font("IBMPlexSansArabic-Medium.ttf")
+            setTextColor(if (filled) PAPER else INK)
+            gravity = Gravity.CENTER
+            minHeight = dp(40)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            if (filled) background = shape(INK, 8)
+            setOnClickListener { onTap() }
+        }
+
+    private fun attach(card: View) {
+        // A card over the screen, not a page on it: no scrim, and the window is
+        // only as big as the card, so the apps behind it stay visible.
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.TRANSPARENT)
+            setPadding(dp(18), dp(56), dp(18), dp(56))
+            addView(card, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER))
+            setOnClickListener { hideAyah() }
+        }
+        @Suppress("DEPRECATION")
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        else WindowManager.LayoutParams.TYPE_SYSTEM_ALERT
+        val width = (resources.displayMetrics.widthPixels * 0.92f).toInt()
         val params = WindowManager.LayoutParams(
             width,
             WindowManager.LayoutParams.WRAP_CONTENT,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            else
-            @Suppress("DEPRECATION")
-            WindowManager.LayoutParams.TYPE_SYSTEM_ALERT,
+            type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
@@ -259,27 +348,36 @@ class AyahOverlayService : Service() {
             PixelFormat.TRANSLUCENT
         )
         params.gravity = Gravity.CENTER
+        root.setOnTouchListener { _, event ->
+            if (event.action == android.view.MotionEvent.ACTION_OUTSIDE) {
+                hideAyah()
+                true
+            } else false
+        }
         try {
-            // Tapping outside the card, or waiting, dismisses it: the card must
-            // never be something he has to fight to get out of.
-            card.setOnTouchListener { _, event ->
-                if (event.action == android.view.MotionEvent.ACTION_OUTSIDE) {
-                    hideAyah()
-                    true
-                } else false
-            }
-            manager.addView(card, params)
-            overlay = card
-            unlocked = true
-            handler.removeCallbacksAndMessages(null)
-            handler.postDelayed({ hideAyah() }, 25_000)
+            (getSystemService(WINDOW_SERVICE) as WindowManager).addView(root, params)
+            overlay = root
+            // Nothing traps him: it goes on its own too.
+            main.removeCallbacksAndMessages(null)
+            main.postDelayed({ hideAyah() }, 45_000)
         } catch (_: Exception) {
             overlay = null
         }
     }
 
     private fun hideAyah() {
-        handler.removeCallbacksAndMessages(null)
+        stopListening()
+        listenButton = null
+        val view = overlay ?: return
+        try {
+            (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(view)
+        } catch (_: Exception) {
+        }
+        overlay = null
+    }
+
+    /** Fajr and asr from the app's own calculation: the morning set at fajr, the
+    private fun hideAyah() {
         val view = overlay ?: return
         try {
             (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(view)

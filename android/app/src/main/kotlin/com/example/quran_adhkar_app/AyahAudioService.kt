@@ -58,6 +58,8 @@ class AyahAudioService : Service() {
                 setDataSource(url)
                 setOnCompletionListener { stopEverything() }
                 setOnErrorListener { _, _, _ ->
+                    android.widget.Toast.makeText(applicationContext,
+                        "التلاوة محتاجة نت", android.widget.Toast.LENGTH_SHORT).show()
                     stopEverything()
                     true
                 }
@@ -121,6 +123,7 @@ class AyahAudioService : Service() {
     override fun onDestroy() {
         player?.release()
         player = null
+        onStopped?.invoke()
         super.onDestroy()
     }
 
@@ -129,6 +132,17 @@ class AyahAudioService : Service() {
         private const val NOTIFICATION_ID = 7412
         const val ACTION_PLAY = "com.example.quran_adhkar_app.AYAH_PLAY"
         const val ACTION_STOP = "com.example.quran_adhkar_app.AYAH_STOP"
+
+        /** Lets the unlock card put its button back when playback ends. */
+        var onStopped: (() -> Unit)? = null
+
+        fun stop(context: Context) {
+            try {
+                context.startService(
+                    Intent(context, AyahAudioService::class.java).setAction(ACTION_STOP))
+            } catch (_: Exception) {
+            }
+        }
 
         fun play(context: Context, url: String, label: String) {
             val intent = Intent(context, AyahAudioService::class.java).apply {

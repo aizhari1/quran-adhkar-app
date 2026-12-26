@@ -1045,22 +1045,63 @@ class TodayAyahCard extends StatefulWidget {
   /// Public so a test can pin the day and check where a tap would land.
   static Future<(int, int, String, int)> forDay(DateTime day) async {
     final flat = await _load();
-    final index = day.difference(DateTime(2000)).inDays;
-    return flat[index % flat.length];
+    return flat[dayNumber(day) % flat.length];
   }
+
+  /// Days since 2000-01-01, counted on the calendar date in UTC.
+  ///
+  /// Counted in local time, the difference carried the clock change with it:
+  /// in Egypt the summer days came out one short, so one day repeated the
+  /// previous day's ayah and another skipped one.
+  static int dayNumber(DateTime day) => DateTime.utc(day.year, day.month, day.day)
+      .difference(DateTime.utc(2000))
+      .inDays;
 
   @override
   State<TodayAyahCard> createState() => _TodayAyahCardState();
 }
 
-class _TodayAyahCardState extends State<TodayAyahCard> {
+class _TodayAyahCardState extends State<TodayAyahCard>
+    with WidgetsBindingObserver {
   (int, int, String, int)? _ayah;
+  int? _day;
+  Timer? _midnight;
 
   @override
   void initState() {
     super.initState();
-    TodayAyahCard.forDay(widget.today ?? DateTime.now())
-        .then((ayah) {
+    if (widget.today == null) WidgetsBinding.instance.addObserver(this);
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    if (widget.today == null) WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  /// The day is read again on every resume and at midnight, not once in
+  /// initState: the app keeps a foreground service alive for days, so a card
+  /// that only looked at the clock when it was first built showed the same
+  /// ayah until the app was killed.
+  void _refresh() {
+    final now = DateTime.now();
+    final day = TodayAyahCard.dayNumber(widget.today ?? now);
+    if (day == _day) return;
+    _day = day;
+    _midnight?.cancel();
+    if (widget.today == null) {
+      final next = DateTime(now.year, now.month, now.day + 1);
+      _midnight = Timer(
+          next.difference(now) + const Duration(seconds: 1), _refresh);
+    }
+    TodayAyahCard.forDay(widget.today ?? now).then((ayah) {
       if (!mounted) return;
       setState(() => _ayah = ayah);
     }).catchError((_) {});

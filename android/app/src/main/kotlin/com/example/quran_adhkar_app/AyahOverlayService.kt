@@ -29,8 +29,10 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 /**
  * The ayah at unlock. A foreground service is the only way to hear the unlock
@@ -74,7 +76,9 @@ class AyahOverlayService : Service() {
             ACTION_SHOW_AYAH -> {
                 // «جرّب دلوقتي»: draw the same card the unlock draws, right
                 // now, so the grants can be checked without locking the phone.
-                showAyah()
+                // It does not spend the day's آية اليوم, which the next real
+                // unlock still shows.
+                showAyah(remember = false)
             }
             ACTION_SHOW_SET -> {
                 val label = intent.getStringExtra("label") ?: "أذكار"
@@ -112,7 +116,7 @@ class AyahOverlayService : Service() {
     private var listenButton: TextView? = null
     private var playing = false
 
-    private fun showAyah() {
+    private fun showAyah(remember: Boolean = true) {
         if (!Settings.canDrawOverlays(this) || overlay != null || loading) return
         // Never cover a call that is ringing or in progress.
         val audio = getSystemService(AUDIO_SERVICE) as AudioManager
@@ -127,15 +131,40 @@ class AyahOverlayService : Service() {
             }
             main.post {
                 loading = false
-                if (ayat != null && overlay == null) drawAyah(ayat)
+                if (ayat != null && overlay == null) {
+                    // The first unlock of a day brings آية اليوم; after that
+                    // the card goes back to where the reader is in the mushaf.
+                    val daily = prefs.getString(KEY_DAILY_DAY, null) != today()
+                    drawAyah(ayat, daily, remember)
+                }
             }
         }.start()
     }
 
-    private fun drawAyah(ayat: List<QuranData.Ayah>) {
-        val index = Math.floorMod(position, ayat.size)
+    private fun today() = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
+    /** The ayah of the day, at the index the app's Home card uses, so the two
+     *  show the same ayah. Days are counted on the UTC calendar date: counted
+     *  in local time the index moves with the clock change twice a year. */
+    private fun dailyIndex(size: Int): Int {
+        val now = Calendar.getInstance()
+        val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH))
+        }
+        val days = ((utc.timeInMillis - EPOCH_2000) / DAY_MS).toInt()
+        return Math.floorMod(days, size)
+    }
+
+    private fun drawAyah(
+        ayat: List<QuranData.Ayah>,
+        daily: Boolean = false,
+        remember: Boolean = true,
+    ) {
+        val index = if (daily) dailyIndex(ayat.size) else Math.floorMod(position, ayat.size)
         val ayah = ayat[index]
         currentRoute = "/ayah?surah=${ayah.surah}&ayah=${ayah.number}"
+        if (daily && remember) prefs.edit().putString(KEY_DAILY_DAY, today()).apply()
 
         val card = newCard()
 
@@ -143,7 +172,7 @@ class AyahOverlayService : Service() {
         val top = row()
         top.addView(button("قريتها", filled = true) {
             markRead(ayah)
-            position = (index + 1) % ayat.size
+            if (!daily) position = (index + 1) % ayat.size
             hideAyah()
         })
         top.addView(button("بعدين") { hideAyah() })
@@ -158,6 +187,7 @@ class AyahOverlayService : Service() {
 
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val quran = font("UthmanicHafs.ttf")
+        if (daily) body.addView(label("آية اليوم", 12f, GOLD, font("IBMPlexSansArabic-Medium.ttf")))
         if (ayah.number == 1 && ayah.surah != 1 && ayah.surah != 9) {
             body.addView(label(ayat[0].text, 20f, INK, quran))
         }
@@ -182,20 +212,22 @@ class AyahOverlayService : Service() {
         card.addView(rule())
 
         val bottom = row()
-        bottom.addView(button("السابقة") { move(ayat, -1) })
+        if (!daily) bottom.addView(button("السابقة") { move(ayat, -1) })
         bottom.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         bottom.addView(button("مشاركة") { share(ayah) })
         bottom.addView(button("افتحها") { openApp() })
         bottom.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        bottom.addView(button("التالية") { move(ayat, 1) })
+        if (!daily) bottom.addView(button("التالية") { move(ayat, 1) })
         card.addView(bottom)
 
         attach(card)
     }
 
-    /** The adhkar reminder keeps a short card of its own. */
+    /** The adhkar reminder keeps a short card of its own. It takes the screen
+     *  from the ayah card: it is the one card that is due at a moment. */
     private fun showCard(body: String, reference: String) {
-        if (!Settings.canDrawOverlays(this) || overlay != null) return
+        if (!Settings.canDrawOverlays(this)) return
+        hideAyah()
         currentRoute = null
         val card = newCard()
         card.addView(label(body, 20f, INK, font("IBMPlexSansArabic-SemiBold.ttf")))
@@ -460,6 +492,9 @@ class AyahOverlayService : Service() {
         private const val CHANNEL_ID = "ayah_overlay"
         private const val NOTIFICATION_ID = 4211
         private const val KEY_POSITION = "flutter.unlock_ayah_position"
+        private const val KEY_DAILY_DAY = "flutter.unlock_ayah_daily_day"
+        private const val EPOCH_2000 = 946_684_800_000L
+        private const val DAY_MS = 86_400_000L
         private const val KEY_TAFSIR = "flutter.unlock_ayah_tafsir"
         private val PAPER = Color.parseColor("#F7F4EC")
         private val INK = Color.parseColor("#0F2C24")

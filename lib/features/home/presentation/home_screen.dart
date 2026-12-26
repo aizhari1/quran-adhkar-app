@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../quran/data/quran_text.dart';
 import '../../quran/data/surah_metadata.dart';
+import '../../settings/presentation/grant_banner.dart';
 
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -42,7 +43,9 @@ class HomeScreen extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 136),
           children: [
             _Header(hour: hour),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+            const GrantBanner(),
+            const SizedBox(height: 4),
             // The next prayer is the only thing on this page that is true for
             // a few minutes and then is not, so it comes first.
             const _Reveal(index: 0, child: _NextPrayerCard()),

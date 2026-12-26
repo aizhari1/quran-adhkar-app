@@ -169,6 +169,25 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
     }
   }
 
+  /// Back to the first ayah with a blank page.
+  void _restart() {
+    setState(() {
+      _current = 0;
+      _revealed.clear();
+      _match = null;
+      _heard = null;
+      _note = null;
+      _started = false;
+    });
+  }
+
+  @override
+  void didUpdateWidget(RecitationScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Another surah starts from its own first ayah.
+    if (oldWidget.surah != widget.surah) _restart();
+  }
+
   @override
   void dispose() {
     _mic.dispose();
@@ -186,6 +205,7 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       _note = null;
       _score = null;
       _heard = null;
+      _match = null;
       _started = true;
     });
     final ok = await _mic.start();
@@ -299,6 +319,7 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       revealed: _revealed,
       currentAyah: _current,
       match: _match,
+      onRestart: _restart,
       note: _note,
       recording: _mic.isRecording,
       busy: _busy,

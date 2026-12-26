@@ -47,11 +47,15 @@ class RecitationView extends StatelessWidget {
     this.currentAyah = 0,
     this.match,
     this.tajweed = false,
+    this.onRestart,
   });
 
   /// Whether the recogniser on the phone is the Quran Lab one (55.5 MB, once)
   /// rather than the sherpa model (34 MB). The card says which is coming down.
   final bool tajweed;
+
+  /// Starts the surah over, offered once its last ayah has been recited.
+  final VoidCallback? onRestart;
 
   /// The ayat the reader has recited, by index.
   final Set<int> revealed;
@@ -138,7 +142,14 @@ class RecitationView extends StatelessWidget {
             onStart: onStartRecite ?? () {},
           ),
         ),
-        if (started) _AyahBar(current: currentAyah, total: list.length, match: match, heard: heard),
+        if (started)
+          _AyahBar(
+            current: currentAyah,
+            total: list.length,
+            finished: revealed.contains(list.length - 1),
+            match: match,
+            onRestart: onRestart,
+          ),
       ],
     );
   }
@@ -304,28 +315,38 @@ class _ResultBar extends StatelessWidget {
 /// The counter he sees: about the ayah he is on, not words across a page.
 class _AyahBar extends StatelessWidget {
   const _AyahBar(
-      {required this.current, required this.total, this.match, this.heard});
+      {required this.current,
+      required this.total,
+      required this.finished,
+      this.match,
+      this.onRestart});
 
   final int current;
   final int total;
   final AyahMatch? match;
-  final String? heard;
+  final bool finished;
+  final VoidCallback? onRestart;
 
   @override
   Widget build(BuildContext context) {
     final m = match;
-    final line = m == null
-        ? null
-        : (m.matched
-            ? 'سمعتها — الآية اللي بعدها'
-            : 'مش سامعها كاملة (${m.covered} من ${m.total} كلمة). أعد الآية دي.');
+    final line = finished
+        ? 'خلّصت السورة، ما شاء الله.'
+        : m == null
+            ? null
+            : (m.matched
+                ? 'سمعتها — الآية اللي بعدها'
+                : 'مش سامعها كاملة (${_arabicDigits('${m.covered}')} من '
+                    '${_arabicDigits('${m.total}')} كلمة). أعد الآية دي.');
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       color: AppColors.cardDark,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('الآية ${current + 1} من $total',
+          Text(
+              'الآية ${_arabicDigits('${current + 1}')} من '
+              '${_arabicDigits('$total')}',
               textDirection: TextDirection.rtl,
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
@@ -341,6 +362,8 @@ class _AyahBar extends StatelessWidget {
                       fontSize: 11,
                       color: AppColors.textSecondary)),
             ),
+          if (finished && onRestart != null)
+            TextButton(onPressed: onRestart, child: const Text('من الأول')),
         ],
       ),
     );

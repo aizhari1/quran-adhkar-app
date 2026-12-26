@@ -160,8 +160,13 @@ class AyahOverlayService : Service() {
         ayat: List<QuranData.Ayah>,
         daily: Boolean = false,
         remember: Boolean = true,
+        peek: Int? = null,
     ) {
-        val index = if (daily) dailyIndex(ayat.size) else Math.floorMod(position, ayat.size)
+        val index = peek
+            ?: if (daily) dailyIndex(ayat.size) else Math.floorMod(position, ayat.size)
+        // Turning pages from آية اليوم only looks around: it does not move the
+        // reader's own place in the mushaf.
+        val browsing = daily || peek != null
         val ayah = ayat[index]
         currentRoute = "/ayah?surah=${ayah.surah}&ayah=${ayah.number}"
         if (daily && remember) prefs.edit().putString(KEY_DAILY_DAY, today()).apply()
@@ -172,7 +177,7 @@ class AyahOverlayService : Service() {
         val top = row()
         top.addView(button("قريتها", filled = true) {
             markRead(ayah)
-            if (!daily) position = (index + 1) % ayat.size
+            if (!browsing) position = (index + 1) % ayat.size
             hideAyah()
         })
         top.addView(button("بعدين") { hideAyah() })
@@ -212,12 +217,12 @@ class AyahOverlayService : Service() {
         card.addView(rule())
 
         val bottom = row()
-        if (!daily) bottom.addView(button("السابقة") { move(ayat, -1) })
+        bottom.addView(button("السابقة") { move(ayat, index, -1, browsing) })
         bottom.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         bottom.addView(button("مشاركة") { share(ayah) })
         bottom.addView(button("افتحها") { openApp() })
         bottom.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        if (!daily) bottom.addView(button("التالية") { move(ayat, 1) })
+        bottom.addView(button("التالية") { move(ayat, index, 1, browsing) })
         card.addView(bottom)
 
         attach(card)
@@ -236,10 +241,11 @@ class AyahOverlayService : Service() {
         attach(card)
     }
 
-    private fun move(ayat: List<QuranData.Ayah>, delta: Int) {
-        position = Math.floorMod(position + delta, ayat.size)
+    private fun move(ayat: List<QuranData.Ayah>, from: Int, delta: Int, browsing: Boolean) {
+        val next = Math.floorMod(from + delta, ayat.size)
+        if (!browsing) position = next
         hideAyah()
-        drawAyah(ayat)
+        drawAyah(ayat, peek = if (browsing) next else null)
     }
 
     private fun markRead(ayah: QuranData.Ayah) {
@@ -450,7 +456,7 @@ class AyahOverlayService : Service() {
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            manager.set(AlarmManager.RTC_WAKEUP, best, pending)
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, best, pending)
         }
     }
 

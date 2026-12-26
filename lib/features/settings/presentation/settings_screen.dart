@@ -659,6 +659,7 @@ class _DuhaTileState extends State<_DuhaTile> {
   bool _on = false;
   int _minutes = 30;
   bool _busy = true;
+  bool _needsPermission = false;
 
   @override
   void initState() {
@@ -677,16 +678,28 @@ class _DuhaTileState extends State<_DuhaTile> {
   Future<void> _toggle(bool on) async {
     setState(() => _busy = true);
     try {
-      if (on && !await NotificationService().requestPermission()) {
-        if (mounted)
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('اسمح بالإشعارات عشان التذكير يشتغل')));
-        return;
+      if (on) {
+        final allowed = await NotificationService().requestPermission();
+        if (!allowed) {
+          // A switch that refuses silently reads as a broken switch: say what
+          // is missing and offer the screen that fixes it.
+          if (mounted) {
+            setState(() {
+              _needsPermission = true;
+              _busy = false;
+            });
+          }
+          return;
+        }
       }
       final p = await SharedPreferences.getInstance();
       await p.setBool(_key, on);
       await refreshNativePrayerSchedule();
-      if (mounted) setState(() => _on = on);
+      if (mounted)
+        setState(() {
+          _on = on;
+          _needsPermission = false;
+        });
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -725,10 +738,32 @@ class _DuhaTileState extends State<_DuhaTile> {
             title: const Text('تذكير صلاة الضحى'),
             subtitle: Text(widget.globallyEnabled
                 ? 'إشعار بعد الشروق بـ$_minutes دقيقة، وبيتجاهل نفسه لو الوقت عدّى الظهر.'
-                : 'فعّل الإشعارات من الإعدادات الأول.'),
-            value: _on && widget.globallyEnabled,
-            onChanged: _busy || !widget.globallyEnabled ? null : _toggle,
+                : 'الإشعارات مقفولة للتطبيق. افتحها من الزرار اللي تحت.'),
+            value: _on,
+            onChanged: _busy ? null : _toggle,
           ),
+          if (_needsPermission || !widget.globallyEnabled)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(children: [
+                Expanded(
+                  child: Text('التذكير محتاج إذن الإشعارات، وهو مقفول للتطبيق دلوقتي.',
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 11.5,
+                          height: 1.6,
+                          color: AppColors.mutedGold)),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    await WakeGrants.openNotificationSettings();
+                    if (mounted) setState(() => _needsPermission = true);
+                  },
+                  child: const Text('افتح الإعداد'),
+                ),
+              ]),
+            ),
           if (_on)
             ListTile(
               title: const Text('وقت التذكير'),

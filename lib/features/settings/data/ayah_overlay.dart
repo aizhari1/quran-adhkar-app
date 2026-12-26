@@ -122,6 +122,11 @@ class WakeGrants {
   static Future<void> requestBatteryExemption() =>
       _channel.invokeMethod('requestBattery');
 
+  /// Opens this app's own notification settings, where a refused permission
+  /// can be turned back on.
+  static Future<void> openNotificationSettings() =>
+      _channel.invokeMethod('openNotificationSettings');
+
   /// Opens the ColorOS autostart page when the phone has one. False means the
   /// page is not there and the written path has to be followed by hand.
   static Future<bool> openAutoStart() async =>

@@ -59,6 +59,11 @@ class _GrantBannerState extends State<GrantBanner> {
     await prefs.setBool('grants_walked_through', true);
     if (!mounted) return;
     await Future<void>.delayed(const Duration(milliseconds: 900));
+    // The exact-alarm grant is the one that decides whether the alarm is on
+    // time at all, so the app asks the system for it before it shows the list.
+    try {
+      if (!await WakeGrants.exactAlarms()) await WakeGrants.requestExactAlarms();
+    } catch (_) {}
     if (!mounted) return;
     await context.push('/grants');
     _read();

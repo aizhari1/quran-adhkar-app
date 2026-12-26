@@ -63,6 +63,12 @@ android {
         buildConfigField "String", "QURANLAB_KEY", "\"${quranLabKey}\""
     }
 
+    // The Quran Lab key reaches the app as a BuildConfig field, and AGP 8
+    // keeps that feature off unless it is asked for.
+    buildFeatures {
+        buildConfig = true
+    }
+
     lint {
         checkReleaseBuilds false
         abortOnError false

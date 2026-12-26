@@ -43,7 +43,19 @@ class RecitationView extends StatelessWidget {
     this.onRetry,
     this.started = false,
     this.onStartRecite,
+    this.revealed = const <int>{},
+    this.currentAyah = 0,
+    this.match,
   });
+
+  /// The ayat the reader has recited, by index.
+  final Set<int> revealed;
+
+  /// The ayah he is on now.
+  final int currentAyah;
+
+  /// What the model made of the last attempt, when there was one.
+  final AyahMatch? match;
 
   /// Whether the reader has begun: the printed page is blank until he does.
   final bool started;
@@ -111,31 +123,15 @@ class RecitationView extends StatelessWidget {
             surah: surah,
             ayahs: list,
             firstAyah: 1,
-            revealed: _revealed(list),
+            revealed: revealed,
             started: started,
             listening: recording,
             onStart: onStartRecite ?? () {},
           ),
         ),
-        if (score != null) _ResultBar(score: score!, heard: heard),
+        if (started) _AyahBar(current: currentAyah, total: list.length, match: match, heard: heard),
       ],
     );
-  }
-
-  /// An ayah counts as revealed once any of its words was heard in place: the
-  /// page fills ayah by ayah, never word by word over the print.
-  Set<int> _revealed(List<String> list) {
-    final s = score;
-    if (s == null) return const <int>{};
-    var cursor = 0;
-    final out = <int>{};
-    for (var i = 0; i < list.length; i++) {
-      final n = list[i].split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
-      final slice = s.words.skip(cursor).take(n);
-      cursor += n;
-      if (slice.any((w) => w.status == WordStatus.matched)) out.add(i);
-    }
-    return out;
   }
 
   Widget _modelCard() {
@@ -289,6 +285,52 @@ class _ResultBar extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// The counter he sees: about the ayah he is on, not words across a page.
+class _AyahBar extends StatelessWidget {
+  const _AyahBar(
+      {required this.current, required this.total, this.match, this.heard});
+
+  final int current;
+  final int total;
+  final AyahMatch? match;
+  final String? heard;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = match;
+    final line = m == null
+        ? null
+        : (m.matched
+            ? 'سمعتها — الآية اللي بعدها'
+            : 'مش سامعها كاملة (${m.covered} من ${m.total} كلمة). أعد الآية دي.');
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      color: AppColors.cardDark,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('الآية ${current + 1} من $total',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 12,
+                  color: AppColors.mutedGold)),
+          if (line != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(line,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 11,
+                      color: AppColors.textSecondary)),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _EmptyPage extends StatelessWidget {

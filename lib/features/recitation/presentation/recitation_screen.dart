@@ -48,6 +48,9 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
   final MicCapture _mic = MicCapture();
   RecitationScore? _score;
   String? _heard;
+  int _current = 0;
+  final Set<int> _revealed = <int>{};
+  AyahMatch? _match;
   bool _busy = false;
   bool _started = false;
   String? _note;
@@ -127,12 +130,23 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       await RecitationEngine.instance.ensureLoaded();
       final text = RecitationEngine.instance.transcribe(samples);
       final ayahs = await ref.read(surahAyahsProvider(widget.surah).future);
-      final joined = ayahs.join(' ');
-      final score = scoreRecitation(ayah: joined, heard: text);
+      if (ayahs.isEmpty) {
+        if (mounted) setState(() => _busy = false);
+        return;
+      }
+      final at = _current.clamp(0, ayahs.length - 1);
+      // One ayah at a time: the model is asked about this ayah only, and
+      // nothing else is judged.
+      final match = matchAyah(ayah: ayahs[at], heard: text);
       if (!mounted) return;
       setState(() {
-        _score = score;
+        _match = match;
         _heard = text.trim();
+        _score = null;
+        if (match.matched) {
+          _revealed.add(at);
+          if (at + 1 < ayahs.length) _current = at + 1;
+        }
         _busy = false;
       });
     } catch (error) {
@@ -158,6 +172,9 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       total: _total,
       score: _score,
       heard: _heard,
+      revealed: _revealed,
+      currentAyah: _current,
+      match: _match,
       note: _note,
       recording: _mic.isRecording,
       busy: _busy,

@@ -171,6 +171,46 @@ void main() {
         'recitation_page_mid_390');
   });
 
+  testWidgets('one ayah heard', (tester) async {
+    await shoot(
+        tester,
+        RecitationView(
+          surahName: 'الفاتحة',
+          surah: 1,
+          ayahs: fatiha,
+          phase: RecitationPhase.ready,
+          started: true,
+          onStart: _noop,
+          onStop: _noop,
+          onStartRecite: _noop,
+          revealed: const {0, 1},
+          currentAyah: 2,
+          heard: 'الحمد لله رب العالمين',
+          match: const AyahMatch(matched: true, covered: 5, total: 5),
+        ),
+        'recitation_ayah_matched_390');
+  });
+
+  testWidgets('one ayah not heard', (tester) async {
+    await shoot(
+        tester,
+        RecitationView(
+          surahName: 'الفاتحة',
+          surah: 1,
+          ayahs: fatiha,
+          phase: RecitationPhase.ready,
+          started: true,
+          onStart: _noop,
+          onStop: _noop,
+          onStartRecite: _noop,
+          revealed: const {0},
+          currentAyah: 1,
+          heard: 'الحمد',
+          match: const AyahMatch(matched: false, covered: 1, total: 5),
+        ),
+        'recitation_ayah_failed_390');
+  });
+
   testWidgets('the whole page, fully recited', (tester) async {
     await shoot(
         tester,

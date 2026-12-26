@@ -164,3 +164,42 @@ RecitationScore scoreRecitation({
   }
   return RecitationScore(words);
 }
+
+/// Whether what was heard is this ayah, when the ayah is the only thing the
+/// model is asked about.
+///
+/// One ayah at a time is the honest unit for this model: asked about a whole
+/// page it answers with a partial transcript that mixes ayat, but asked about
+/// one ayah it either hears it or does not. The test is coverage — how much of
+/// this ayah's own words came back in order — not a score out of ten.
+class AyahMatch {
+  const AyahMatch({required this.matched, required this.covered, required this.total});
+
+  /// True when the ayah was heard well enough to count as recited.
+  final bool matched;
+
+  /// Words of the ayah that came back in order.
+  final int covered;
+
+  /// Words in the ayah.
+  final int total;
+
+  int get percent => total == 0 ? 0 : ((covered * 100) / total).round();
+}
+
+/// The share of an ayah's words that must come back in order for the ayah to
+/// count as recited. Four in five: a listener who drops a word or two is
+/// reciting it, and a listener reciting a different ayah gets nowhere near it.
+const double kAyahCoverage = 0.8;
+
+AyahMatch matchAyah({required String ayah, required String heard}) {
+  final score = scoreRecitation(ayah: ayah, heard: heard);
+  final total = score.words.length;
+  if (total == 0) return const AyahMatch(matched: false, covered: 0, total: 0);
+  final covered = score.matched;
+  return AyahMatch(
+    matched: covered / total >= kAyahCoverage,
+    covered: covered,
+    total: total,
+  );
+}

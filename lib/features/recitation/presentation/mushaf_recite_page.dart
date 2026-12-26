@@ -72,7 +72,10 @@ class MushafRecitePage extends StatelessWidget {
                     right: w * 0.115,
                     top: span == null ? h * 0.115 : span[0] * h,
                     bottom: span == null ? h * 0.10 : (1 - span[1]) * h,
-                    child: Container(color: const Color(0xFFFBF9F1)),
+                    // The page's own paper, not the app's cream: an empty
+                    // column has to read as this page unprinted, not as a box
+                    // laid over it.
+                    child: Container(color: const Color(0xFFFFFDF8)),
                   ),
                   if (started && bands.isNotEmpty)
                     ClipPath(

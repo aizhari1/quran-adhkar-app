@@ -107,10 +107,12 @@ class _BlankLeaf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Positioned(
-        left: width * 0.075,
-        right: width * 0.075,
-        top: height * 0.055,
-        bottom: height * 0.075,
+        // Inside the printed frame: the ornament stays visible all round, and
+        // only the text column is blanked.
+        left: width * 0.115,
+        right: width * 0.115,
+        top: height * 0.10,
+        bottom: height * 0.115,
         child: Container(
           decoration: BoxDecoration(
             color: const Color(0xFFFBF9F1),

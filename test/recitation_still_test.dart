@@ -67,6 +67,18 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
+    // The plate is a bundled image and the line map is loaded from an asset:
+    // both are asynchronous, and a golden shot before they land is a picture of
+    // an empty screen.
+    await tester.runAsync(() async {
+      await precacheImage(
+          const AssetImage('assets/mushaf/p1.webp'),
+          tester.element(find.byType(MaterialApp)));
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    });
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+    }
     expect(tester.takeException(), isNull);
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));

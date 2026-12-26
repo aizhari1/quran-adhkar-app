@@ -53,6 +53,7 @@ flutter:
     - assets/adhan/
     - assets/hadith/
     - assets/hadith/books/
+    - assets/hadith/other/
     - assets/asma/
     - assets/seerah/
     - assets/qasas/

@@ -8,16 +8,28 @@
 library;
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../data/mic_capture.dart';
 import '../data/model_store.dart';
 import '../data/recitation_engine.dart';
 import '../data/recitation_scorer.dart';
+import '../data/tajweed_engine.dart';
+import '../data/tajweed_match.dart';
 import 'recitation_view.dart';
+
+/// The Quran Lab recogniser is off unless the build turns it on, and the
+/// sherpa model stays the live path until the new one is seen working.
+const bool kTajweedV4 = bool.fromEnvironment('TAJWEED_V4');
+
+/// Set once the new model has been opened on this phone.
+const String _kTajweedReady = 'recitation.tajweed_ready';
 
 /// The ayahs of one surah, in order, from the bundled text.
 final surahAyahsProvider =
@@ -58,6 +70,10 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
   RecitationPhase _phase = RecitationPhase.checking;
   int _received = 0;
   int _total = RecitationModel.modelBytes;
+  bool _tajweed = false;
+
+  /// The Quran Lab model is 55.5 MB over the network.
+  static const int _tajweedBytes = 55 * 1000 * 1000;
 
   @override
   void initState() {
@@ -66,6 +82,26 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
   }
 
   Future<void> _checkModel() async {
+    if (kTajweedV4) {
+      var available = false;
+      try {
+        available = await TajweedEngine.instance.available();
+      } catch (_) {}
+      if (available) {
+        var opened = false;
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          opened = prefs.getBool(_kTajweedReady) ?? false;
+        } catch (_) {}
+        if (!mounted) return;
+        setState(() {
+          _tajweed = true;
+          _total = _tajweedBytes;
+          _phase = opened ? RecitationPhase.ready : RecitationPhase.absent;
+        });
+        return;
+      }
+    }
     var ready = false;
     try {
       ready = await RecitationModel.isReady();
@@ -75,6 +111,36 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
   }
 
   Future<void> _download() async {
+    if (_tajweed) {
+      setState(() {
+        _phase = RecitationPhase.downloading;
+        _received = 0;
+        _total = _tajweedBytes;
+        _note = null;
+      });
+      try {
+        await TajweedEngine.instance.prepare(onProgress: (done, total) {
+          if (!mounted) return;
+          setState(() {
+            _received = done;
+            if (total > 0) _total = total;
+          });
+        });
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setBool(_kTajweedReady, true);
+        } catch (_) {}
+        if (!mounted) return;
+        setState(() => _phase = RecitationPhase.ready);
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _phase = RecitationPhase.failed;
+          _note = 'التنزيل ما كمّلش. اللي نزل محفوظ، والتنزيل بيكمّل من مكانه.';
+        });
+      }
+      return;
+    }
     setState(() {
       _phase = RecitationPhase.downloading;
       _received = 0;
@@ -126,6 +192,10 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
     final samples = await _mic.stop();
     if (!mounted) return;
     setState(() => _busy = true);
+    if (_tajweed) {
+      await _stopTajweed(samples);
+      return;
+    }
     try {
       await RecitationEngine.instance.ensureLoaded();
       final text = RecitationEngine.instance.transcribe(samples);
@@ -158,6 +228,47 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
     }
   }
 
+  /// The new path: the sounds the model heard, against the ayah's expected
+  /// sounds. What is said back is what was heard, never a ruling.
+  Future<void> _stopTajweed(Float32List samples) async {
+    try {
+      final ayahs = await ref.read(surahAyahsProvider(widget.surah).future);
+      if (ayahs.isEmpty) {
+        if (mounted) setState(() => _busy = false);
+        return;
+      }
+      final at = _current.clamp(0, ayahs.length - 1);
+      final heard = await TajweedEngine.instance.recognize(samples);
+      final expected = await TajweedEngine.instance
+          .units(surah: widget.surah, ayah: at + 1);
+      final match = matchUnits(
+        expected: expected.units,
+        heard: heard.map((t) => t.id).toList(growable: false),
+        wordBar: expected.wordBar,
+      );
+      if (!mounted) return;
+      setState(() {
+        _match = match;
+        _heard = null;
+        _score = null;
+        _note = null;
+        if (match.matched) {
+          _revealed.add(at);
+          if (at + 1 < ayahs.length) _current = at + 1;
+        }
+        _busy = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _note = error is TajweedUnavailable && error.code == 'needs_connection'
+            ? 'المستمع محتاج نت مرة واحدة عشان يفتح. وصّل النت وجرّب تاني.'
+            : 'المستمع ما قدرش يسمع الجولة دي. جرّب تاني.';
+        _busy = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ayahs = ref.watch(surahAyahsProvider(widget.surah));
@@ -182,6 +293,7 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       onStop: _stop,
       onDownload: _download,
       onRetry: _download,
+      tajweed: _tajweed,
     );
   }
 }

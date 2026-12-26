@@ -46,7 +46,12 @@ class RecitationView extends StatelessWidget {
     this.revealed = const <int>{},
     this.currentAyah = 0,
     this.match,
+    this.tajweed = false,
   });
+
+  /// Whether the recogniser on the phone is the Quran Lab one (55.5 MB, once)
+  /// rather than the sherpa model (34 MB). The card says which is coming down.
+  final bool tajweed;
 
   /// The ayat the reader has recited, by index.
   final Set<int> revealed;
@@ -142,12 +147,16 @@ class RecitationView extends StatelessWidget {
         return const SizedBox(height: 4);
       case RecitationPhase.absent:
         return _card(
-          title: 'مستمع التلاوة لسه مش على التليفون',
-          body:
-              'النموذج ٣٤ ميجا، بيتنزّل مرة واحدة على تليفونك، وبعدها بيشتغل من غير نت.',
+          title: tajweed
+              ? 'المستمع الجديد لسه مش على التليفون'
+              : 'مستمع التلاوة لسه مش على التليفون',
+          body: tajweed
+              ? 'النموذج ٥٥.٥ ميجا، بيتنزّل مرة واحدة على تليفونك، وبعدها بيشتغل من غير نت. '
+                  'لحد ما ينزل، زرار «اقرأ» واقف لأن المستمع مش جاهز، مش لأنه عطلان.'
+              : 'النموذج ٣٤ ميجا، بيتنزّل مرة واحدة على تليفونك، وبعدها بيشتغل من غير نت.',
           action: FilledButton(
             onPressed: onDownload,
-            child: const Text('نزّل النموذج (٣٤ ميجا)'),
+            child: Text(tajweed ? 'نزّل المستمع (٥٥.٥ ميجا)' : 'نزّل النموذج (٣٤ ميجا)'),
           ),
         );
       case RecitationPhase.downloading:

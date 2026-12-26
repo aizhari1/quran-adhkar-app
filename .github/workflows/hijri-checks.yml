@@ -153,6 +153,9 @@ jobs:
       - name: Render the recitation screen
         run: flutter test --update-goldens test/recitation_still_test.dart
 
+      - name: The sound-by-sound comparison
+        run: flutter test test/tajweed_match_test.dart
+
       - name: Upload the stills
         if: always()
         uses: actions/upload-artifact@v4

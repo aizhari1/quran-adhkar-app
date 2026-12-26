@@ -84,6 +84,35 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
   }
 
+  testWidgets('the new recogniser, not on the phone yet', (tester) async {
+    await shoot(
+        tester,
+        const RecitationView(
+          surahName: 'الفاتحة',
+          ayahs: <String>[],
+          phase: RecitationPhase.absent,
+          tajweed: true,
+          total: 55500000,
+          onDownload: _noop,
+        ),
+        'recitation_tajweed_absent_390');
+  });
+
+  testWidgets('the new recogniser downloading', (tester) async {
+    await shoot(
+        tester,
+        const RecitationView(
+          surahName: 'الفاتحة',
+          ayahs: <String>[],
+          phase: RecitationPhase.downloading,
+          tajweed: true,
+          received: 20114500,
+          total: 55500000,
+          onDownload: _noop,
+        ),
+        'recitation_tajweed_downloading_390');
+  });
+
   testWidgets('before the model is on the phone', (tester) async {
     await shoot(
         tester,

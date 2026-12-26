@@ -42,6 +42,10 @@ internal object PrayerSchedule {
             }.sortedBy { it.at }
         } catch (_: Exception) { emptyList() }
     }
+    /// The five prayers, without sunrise. Sunrise is on the card, but it is not
+    /// a prayer: no adhan belongs to it and no reminder before it.
+    fun prayed(context: Context) = read(context).filter { names.containsKey(it.key) }
+
     fun dayKey(at: Long) = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date(at))
     fun timeLabel(at: Long): String {
         val cal = Calendar.getInstance().apply { timeInMillis = at }
@@ -51,6 +55,15 @@ internal object PrayerSchedule {
         val time = "$hour:$min".map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")
         return "\u2066$time\u2069 $suffix"
     }
+    fun openAyah(context: Context, surah: Int, ayah: Int): PendingIntent =
+        PendingIntent.getActivity(context, 7811,
+            Intent(context, MainActivity::class.java).apply {
+                action = Intent.ACTION_VIEW
+                data = Uri.parse("/ayah?surah=$surah&ayah=$ayah")
+                putExtra("route", "/ayah?surah=$surah&ayah=$ayah")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
     fun openPrayer(context: Context): PendingIntent = PendingIntent.getActivity(context, 7802,
         Intent(context, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW

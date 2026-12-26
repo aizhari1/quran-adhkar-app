@@ -465,7 +465,7 @@ class AdhanService : Service() {
             if (!prefs.getBoolean("flutter.adhan_sound_on", false)) return
             val voice = prefs.getString("flutter.adhan_voice_url", null) ?: return
             val now = System.currentTimeMillis()
-            val next = PrayerSchedule.read(context).firstOrNull {
+            val next = PrayerSchedule.prayed(context).firstOrNull {
                 it.at > now && prefs.getBoolean("flutter.adhan_on_${it.key}", true)
             } ?: return
             val url = if (next.key == "fajr") prefs.getString("flutter.adhan_fajr_url", voice) else voice

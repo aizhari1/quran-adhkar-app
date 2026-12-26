@@ -293,6 +293,7 @@ class SettingsScreen extends ConsumerWidget {
           const _ReminderSoundTile(),
           if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
             _PrayerAdvanceTile(globallyEnabled: s.notificationsEnabled),
+            _DuhaTile(globallyEnabled: s.notificationsEnabled),
           ListTile(
             title: const Text('الأذان في وقته (أوبو)'),
             subtitle: const Text('التشغيل التلقائي والبطارية، مرة واحدة'),
@@ -547,7 +548,10 @@ class _PrayerAdvanceTile extends StatefulWidget {
 
 class _PrayerAdvanceTileState extends State<_PrayerAdvanceTile> {
   static const _key = 'prayer_advance_enabled';
+  static const _minutesKey = 'prayer_advance_minutes';
+  static const _choices = [10, 15, 20, 30, 45, 60];
   bool _enabled = false;
+  int _minutes = 15;
   bool _busy = true;
 
   @override
@@ -557,6 +561,8 @@ class _PrayerAdvanceTileState extends State<_PrayerAdvanceTile> {
       if (mounted)
         setState(() {
           _enabled = prefs.getBool(_key) ?? false;
+          final m = prefs.getInt(_minutesKey) ?? 15;
+          _minutes = _choices.contains(m) ? m : 15;
           _busy = false;
         });
     });
@@ -588,14 +594,149 @@ class _PrayerAdvanceTileState extends State<_PrayerAdvanceTile> {
     }
   }
 
+  Future<void> _pickMinutes() async {
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final m in _choices)
+              ListTile(
+                title: Text('قبل الصلاة بـ$m دقيقة'),
+                trailing: m == _minutes
+                    ? Icon(Icons.check, color: AppColors.mutedGold, size: 18)
+                    : null,
+                onTap: () => Navigator.of(context).pop(m),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null) return;
+    final p = await SharedPreferences.getInstance();
+    await p.setInt(_minutesKey, picked);
+    await refreshNativePrayerSchedule();
+    if (mounted) setState(() => _minutes = picked);
+  }
+
   @override
-  Widget build(BuildContext context) => SwitchListTile(
-        title: const Text('تذكير قبل الصلاة بـ١٠ دقايق'),
-        subtitle: Text(widget.globallyEnabled
-            ? 'للصلوات اللي اخترتها في إعدادات الأذان. ممكن يوصل متأخر حسب إعدادات الموبايل.'
-            : 'فعّل الإشعارات من الإعدادات الأول.'),
-        value: _enabled && widget.globallyEnabled,
-        onChanged: _busy || !widget.globallyEnabled ? null : _toggle,
+  Widget build(BuildContext context) => Column(
+        children: [
+          SwitchListTile(
+            title: Text('تذكير قبل الصلاة بـ$_minutes دقيقة'),
+            subtitle: Text(widget.globallyEnabled
+                ? 'للصلوات اللي اخترتها في إعدادات الأذان. ممكن يوصل متأخر حسب إعدادات الموبايل.'
+                : 'فعّل الإشعارات من الإعدادات الأول.'),
+            value: _enabled && widget.globallyEnabled,
+            onChanged: _busy || !widget.globallyEnabled ? null : _toggle,
+          ),
+          if (_enabled)
+            ListTile(
+              title: const Text('مدة التذكير'),
+              subtitle: Text('$_minutes دقيقة قبل الصلاة'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: _pickMinutes,
+            ),
+        ],
+      );
+}
+
+/// صلاة الضحى: a reminder inside the app's own window, from a set time after
+/// sunrise until dhuhr. It is not an adhan and it never plays one.
+class _DuhaTile extends StatefulWidget {
+  const _DuhaTile({required this.globallyEnabled});
+  final bool globallyEnabled;
+
+  @override
+  State<_DuhaTile> createState() => _DuhaTileState();
+}
+
+class _DuhaTileState extends State<_DuhaTile> {
+  static const _key = 'duha_reminder_enabled';
+  static const _minutesKey = 'duha_after_sunrise_minutes';
+  static const _choices = [20, 30, 45, 60, 90];
+  bool _on = false;
+  int _minutes = 30;
+  bool _busy = true;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted)
+        setState(() {
+          _on = p.getBool(_key) ?? false;
+          final m = p.getInt(_minutesKey) ?? 30;
+          _minutes = _choices.contains(m) ? m : 30;
+          _busy = false;
+        });
+    });
+  }
+
+  Future<void> _toggle(bool on) async {
+    setState(() => _busy = true);
+    try {
+      if (on && !await NotificationService().requestPermission()) {
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('اسمح بالإشعارات عشان التذكير يشتغل')));
+        return;
+      }
+      final p = await SharedPreferences.getInstance();
+      await p.setBool(_key, on);
+      await refreshNativePrayerSchedule();
+      if (mounted) setState(() => _on = on);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _pickMinutes() async {
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final m in _choices)
+              ListTile(
+                title: Text('بعد الشروق بـ$m دقيقة'),
+                trailing: m == _minutes
+                    ? Icon(Icons.check, color: AppColors.mutedGold, size: 18)
+                    : null,
+                onTap: () => Navigator.of(context).pop(m),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null) return;
+    final p = await SharedPreferences.getInstance();
+    await p.setInt(_minutesKey, picked);
+    await refreshNativePrayerSchedule();
+    if (mounted) setState(() => _minutes = picked);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          SwitchListTile(
+            title: const Text('تذكير صلاة الضحى'),
+            subtitle: Text(widget.globallyEnabled
+                ? 'إشعار بعد الشروق بـ$_minutes دقيقة، وبيتجاهل نفسه لو الوقت عدّى الظهر.'
+                : 'فعّل الإشعارات من الإعدادات الأول.'),
+            value: _on && widget.globallyEnabled,
+            onChanged: _busy || !widget.globallyEnabled ? null : _toggle,
+          ),
+          if (_on)
+            ListTile(
+              title: const Text('وقت التذكير'),
+              subtitle: Text('بعد الشروق بـ$_minutes دقيقة'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: _pickMinutes,
+            ),
+        ],
       );
 }
 

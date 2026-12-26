@@ -22,7 +22,15 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.FrameLayout
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * The ayah at unlock. A foreground service is the only way to hear the unlock
@@ -32,6 +40,8 @@ import android.widget.TextView
 class AyahOverlayService : Service() {
 
     private var overlay: View? = null
+    private var loading = false
+    private val main = Handler(Looper.getMainLooper())
     private var unlocked = false
 
     private val unlockReceiver = object : BroadcastReceiver() {
@@ -449,6 +459,12 @@ class AyahOverlayService : Service() {
     companion object {
         private const val CHANNEL_ID = "ayah_overlay"
         private const val NOTIFICATION_ID = 4211
+        private const val KEY_POSITION = "flutter.unlock_ayah_position"
+        private const val KEY_TAFSIR = "flutter.unlock_ayah_tafsir"
+        private val PAPER = Color.parseColor("#F7F4EC")
+        private val INK = Color.parseColor("#0F2C24")
+        private val GREEN = Color.parseColor("#2E5E3E")
+        private val GOLD = Color.parseColor("#8A6A1F")
         const val ACTION_STOP = "com.example.quran_adhkar_app.STOP_AYAH_OVERLAY"
         const val ACTION_SHOW_SET = "com.example.quran_adhkar_app.SHOW_ADHKAR_SET"
         const val ACTION_SHOW_AYAH = "com.example.quran_adhkar_app.SHOW_AYAH_NOW"

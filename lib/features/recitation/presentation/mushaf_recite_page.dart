@@ -38,6 +38,20 @@ class MushafRecitePage extends StatelessWidget {
   final VoidCallback onStart;
   final int firstAyah;
 
+  /// Revealed ayat grouped by the printed band they sit on, in page order.
+  List<List<int>> _bands(AyahMap map) {
+    final order = <int, List<int>>{};
+    for (var i = 0; i < ayahs.length; i++) {
+      if (!revealed.contains(i)) continue;
+      final lines =
+          map.linesOf(page, AyahRef(surah: surah, ayah: firstAyah + i));
+      if (lines.isEmpty) continue;
+      order.putIfAbsent(lines.first, () => <int>[]).add(i);
+    }
+    final keys = order.keys.toList()..sort();
+    return [for (final k in keys) order[k]!];
+  }
+
   /// The vertical extent of the printed text column, from the page's own line
   /// bands: the leaf covers the lines and nothing else, so the frame and the
   /// surah header stay exactly where the print has them.
@@ -80,17 +94,17 @@ class MushafRecitePage extends StatelessWidget {
               if (started && map != null)
                 _Leaf(span: _textSpan(map), width: width, height: height),
               if (started && map != null)
-                for (var i = 0; i < ayahs.length; i++)
-                  if (revealed.contains(i))
-                    _RevealedAyah(
-                      map: map,
-                      page: page,
-                      surah: surah,
-                      ayah: firstAyah + i,
-                      text: ayahs[i],
-                      width: width,
-                      height: height,
-                    ),
+                for (final group in _bands(map))
+                  _RevealedBand(
+                    map: map,
+                    page: page,
+                    surah: surah,
+                    ayahs: ayahs,
+                    firstAyah: firstAyah,
+                    indexes: group,
+                    width: width,
+                    height: height,
+                  ),
               if (listening)
                 Positioned(
                   left: 0,
@@ -193,13 +207,17 @@ class _BlankLeaf extends StatelessWidget {
   }
 }
 
-class _RevealedAyah extends StatelessWidget {
-  const _RevealedAyah({
+/// One printed band with everything revealed on it. Two ayat that share a
+/// printed line share this band, so they are written side by side in the same
+/// order the page has them, not one on top of the other.
+class _RevealedBand extends StatelessWidget {
+  const _RevealedBand({
     required this.map,
     required this.page,
     required this.surah,
-    required this.ayah,
-    required this.text,
+    required this.ayahs,
+    required this.firstAyah,
+    required this.indexes,
     required this.width,
     required this.height,
   });
@@ -207,51 +225,53 @@ class _RevealedAyah extends StatelessWidget {
   final AyahMap map;
   final int page;
   final int surah;
-  final int ayah;
-  final String text;
+  final List<String> ayahs;
+  final int firstAyah;
+  final List<int> indexes;
   final double width;
   final double height;
 
   @override
   Widget build(BuildContext context) {
-    final lines = map.linesOf(page, AyahRef(surah: surah, ayah: ayah));
-    if (lines.isEmpty) {
-      // The ayah is printed on another page of the surah; there is no band to
-      // put it on, and writing it in the wrong place would be worse than not
-      // writing it here.
-      return const SizedBox.shrink();
-    }
+    final lines = map.linesOf(page, AyahRef(surah: surah, ayah: firstAyah + indexes.first));
+    if (lines.isEmpty) return const SizedBox.shrink();
     final top = map.bandOf(page, lines.first) ?? [0.0, 0.0];
     final bottom = map.bandOf(page, lines.last) ?? [0.0, 0.0];
     final y0 = top[0] * height;
     final y1 = bottom[1] * height;
     final bandHeight = (y1 - y0).clamp(18.0, height);
-    // The printed page keeps a margin inside the frame; the text is laid into
-    // the same column so it reads as written on the leaf, not floating over it.
-    final inset = width * 0.085;
+    final inset = width * 0.115;
     return Positioned(
       left: inset,
       right: inset,
       top: y0,
       height: bandHeight,
       child: ClipRect(
-        child: Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerEnd,
-            child: Text(
-              text,
-              textDirection: TextDirection.rtl,
-              maxLines: 3,
-              style: TextStyle(
-                fontFamily: AppTypography.quranFontFamily,
-                fontSize: bandHeight * 0.72,
-                height: 1.35,
-                color: AppColors.textPrimary,
+        child: Row(
+          textDirection: TextDirection.rtl,
+          children: [
+            for (final i in indexes)
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(
+                      ayahs[i],
+                      textDirection: TextDirection.rtl,
+                      maxLines: 2,
+                      style: TextStyle(
+                        fontFamily: AppTypography.quranFontFamily,
+                        fontSize: bandHeight * 0.70,
+                        height: 1.3,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
+          ],
         ),
       ),
     );

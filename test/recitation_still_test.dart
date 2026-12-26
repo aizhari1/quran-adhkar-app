@@ -51,6 +51,8 @@ Widget _wrap(Widget child) => MaterialApp(
       home: child,
     );
 
+void _noop() {}
+
 void main() {
   setUpAll(_loadFonts);
 
@@ -77,6 +79,7 @@ void main() {
           ayahs: <String>[],
           phase: RecitationPhase.absent,
           total: 36081762,
+          onDownload: _noop,
         ),
         'recitation_model_absent_390');
   });
@@ -90,6 +93,7 @@ void main() {
           phase: RecitationPhase.downloading,
           received: 12998246,
           total: 36081762,
+          onDownload: _noop,
         ),
         'recitation_model_downloading_390');
   });
@@ -101,6 +105,7 @@ void main() {
           surahName: 'الفاتحة',
           ayahs: <String>[],
           phase: RecitationPhase.ready,
+          onStart: _noop,
         ),
         'recitation_ready_390');
   });

@@ -125,13 +125,7 @@ void main() {
     final words = <RecitationWord>[];
     for (var i = 0; i < fatiha.length; i++) {
       for (final w in fatiha[i].split(' ')) {
-        words.add(RecitationWord(
-            expected: w,
-            status: perAyah[i] == WordStatus.matched
-                ? WordStatus.matched
-                : (w == fatiha[i].split(' ').first
-                    ? WordStatus.matched
-                    : WordStatus.missed)));
+        words.add(RecitationWord(expected: w, status: perAyah[i]));
       }
     }
     return RecitationScore(words);

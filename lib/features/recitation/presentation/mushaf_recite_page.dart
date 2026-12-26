@@ -74,6 +74,11 @@ class MushafRecitePage extends StatelessWidget {
                     height: height,
                     onStart: onStart,
                     span: map == null ? null : _textSpan(map)),
+              // Once he starts, the column stays a clean leaf: only the ayat he
+              // has recited are written on it, so the printed lines never peek
+              // out from under the text that replaces them.
+              if (started && map != null)
+                _Leaf(span: _textSpan(map), width: width, height: height),
               if (started && map != null)
                 for (var i = 0; i < ayahs.length; i++)
                   if (revealed.contains(i))
@@ -113,6 +118,23 @@ class MushafRecitePage extends StatelessWidget {
       },
     );
   }
+}
+
+/// The cream leaf over the printed text column, with nothing on it.
+class _Leaf extends StatelessWidget {
+  const _Leaf({required this.span, required this.width, required this.height});
+  final List<double>? span;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+        left: width * 0.115,
+        right: width * 0.115,
+        top: span == null ? height * 0.115 : span![0] * height,
+        bottom: span == null ? height * 0.10 : (1 - span![1]) * height,
+        child: Container(color: const Color(0xFFFBF9F1)),
+      );
 }
 
 /// The blank leaf: the page's own frame stays, the text area is covered, and
@@ -212,11 +234,7 @@ class _RevealedAyah extends StatelessWidget {
       right: inset,
       top: y0,
       height: bandHeight,
-      // The printed line under a revealed ayah is covered first: our text is
-      // written on a clean leaf, never over the print it replaces.
-      child: Container(
-        color: const Color(0xFFFBF9F1),
-        child: ClipRect(
+      child: ClipRect(
         child: Align(
           alignment: AlignmentDirectional.centerEnd,
           child: FittedBox(
@@ -225,7 +243,7 @@ class _RevealedAyah extends StatelessWidget {
             child: Text(
               text,
               textDirection: TextDirection.rtl,
-              maxLines: 2,
+              maxLines: 3,
               style: TextStyle(
                 fontFamily: AppTypography.quranFontFamily,
                 fontSize: bandHeight * 0.72,
@@ -234,7 +252,6 @@ class _RevealedAyah extends StatelessWidget {
               ),
             ),
           ),
-        ),
         ),
       ),
     );

@@ -44,6 +44,8 @@ class SectionsScreen extends ConsumerWidget {
       _Section('القبلة', 'اتّجاه الكعبة من موقعك', AppIcon.compass, '/qibla'),
       _Section('صلوات المدن', 'شهر كامل لكل مدينة تحفظها', AppIcon.calendar,
           '/cities-prayers'),
+      _Section('إمساكية رمضان', 'إمساك وإفطار لكل يوم في رمضان، بالهجري والميلادي',
+          AppIcon.moon, '/imsakiyya'),
     ]),
     _Group('الذكر', [
       _Section('الأذكار', 'الصباح والمساء وباقي الأبواب', AppIcon.adhkar,

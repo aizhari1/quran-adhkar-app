@@ -1,6 +1,7 @@
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jhijri/jHijri.dart';
 
 import '../../../core/format/arabic_numbers.dart';
@@ -15,6 +16,46 @@ import '../data/month_table.dart';
 ///
 /// Every time on this screen comes from the same calculation the day's own
 /// card uses, so a row here and the card on that day can never disagree.
+/// إمساكية رمضان: the month's table lives on its own screen, so this is the
+/// way in from the place a reader looks for prayer times.
+class _ImsakiyyaRow extends StatelessWidget {
+  const _ImsakiyyaRow({required this.city});
+  final String city;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+        child: GestureDetector(
+          onTap: () => context.push('/imsakiyya'),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            decoration: BoxDecoration(
+              color: AppColors.cardDark,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.deepEmerald.withOpacity(0.16)),
+            ),
+            child: Row(children: [
+              Expanded(
+                child: Text('إمساكية رمضان · $city',
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 13,
+                        color: AppColors.textPrimary)),
+              ),
+              Text('افتح',
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 11.5,
+                      color: AppColors.mutedGold)),
+              const SizedBox(width: 6),
+              Icon(Icons.chevron_left, size: 16, color: AppColors.mutedGold),
+            ]),
+          ),
+        ),
+      );
+}
+
 class CityPrayersScreen extends ConsumerStatefulWidget {
   const CityPrayersScreen({super.key, this.today});
 
@@ -99,6 +140,7 @@ class _CityPrayersScreenState extends ConsumerState<CityPrayersScreen> {
             onSelect: (c) => setState(() => _city = c),
             onAdd: () => _openAddCity(context, cities),
           ),
+          _ImsakiyyaRow(city: city.name),
           _MonthHeader(
             month: _month,
             onPrev: () => setState(

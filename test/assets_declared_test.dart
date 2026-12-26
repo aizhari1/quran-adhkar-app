@@ -43,6 +43,24 @@ List<String> _declared() {
 }
 
 void main() {
+  // The check above only sees paths written as string literals. A path that
+  // comes out of a JSON index — رياض الصالحين's asset does — slips past it, and
+  // the file is then silently absent from the bundle. Flutter includes only the
+  // files directly inside a declared directory, never a subdirectory, so every
+  // file on disk has to be covered by an entry that names its own directory.
+  test('every file under assets/ is inside a declared directory', () {
+    final declared = _declared().where((e) => e.endsWith('/')).toSet();
+    final missing = <String>[];
+    for (final entity in Directory('assets').listSync(recursive: true)) {
+      if (entity is! File) continue;
+      final path = entity.path.replaceAll(r'\\', '/');
+      final dir = path.substring(0, path.lastIndexOf('/') + 1);
+      if (!declared.contains(dir)) missing.add(path);
+    }
+    expect(missing, isEmpty,
+        reason: 'these files sit in a directory pubspec never declares');
+  });
+
   test('every asset the code loads is declared in pubspec', () {
     final declared = _declared();
     expect(declared, isNotEmpty, reason: 'no assets parsed out of pubspec');

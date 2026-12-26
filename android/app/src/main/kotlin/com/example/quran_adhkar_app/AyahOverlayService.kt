@@ -180,18 +180,25 @@ class AyahOverlayService : Service() {
             }
         }
 
+        // A card over the screen, not a page on it: the window is only as big
+        // as the card, so the apps behind it stay visible and usable.
+        val metrics = resources.displayMetrics
+        val width = (metrics.widthPixels * 0.86f).toInt()
         val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
+            width,
+            WindowManager.LayoutParams.WRAP_CONTENT,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             else
             @Suppress("DEPRECATION")
             WindowManager.LayoutParams.TYPE_SYSTEM_ALERT,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         )
+        params.gravity = Gravity.CENTER
         try {
             // The window itself carries no background; the card does. Setting
             // it on the window as well is what makes the panel solid instead of
@@ -202,15 +209,28 @@ class AyahOverlayService : Service() {
                 setColor(Color.parseColor("#0E120F"))
                 setStroke(2, Color.parseColor("#C5A46D"))
             })
+            // Tapping outside the card, or waiting, dismisses it: the card must
+            // never be something he has to fight to get out of.
+            card.setOnTouchListener { _, event ->
+                if (event.action == android.view.MotionEvent.ACTION_OUTSIDE) {
+                    hideAyah()
+                    true
+                } else false
+            }
             manager.addView(card, params)
             overlay = card
             unlocked = true
+            handler.removeCallbacksAndMessages(null)
+            handler.postDelayed({ hideAyah() }, 20_000)
         } catch (_: Exception) {
             overlay = null
         }
     }
 
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
     private fun hideAyah() {
+        handler.removeCallbacksAndMessages(null)
         val view = overlay ?: return
         try {
             (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(view)

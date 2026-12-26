@@ -38,6 +38,22 @@ class MushafRecitePage extends StatelessWidget {
   final VoidCallback onStart;
   final int firstAyah;
 
+  /// The vertical extent of the printed text column, from the page's own line
+  /// bands: the leaf covers the lines and nothing else, so the frame and the
+  /// surah header stay exactly where the print has them.
+  List<double>? _textSpan(AyahMap map) {
+    double? top;
+    double? bottom;
+    for (var line = 1; line <= 20; line++) {
+      final band = map.bandOf(page, line);
+      if (band == null) continue;
+      top = top == null ? band[0] : (band[0] < top ? band[0] : top);
+      bottom = bottom == null ? band[1] : (band[1] > bottom ? band[1] : bottom);
+    }
+    if (top == null || bottom == null) return null;
+    return [top, bottom];
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<AyahMap>(
@@ -53,7 +69,11 @@ class MushafRecitePage extends StatelessWidget {
               Image.asset('assets/mushaf/p$page.webp',
                   fit: BoxFit.contain, filterQuality: FilterQuality.medium),
               if (!started)
-                _BlankLeaf(width: width, height: height, onStart: onStart),
+                _BlankLeaf(
+                    width: width,
+                    height: height,
+                    onStart: onStart,
+                    span: map == null ? null : _textSpan(map)),
               if (started && map != null)
                 for (var i = 0; i < ayahs.length; i++)
                   if (revealed.contains(i))
@@ -99,20 +119,30 @@ class MushafRecitePage extends StatelessWidget {
 /// the only thing on it is the button that starts the recitation.
 class _BlankLeaf extends StatelessWidget {
   const _BlankLeaf(
-      {required this.width, required this.height, required this.onStart});
+      {required this.width,
+      required this.height,
+      required this.onStart,
+      this.span});
 
   final double width;
   final double height;
   final VoidCallback onStart;
 
+  /// The printed text column as fractions of the page height, when the page
+  /// data gives it.
+  final List<double>? span;
+
   @override
-  Widget build(BuildContext context) => Positioned(
+  Widget build(BuildContext context) {
+    final top = span == null ? height * 0.115 : span![0] * height;
+    final bottom = span == null ? height * 0.10 : (1 - span![1]) * height;
+    return Positioned(
         // Inside the printed frame: the ornament stays visible all round, and
         // only the text column is blanked.
         left: width * 0.115,
         right: width * 0.115,
-        top: height * 0.10,
-        bottom: height * 0.115,
+        top: top,
+        bottom: bottom,
         child: Container(
           decoration: BoxDecoration(
             color: const Color(0xFFFBF9F1),
@@ -138,6 +168,7 @@ class _BlankLeaf extends StatelessWidget {
           ),
         ),
       );
+  }
 }
 
 class _RevealedAyah extends StatelessWidget {

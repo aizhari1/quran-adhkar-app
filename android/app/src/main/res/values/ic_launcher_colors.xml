@@ -2,5 +2,5 @@
 <resources>
     <!-- The ground the artwork itself sits on: the deep green of the wordmark
          sheet, not a tint of it. -->
-    <color name="ic_launcher_background">#1C2216</color>
+    <color name="ic_launcher_background">#415A36</color>
 </resources>

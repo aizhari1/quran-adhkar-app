@@ -55,6 +55,7 @@ class MushafRecitePage extends StatelessWidget {
             w = h * plateAspect;
           }
           final bands = map == null ? const <Rect>[] : _bands(map);
+          final span = map == null ? null : _textSpan(map);
           return Center(
             child: SizedBox(
               width: w,
@@ -69,8 +70,8 @@ class MushafRecitePage extends StatelessWidget {
                   Positioned(
                     left: w * 0.115,
                     right: w * 0.115,
-                    top: h * 0.115,
-                    bottom: h * 0.10,
+                    top: span == null ? h * 0.115 : span[0] * h,
+                    bottom: span == null ? h * 0.10 : (1 - span[1]) * h,
                     child: Container(color: const Color(0xFFFBF9F1)),
                   ),
                   if (started && bands.isNotEmpty)
@@ -127,6 +128,22 @@ class MushafRecitePage extends StatelessWidget {
         });
       },
     );
+  }
+
+  /// The vertical extent of the printed text column, from the page's own line
+  /// bands: the leaf covers the lines only, so the frame and the surah header
+  /// stay exactly where the print has them.
+  List<double>? _textSpan(AyahMap map) {
+    double? top;
+    double? bottom;
+    for (var line = 1; line <= 20; line++) {
+      final band = map.bandOf(page, line);
+      if (band == null) continue;
+      top = top == null ? band[0] : (band[0] < top ? band[0] : top);
+      bottom = bottom == null ? band[1] : (band[1] > bottom ? band[1] : bottom);
+    }
+    if (top == null || bottom == null) return null;
+    return [top, bottom];
   }
 
   /// The printed lines to reveal, as rectangles in the plate's own fractions.

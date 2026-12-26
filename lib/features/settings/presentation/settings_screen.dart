@@ -1489,8 +1489,16 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
 
   Future<void> _test() async {
     if (!_canDraw) {
-      _say('مش هينفع أعرض الكارت من غير تصريح «الرسم فوق التطبيقات».');
-      return;
+      // Ask for the grant instead of only refusing: the card cannot be drawn
+      // without it, and a refusal he cannot act on is a dead end.
+      await AyahOverlay.requestOverlay();
+      if (!mounted) return;
+      final can = await AyahOverlay.canDraw();
+      if (mounted) setState(() => _canDraw = can);
+      if (!can) {
+        _say('الكارت محتاج تصريح «الرسم فوق التطبيقات». افتحه من الزرار اللي تحت.');
+        return;
+      }
     }
     await AyahOverlay.test();
   }
@@ -1513,6 +1521,31 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
           activeColor: AppColors.mutedGoldLight,
           onChanged: _toggle,
         ),
+        if (!_canDraw)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+            child: Row(children: [
+              Expanded(
+                child: Text(
+                    'كارت الآية مش هيظهر غير لما تدّي تصريح «الرسم فوق التطبيقات».',
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 11.5,
+                        height: 1.6,
+                        color: AppColors.mutedGold)),
+              ),
+              TextButton(
+                onPressed: () async {
+                  await AyahOverlay.requestOverlay();
+                  if (!mounted) return;
+                  final can = await AyahOverlay.canDraw();
+                  if (mounted) setState(() => _canDraw = can);
+                },
+                child: const Text('افتح التصريح'),
+              ),
+            ]),
+          ),
         ListTile(
           dense: true,
           title: const Text('جرّب دلوقتي'),

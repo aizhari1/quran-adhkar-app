@@ -67,6 +67,7 @@ class _QuranLibraryScreenState extends ConsumerState<QuranLibraryScreen> {
                         color: AppColors.textPrimary)),
               ),
               _LastReadCard(page: lastPage, surahs: surahs),
+              _ReciteCard(surahs: surahs),
               _Shortcuts(onTap: (route) => context.go(route)),
               _Segmented(
                 index: _tab,
@@ -279,6 +280,98 @@ class _CornerOrnament extends CustomPainter {
 
   @override
   bool shouldRepaint(_CornerOrnament oldDelegate) => false;
+}
+
+/// قوله: where a reader goes to recite and be heard. It sits under the
+/// continue-reading card, because reciting is reading out loud, not listening
+/// to someone else — the reciters have their own chip below.
+class _ReciteCard extends StatelessWidget {
+  const _ReciteCard({required this.surahs});
+  final List<SurahMeta> surahs;
+
+  Future<void> _pick(BuildContext context) async {
+    final chosen = await showModalBottomSheet<SurahMeta>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.7,
+        maxChildSize: 0.92,
+        builder: (context, controller) => ListView.builder(
+          controller: controller,
+          itemCount: surahs.length,
+          itemBuilder: (context, i) {
+            final s = surahs[i];
+            return ListTile(
+              title: Text(s.nameArabic,
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 15,
+                      color: AppColors.textPrimary)),
+              subtitle: Text('${s.ayahCount} آية',
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 11.5,
+                      color: AppColors.textSecondary)),
+              onTap: () => Navigator.of(context).pop(s),
+            );
+          },
+        ),
+      ),
+    );
+    if (chosen == null || !context.mounted) return;
+    context.push(Uri(
+      path: '/recitation',
+      queryParameters: {
+        'surah': '${chosen.number}',
+        'name': chosen.nameArabic
+      },
+    ).toString());
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        child: GestureDetector(
+          onTap: () => _pick(context),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            decoration: BoxDecoration(
+              color: AppColors.cardDark,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.deepEmerald.withOpacity(0.16)),
+              boxShadow: AppColors.cardShadow,
+            ),
+            child: Row(children: [
+              AppIconView(AppIcon.mic,
+                  size: 20, color: AppColors.mutedGold, strokeWidth: 1.5),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('قوله · اقرأ بصوتك',
+                        style: TextStyle(
+                            fontFamily: AppTypography.arabicUiFontFamily,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary)),
+                    const SizedBox(height: 3),
+                    Text('اختار سورة، واقرأ، والتطبيق يكتب اللي سمعه منك.',
+                        style: TextStyle(
+                            fontFamily: AppTypography.arabicUiFontFamily,
+                            fontSize: 11.5,
+                            height: 1.6,
+                            color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+              AppIconView(AppIcon.chevron,
+                  size: 14, color: AppColors.mutedGold, strokeWidth: 1.6),
+            ]),
+          ),
+        ),
+      );
 }
 
 // ---------------------------------------------------------------- shortcuts

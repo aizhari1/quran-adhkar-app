@@ -106,7 +106,11 @@ void main() {
       return texts.any((t) => (t.data ?? '').runes.length > 40);
     }
 
-    bool chipsLoaded() => find.text('٢٠').evaluate().isNotEmpty;
+    // The khatma card's target line, which is drawn once the stored plan is
+    // read. The old marker was a chip the redesign removed, and a marker that
+    // never appears fails the test on a screen that is finished.
+    bool chipsLoaded() =>
+        find.textContaining('الموعد المستهدف').evaluate().isNotEmpty;
 
     var settled = false;
     for (var i = 0; i < 120; i++) {

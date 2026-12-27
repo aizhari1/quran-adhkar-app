@@ -132,12 +132,13 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
         } catch (_) {}
         if (!mounted) return;
         setState(() => _phase = RecitationPhase.ready);
-      } catch (_) {
+      } catch (error) {
         if (!mounted) return;
+        final code = error is TajweedUnavailable ? ' [${error.code}]' : '';
         setState(() {
           _tajweed = false;
           _phase = RecitationPhase.checking;
-          _note = 'المستمع الجديد ما نزلش. رجعت للمستمع القديم.';
+          _note = 'المستمع الجديد ما نزلش$code. رجعت للمستمع القديم.';
         });
         await _checkModel();
       }
@@ -294,12 +295,36 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       if (!mounted) return false;
       setState(() {
         _tajweed = false;
-        _note = error is TajweedUnavailable && error.code == 'needs_connection'
-            ? 'المستمع الجديد محتاج نت مرة واحدة عشان يفتح. سمعت الجولة دي بالمستمع القديم.'
-            : 'المستمع الجديد ما ردّش. سمعت الجولة دي بالمستمع القديم.';
+        _note = _whyNot(error);
       });
       return false;
     }
+  }
+
+  /// Why the new listener did not answer, in his words, with the SDK's own
+  /// code kept at the end so a report back can name it.
+  String _whyNot(Object error) {
+    if (error is! TajweedUnavailable) {
+      return 'المستمع الجديد ما ردّش. سمعت الجولة دي بالمستمع القديم.';
+    }
+    final what = switch (error.code) {
+      'needs_connection' => 'محتاج نت مرة واحدة عشان يفتح',
+      'reference_missing' => 'بيانات الآيات مش على التليفون',
+      'runtime_unsupported' => 'التليفون ده مش مدعوم',
+      'invalid_key' || 'server_rejected' => 'المفتاح مرفوض من Quran Lab',
+      'storage_full' => 'الذاكرة مليانة',
+      'microphone_denied' => 'إذن الميكروفون مقفول',
+      'not_ready' => 'النموذج لسه مفتوحش',
+      'session_open' => 'جولة قبلها لسه مفتوحة',
+      _ => error.message,
+    };
+    final where = error.step == 'units'
+        ? ' (بيانات الآية)'
+        : error.step == 'recognize'
+            ? ' (السماع)'
+            : '';
+    return 'المستمع الجديد ما ردّش: $what$where [${error.code}]. '
+        'سمعت الجولة دي بالمستمع القديم.';
   }
 
   @override

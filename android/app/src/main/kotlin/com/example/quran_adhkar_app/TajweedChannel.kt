@@ -91,6 +91,9 @@ class TajweedChannel private constructor(
                 val out = withContext(Dispatchers.Default) {
                     val reference = m.reference
                         ?: throw IllegalStateException("this build carries no reference data")
+                    // 4.1 keeps the reference as a pack; units() throws
+                    // reference_missing until it is on the device.
+                    if (!reference.isDownloaded) reference.fetch()
                     val ids = reference.units(surah, ayah)
                     mapOf(
                         "units" to ids.toList(),
@@ -99,7 +102,8 @@ class TajweedChannel private constructor(
                 }
                 result.success(out)
             } catch (e: Throwable) {
-                result.error("units_failed", e.message ?: "units failed", failure(e))
+                result.error("units_failed", e.message ?: "units failed",
+                    failure(e) + mapOf("step" to "units"))
             }
         }
     }
@@ -141,7 +145,8 @@ class TajweedChannel private constructor(
                 result.success(mapOf("tokens" to tokens))
             } catch (e: Throwable) {
                 session = null
-                result.error("recognize_failed", e.message ?: "recognize failed", failure(e))
+                result.error("recognize_failed", e.message ?: "recognize failed",
+                    failure(e) + mapOf("step" to "recognize"))
             }
         }
     }
@@ -177,7 +182,10 @@ class TajweedChannel private constructor(
                 "prepare" -> prepare(result)
                 "units" -> units(call.argument<Int>("surah") ?: 0, call.argument<Int>("ayah") ?: 0, result)
                 "recognize" -> {
-                    val raw = call.argument<List<Double>>("samples") ?: emptyList()
+                    // A typed list arrives as a Float64List, a plain one as a List.
+                    val raw = call.argument<List<Double>>("samples")
+                        ?: call.argument<DoubleArray>("samples")?.toList()
+                        ?: emptyList()
                     val floats = FloatArray(raw.size) { raw[it].toFloat() }
                     recognize(floats, call.argument<Int>("sampleRate") ?: 16000, result)
                 }

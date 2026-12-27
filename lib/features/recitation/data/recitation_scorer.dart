@@ -188,9 +188,15 @@ class AyahMatch {
 }
 
 /// The share of an ayah's words that must come back in order for the ayah to
-/// count as recited. Four in five: a listener who drops a word or two is
-/// reciting it, and a listener reciting a different ayah gets nowhere near it.
+/// count as recited, on the sound-by-sound listener.
 const double kAyahCoverage = 0.8;
+
+/// The same share for the letters path, which is the one that runs while the
+/// new listener is down. Half: this model writes bare letters and drops what
+/// it is unsure of, and at four in five a correct recitation of a three-word
+/// ayah was being told it had missed a word. A different ayah still gets
+/// nowhere near half.
+const double kLettersCoverage = 0.5;
 
 AyahMatch matchAyah({required String ayah, required String heard}) {
   final score = scoreRecitation(ayah: ayah, heard: heard);
@@ -198,7 +204,7 @@ AyahMatch matchAyah({required String ayah, required String heard}) {
   if (total == 0) return const AyahMatch(matched: false, covered: 0, total: 0);
   final covered = score.matched;
   return AyahMatch(
-    matched: covered / total >= kAyahCoverage,
+    matched: covered / total >= kLettersCoverage,
     covered: covered,
     total: total,
   );

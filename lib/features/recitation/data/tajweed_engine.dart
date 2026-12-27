@@ -15,10 +15,18 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 
 class TajweedUnavailable implements Exception {
-  const TajweedUnavailable(this.code, this.message);
+  const TajweedUnavailable(this.code, this.message, {this.step, this.fix});
 
+  /// The SDK's own code: `needs_connection`, `reference_missing`,
+  /// `runtime_unsupported`, `invalid_key` and the rest of their list.
   final String code;
   final String message;
+
+  /// Which call failed: `prepare`, `units` or `recognize`.
+  final String? step;
+
+  /// The SDK's one line on what to do about it.
+  final String? fix;
 
   @override
   String toString() => 'TajweedUnavailable($code): $message';
@@ -98,15 +106,26 @@ class TajweedEngine {
     try {
       await _channel.invokeMethod<bool>('prepare');
     } on PlatformException catch (error) {
-      throw TajweedUnavailable(
-        error.code,
-        (error.details is Map ? error.details!['message'] : null) as String? ??
-            error.message ??
-            error.code,
-      );
+      throw _from(error, 'prepare');
     } on MissingPluginException {
-      throw const TajweedUnavailable('unavailable', 'the recogniser is not in this build');
+      throw const TajweedUnavailable(
+          'unavailable', 'the recogniser is not in this build',
+          step: 'prepare');
     }
+  }
+
+  /// The SDK's code and its own sentence, kept rather than flattened into one
+  /// message: what failed is what the screen has to say.
+  static TajweedUnavailable _from(PlatformException error, String step) {
+    final details = error.details;
+    String? field(String key) =>
+        details is Map && details[key] is String ? details[key] as String : null;
+    return TajweedUnavailable(
+      field('code') ?? error.code,
+      field('message') ?? error.message ?? error.code,
+      step: field('step') ?? step,
+      fix: field('fix'),
+    );
   }
 
   /// The expected sounds of one ayah, in order.
@@ -124,9 +143,11 @@ class TajweedEngine {
         wordBar: (answer?['wordBar'] as num?)?.toInt() ?? 0,
       );
     } on PlatformException catch (error) {
-      throw TajweedUnavailable(error.code, error.message ?? error.code);
+      throw _from(error, 'units');
     } on MissingPluginException {
-      throw const TajweedUnavailable('unavailable', 'the recogniser is not in this build');
+      throw const TajweedUnavailable(
+          'unavailable', 'the recogniser is not in this build',
+          step: 'units');
     }
   }
 
@@ -150,9 +171,11 @@ class TajweedEngine {
           .map(HeardToken.fromMap)
           .toList(growable: false);
     } on PlatformException catch (error) {
-      throw TajweedUnavailable(error.code, error.message ?? error.code);
+      throw _from(error, 'recognize');
     } on MissingPluginException {
-      throw const TajweedUnavailable('unavailable', 'the recogniser is not in this build');
+      throw const TajweedUnavailable(
+          'unavailable', 'the recogniser is not in this build',
+          step: 'recognize');
     }
   }
 

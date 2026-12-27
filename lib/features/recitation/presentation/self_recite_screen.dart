@@ -120,12 +120,18 @@ class _SelfReciteScreenState extends ConsumerState<SelfReciteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ayahs = ref.watch(surahAyahsProvider(widget.surah)).valueOrNull;
-    final pages = ref.watch(_ayahPagesProvider(widget.surah)).valueOrNull;
+    final ayahsAsync = ref.watch(surahAyahsProvider(widget.surah));
+    final pagesAsync = ref.watch(_ayahPagesProvider(widget.surah));
+    final ayahs = ayahsAsync.valueOrNull;
+    final pages = pagesAsync.valueOrNull;
     final ready = ayahs != null &&
         ayahs.isNotEmpty &&
         pages != null &&
         pages.length == ayahs.length;
+    // A page that never arrives is not a page. The screen used to sit on a
+    // spinner forever when the mushaf asset could not be read, which looks
+    // exactly like a button that does nothing.
+    final failed = ayahsAsync.hasError || pagesAsync.hasError;
 
     return Scaffold(
       appBar: AppBar(
@@ -140,9 +146,28 @@ class _SelfReciteScreenState extends ConsumerState<SelfReciteScreen> {
           ),
         ],
       ),
-      body: !ready
-          ? const Center(child: CircularProgressIndicator())
-          : SafeArea(child: _body(ayahs, pages)),
+      body: ready
+          ? SafeArea(child: _body(ayahs, pages))
+          : Center(
+              child: failed
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('مش قادر أقرأ صفحات المصحف',
+                            style: TextStyle(
+                                fontSize: 14, color: AppColors.textSecondary)),
+                        const SizedBox(height: 10),
+                        OutlinedButton(
+                          onPressed: () {
+                            ref.invalidate(surahAyahsProvider(widget.surah));
+                            ref.invalidate(_ayahPagesProvider(widget.surah));
+                          },
+                          child: const Text('جرّب تاني'),
+                        ),
+                      ],
+                    )
+                  : const CircularProgressIndicator(),
+            ),
     );
   }
 

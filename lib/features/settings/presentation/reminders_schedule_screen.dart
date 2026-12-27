@@ -15,7 +15,12 @@ import '../../../core/theme/app_typography.dart';
 /// the reminder will next fire, and how many alarms the phone holds for it — so
 /// a dead reminder can be seen instead of waited for.
 class RemindersScheduleScreen extends StatefulWidget {
-  const RemindersScheduleScreen({super.key});
+  const RemindersScheduleScreen({super.key, this.loader});
+
+  /// Where the list comes from. The app reads it from the notification service;
+  /// a still hands in a fixed list, because the plugin that answers it only
+  /// exists on a phone.
+  final Future<(bool, List<ScheduledReminder>)> Function()? loader;
 
   @override
   State<RemindersScheduleScreen> createState() =>
@@ -34,12 +39,17 @@ class _RemindersScheduleScreenState extends State<RemindersScheduleScreen> {
     _load();
   }
 
-  Future<void> _load() async {
+  Future<(bool, List<ScheduledReminder>)> _fromPhone() async {
     final prefs = await SharedPreferences.getInstance();
     final list = await NotificationService().scheduledReminders();
+    return (prefs.getBool('settings_notif') ?? true, list);
+  }
+
+  Future<void> _load() async {
+    final (on, list) = await (widget.loader ?? _fromPhone)();
     if (!mounted) return;
     setState(() {
-      _globalOn = prefs.getBool('settings_notif') ?? true;
+      _globalOn = on;
       _reminders = list;
       _loading = false;
     });

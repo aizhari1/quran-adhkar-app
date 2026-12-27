@@ -117,6 +117,9 @@ jobs:
       - name: Narrator screen stills
         run: flutter test --update-goldens test/narrator_still_test.dart
 
+      - name: Scheduled notifications still
+        run: flutter test --update-goldens test/reminders_schedule_still_test.dart
+
       - name: Audio library stills
         run: flutter test --update-goldens test/audio_stills_test.dart
 

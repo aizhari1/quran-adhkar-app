@@ -151,15 +151,33 @@ class NotificationService {
     final morningOwn = p.getBool('adhkar_morning_override') ?? false;
     final eveningOwn = p.getBool('adhkar_evening_override') ?? false;
 
-    final times = await syncAdhkarTimes();
-    for (var d = 0; d < times.length; d++) {
-      if (morningEnabled && !morningOwn) {
-        await _scheduleAt(2000 + d, 'أذكار الصباح', times[d].$1,
-            route: '/adhkar?set=morning');
+    // One alarm per set, at the next time it is due.
+    //
+    // This used to arm one alarm for every day of a fourteen-day horizon —
+    // twenty-eight alarms for two reminders — because the time moves with the
+    // prayer times. One alarm for the next occurrence, re-armed every time the
+    // app opens (and after the reminder is used), is both cheaper and more
+    // accurate: the time is worked out from the prayer times of that day, not
+    // of the day the horizon was computed.
+    final times = await syncAdhkarTimes(days: 3);
+    final now = DateTime.now();
+    DateTime? nextOf(List<DateTime> candidates) {
+      for (final t in candidates) {
+        if (t.isAfter(now)) return t;
       }
-      if (eveningEnabled && !eveningOwn) {
-        await _scheduleAt(2100 + d, 'أذكار المساء', times[d].$2,
-            route: '/adhkar?set=evening');
+      return null;
+    }
+
+    if (morningEnabled && !morningOwn) {
+      final at = nextOf([for (final t in times) t.$1]);
+      if (at != null) {
+        await _scheduleAt(2000, 'أذكار الصباح', at, route: '/adhkar?set=morning');
+      }
+    }
+    if (eveningEnabled && !eveningOwn) {
+      final at = nextOf([for (final t in times) t.$2]);
+      if (at != null) {
+        await _scheduleAt(2100, 'أذكار المساء', at, route: '/adhkar?set=evening');
       }
     }
     if (morningEnabled && morningOwn) {
@@ -218,7 +236,9 @@ class NotificationService {
     }
     final now = DateTime.now();
     var id = 3000;
-    for (var d = 0; d < 7; d++) {
+    // Two days of slots, re-armed on every open: ten alarms instead of
+    // thirty-five, and still enough to cover a day he does not open the app.
+    for (var d = 0; d < 2; d++) {
       for (var hour = 9; hour <= 21; hour += 3) {
         final time = DateTime(now.year, now.month, now.day + d, hour);
         final i = (id - 3000 + now.day) % _voice.length;

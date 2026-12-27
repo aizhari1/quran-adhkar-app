@@ -8,6 +8,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -71,6 +72,10 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
   int _received = 0;
   int _total = RecitationModel.modelBytes;
   bool _tajweed = false;
+
+  /// What the last take held: samples, and the loudest and mean level.
+  int _take = 0;
+  (double peak, double mean) _levelsOfTake = (0, 0);
 
   /// The Quran Lab model is 55.5 MB over the network.
   static const int _tajweedBytes = 55 * 1000 * 1000;
@@ -231,9 +236,25 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
     setState(() {});
   }
 
+  /// The loudest sample and the mean level of what the microphone gave, so a
+  /// take of silence can be told from speech before any model is asked.
+  static (double peak, double mean) _levels(Float32List samples) {
+    if (samples.isEmpty) return (0, 0);
+    var peak = 0.0;
+    var sum = 0.0;
+    for (final s in samples) {
+      final v = s.abs();
+      if (v > peak) peak = v;
+      sum += v * v;
+    }
+    return (peak, math.sqrt(sum / samples.length));
+  }
+
   Future<void> _stop() async {
     final samples = await _mic.stop();
     if (!mounted) return;
+    _take = samples.length;
+    _levelsOfTake = _levels(samples);
     setState(() => _busy = true);
     if (_tajweed && await _stopTajweed(samples)) return;
     await _stopSherpa(samples);
@@ -289,11 +310,16 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       // What the model actually heard, so a wrong answer can be told from a
       // model that did not hear him at all.
       final names = heard.take(14).map((t) => t.name).join(' ');
+      final seconds = (_take / 16000).toStringAsFixed(1);
+      final level = 'الصوت: $_take عينة ($seconds ث)، أعلى '
+          '${_levelsOfTake.$1.toStringAsFixed(2)}، متوسط '
+          '${_levelsOfTake.$2.toStringAsFixed(3)}';
       final note = match.matched
           ? null
           : (heard.isEmpty
-              ? 'المستمع ما سمعش أصوات في الجولة دي.'
-              : 'سمع ${heard.length} صوت من ${expected.units.length} متوقع: $names');
+              ? 'المستمع ما رجّعش أصوات. $level'
+              : 'سمع ${heard.length} صوت من ${expected.units.length} متوقع: '
+                  '$names — $level');
       setState(() {
         _match = match;
         _heard = null;

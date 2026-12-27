@@ -143,7 +143,15 @@ class PhonemeEngine {
     final stream = recognizer.createStream();
     try {
       stream.acceptWaveform(samples: samples, sampleRate: 16000);
-      recognizer.decode(stream);
+      stream.inputFinished();
+      // One decode call consumes one chunk of a cache-aware streaming model.
+      // The take has to be decoded chunk by chunk until the stream is empty,
+      // or only its opening half-second is ever heard — which is exactly what
+      // came back from the phone: fourteen symbols for four and a half seconds
+      // of clear speech.
+      while (recognizer.isReady(stream)) {
+        recognizer.decode(stream);
+      }
       return recognizer.getResult(stream).text;
     } finally {
       stream.free();

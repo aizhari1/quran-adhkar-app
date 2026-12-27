@@ -327,7 +327,7 @@ class AdhanService : Service() {
             // the app's own Arabic face.
             try {
                 val face = android.graphics.Typeface.createFromAsset(assets, "fonts/Amiri-Bold.ttf")
-                for (id in listOf(R.id.adhan_screen_prayer, R.id.adhan_screen_dua)) {
+                for (id in listOf(R.id.adhan_screen_prayer, R.id.adhan_screen_dua, R.id.adhan_screen_dua_tail)) {
                     view.findViewById<android.widget.TextView>(id).typeface = face
                 }
             } catch (_: Exception) { /* The system face stays. */ }

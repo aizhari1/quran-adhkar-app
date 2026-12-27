@@ -35,12 +35,21 @@
             </LinearLayout>
         </FrameLayout>
 
-        <TextView android:id="@+id/adhan_screen_dua" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="18dp"
-            android:padding="16dp" android:background="@drawable/adhan_card_bg"
-            android:gravity="center" android:lineSpacingMultiplier="1.9"
-            android:textColor="#FFF6E3" android:textSize="17sp"
-            android:text="اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحمُوداً الَّذِي وَعَدْتَهُ" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:padding="16dp"
+            android:background="@drawable/adhan_card_bg" android:orientation="vertical">
+            <TextView android:id="@+id/adhan_screen_dua" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:gravity="center"
+                android:lineSpacingMultiplier="1.4" android:textColor="#FFF6E3"
+                android:textSize="17sp" android:text="اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ،" />
+            <!-- The last words sit under a line whose descenders reach into their
+                 harakat, so they get their own space rather than a tighter lead. -->
+            <TextView android:id="@+id/adhan_screen_dua_tail" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:gravity="center" android:lineSpacingMultiplier="1.4"
+                android:textColor="#FFF6E3" android:textSize="17sp"
+                android:text="وَابْعَثْهُ مَقَامًا مَحمُوداً الَّذِي وَعَدْتَهُ" />
+        </LinearLayout>
 
         <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
 

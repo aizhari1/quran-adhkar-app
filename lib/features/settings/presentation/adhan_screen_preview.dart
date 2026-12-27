@@ -55,14 +55,28 @@ class AdhanScreenPreview extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: const Color(0x14fff6e3),
                     borderRadius: BorderRadius.circular(20)),
-                child: const Text(
-                    'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحمُوداً الَّذِي وَعَدْتَهُ',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 17,
-                        height: 2.6,
-                        color: Color(0xfffff6e3))),
+                // The last words of the dua carry their own space above them:
+                // «وَعَدْتَهُ» sits under a line whose descenders reach into its
+                // harakat, and no leading inside one paragraph can separate two
+                // lines from each other.
+                child: Column(children: [
+                  Text(
+                      'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ،',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 17,
+                          height: 2.0,
+                          color: Color(0xfffff6e3))),
+                  const SizedBox(height: 10),
+                  Text('وَابْعَثْهُ مَقَامًا مَحمُوداً الَّذِي وَعَدْتَهُ',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 17,
+                          height: 2.0,
+                          color: Color(0xfffff6e3))),
+                ]),
               ),
               const SizedBox(height: 20),
               SizedBox(

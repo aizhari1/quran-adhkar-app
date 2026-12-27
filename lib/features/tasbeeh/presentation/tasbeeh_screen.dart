@@ -238,19 +238,25 @@ class TasbeehScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
                   for (final d in kBundledDhikr)
-                    _DhikrChip(
-                      label: d.text,
+                    _SelectedChip(
                       selected: state.nameArabic == d.text,
-                      onTap: () => notifier.select(
-                          name: d.text, arabic: d.text, target: d.target),
+                      child: _DhikrChip(
+                        label: d.text,
+                        selected: state.nameArabic == d.text,
+                        onTap: () => notifier.select(
+                            name: d.text, arabic: d.text, target: d.target),
+                      ),
                     ),
                   for (final c in state.custom)
-                    _DhikrChip(
-                      label: c.text,
+                    _SelectedChip(
                       selected: state.nameArabic == c.text,
-                      onTap: () => notifier.select(
-                          name: c.text, arabic: c.text, target: c.target),
-                      onLongPress: () => notifier.removeCustom(c),
+                      child: _DhikrChip(
+                        label: c.text,
+                        selected: state.nameArabic == c.text,
+                        onTap: () => notifier.select(
+                            name: c.text, arabic: c.text, target: c.target),
+                        onLongPress: () => notifier.removeCustom(c),
+                      ),
                     ),
                   _AddChip(
                       onTap: () => _addDhikr(context, notifier, state.target)),
@@ -596,4 +602,52 @@ class _Stat extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// Keeps the chosen dhikr's chip whole on the screen.
+///
+/// The row scrolls sideways, and the chosen chip used to sit half outside the
+/// edge, which reads as a broken chip rather than as a scroll position. When
+/// the choice changes, the row scrolls just enough to show that chip, and the
+/// scroll is clamped at both ends, so the first chip sits flush with the start
+/// and the last with the end.
+class _SelectedChip extends StatefulWidget {
+  const _SelectedChip({required this.selected, required this.child});
+
+  final bool selected;
+  final Widget child;
+
+  @override
+  State<_SelectedChip> createState() => _SelectedChipState();
+}
+
+class _SelectedChipState extends State<_SelectedChip> {
+  void _reveal() {
+    if (!mounted) return;
+    Scrollable.ensureVisible(
+      context,
+      alignment: 0.5,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+    }
+  }
+
+  @override
+  void didUpdateWidget(_SelectedChip old) {
+    super.didUpdateWidget(old);
+    if (widget.selected && !old.selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

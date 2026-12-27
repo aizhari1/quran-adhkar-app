@@ -712,7 +712,11 @@ class _DialPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: labels[i],
+          // The compass's own words, in a face the app carries: a painter does
+          // not inherit the theme's font, and a phone with no Arabic system
+          // font would draw these as empty boxes.
           style: TextStyle(
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: 11,
             fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
             color: AppColors.textSecondary.withOpacity(.75),

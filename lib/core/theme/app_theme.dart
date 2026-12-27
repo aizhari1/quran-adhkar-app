@@ -64,6 +64,20 @@ class AppTheme {
       filledButtonTheme: _filledButtons(),
       dialogTheme: _dialogs(),
       bottomSheetTheme: _sheets(),
+      // A switch that is off has to look off. The default off state is a white
+      // thumb on a pale track, which on this card is an empty pill and says
+      // nothing about whether the thing is on.
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? AppColors.mutedGoldLight
+                : AppColors.mutedGreen),
+        trackColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? AppColors.mutedGoldLight.withOpacity(0.45)
+                : AppColors.mutedGreen.withOpacity(0.22)),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      ),
       cardTheme: CardTheme(
         color: AppColors.cardDark,
         surfaceTintColor: Colors.transparent,
@@ -153,6 +167,17 @@ class AppTheme {
       filledButtonTheme: _filledButtons(),
       dialogTheme: _dialogs(),
       bottomSheetTheme: _sheets(),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? AppColors.mutedGoldLight
+                : AppColors.mutedGreen),
+        trackColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? AppColors.mutedGoldLight.withOpacity(0.45)
+                : AppColors.mutedGreen.withOpacity(0.22)),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      ),
       cardTheme: CardTheme(
         color: AppColors.cardDark,
         elevation: 0,

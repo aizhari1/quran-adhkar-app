@@ -34,20 +34,32 @@ final _ayahPagesProvider =
 });
 
 class SelfReciteScreen extends ConsumerStatefulWidget {
-  const SelfReciteScreen({super.key, this.surah = 1, this.surahName});
+  const SelfReciteScreen({
+    super.key,
+    this.surah = 1,
+    this.surahName,
+    this.initiallyStarted = false,
+    this.initiallyShown = 0,
+  });
 
   final int surah;
   final String? surahName;
+
+  /// For a still: the screen as it looks once he has started and uncovered
+  /// [initiallyShown] ayat. A still cannot press a button and wait for a page
+  /// to load, and the frame that matters is the one with the ayah on it.
+  final bool initiallyStarted;
+  final int initiallyShown;
 
   @override
   ConsumerState<SelfReciteScreen> createState() => _SelfReciteScreenState();
 }
 
 class _SelfReciteScreenState extends ConsumerState<SelfReciteScreen> {
-  bool _started = false;
+  late bool _started = widget.initiallyStarted;
 
   /// How many ayahs are uncovered, from the first.
-  int _shown = 0;
+  late int _shown = widget.initiallyShown;
   final Set<int> _wrong = <int>{};
 
   /// The ayah numbers marked in an earlier sitting with this surah.

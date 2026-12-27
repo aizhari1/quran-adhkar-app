@@ -67,7 +67,11 @@ Future<void> _shoot(WidgetTester tester, String file,
       ],
       supportedLocales: const [Locale('ar')],
       builder: (context, inner) => IslamicBackground(child: inner!),
-      home: const SelfReciteScreen(surah: 1, surahName: 'الفاتحة'),
+      home: SelfReciteScreen(
+          surah: 1,
+          surahName: 'الفاتحة',
+          initiallyStarted: uncover,
+          initiallyShown: uncover ? 1 : 0),
     ),
   ));
   for (var round = 0; round < 4; round++) {

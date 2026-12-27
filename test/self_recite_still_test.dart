@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
 import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
+import 'package:quran_adhkar_app/features/recitation/presentation/mushaf_recite_page.dart';
 import 'package:quran_adhkar_app/features/recitation/presentation/self_recite_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -111,6 +112,10 @@ Future<void> _shoot(WidgetTester tester, String file,
       find.byType(MaterialApp), matchesGoldenFile('goldens/$file'));
 }
 
+const _noop = _noopFn;
+
+void _noopFn() {}
+
 void main() {
   setUpAll(_loadFonts);
 
@@ -120,5 +125,57 @@ void main() {
 
   testWidgets('one ayah uncovered', (tester) async {
     await _shoot(tester, 'self_recite_uncovered_390.png', uncover: true);
+  });
+
+  // The page itself, with the ayah he is on uncovered and the rest still
+  // covered: this is the frame that matters, without the screen's own loading.
+  testWidgets('the page with the first ayah uncovered', (tester) async {
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      locale: const Locale('ar'),
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('ar')],
+      builder: (context, inner) => IslamicBackground(child: inner!),
+      home: Scaffold(
+        appBar: AppBar(title: const Text('الفاتحة')),
+        body: MushafRecitePage(
+          page: 1,
+          surah: 1,
+          ayahs: const [
+            'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+            'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+            'الرَّحْمَٰنِ الرَّحِيمِ',
+            'مَالِكِ يَوْمِ الدِّينِ',
+            'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+            'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
+            'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ',
+          ],
+          revealed: const {0},
+          cover: true,
+          started: true,
+          onStart: _noop,
+        ),
+      ),
+    ));
+    for (var round = 0; round < 4; round++) {
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      });
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+    }
+    expect(tester.takeException(), isNull);
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/self_recite_page_uncovered_390.png'));
   });
 }

@@ -19,6 +19,7 @@ import android.util.Log
 object WidgetRefresh {
     private val providers = listOf(
         PrayerTimesWidgetProvider::class.java,
+        ArcWidgetProvider::class.java,
         DhikrWidgetProvider::class.java,
         DhikrRingWidgetProvider::class.java,
         DayWidgetProvider::class.java,

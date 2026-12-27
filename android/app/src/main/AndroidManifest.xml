@@ -105,6 +105,14 @@
             <meta-data android:name="android.appwidget.provider"
                 android:resource="@xml/prayer_times_widget_info" />
         </receiver>
+        <receiver android:name=".ArcWidgetProvider" android:exported="true"
+            android:label="قوس الأسبوع والمواقيت">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/arc_widget_info" />
+        </receiver>
         <receiver android:name=".DhikrRingWidgetProvider" android:exported="true"
             android:label="ذكر — عدّاد">
             <intent-filter>

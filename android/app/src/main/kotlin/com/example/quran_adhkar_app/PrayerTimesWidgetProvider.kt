@@ -40,6 +40,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
         )
 
         fun refreshAll(context: Context) {
+            ArcWidgetProvider.refreshAll(context)
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, PrayerTimesWidgetProvider::class.java))
             WidgetSafety.update(

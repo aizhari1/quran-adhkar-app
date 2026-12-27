@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/notifications/adhkar_times.dart';
+import '../../../core/place/place_index.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -112,6 +116,36 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
     setState(() => _modes[prayer] = mode);
   }
 
+  /// Asks the phone for a fix again and names it from the app's own gazetteer,
+  /// so the place is worked out on the device and no coordinates leave it.
+  Future<void> _redetect() async {
+    try {
+      final permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('التطبيق مش مسموح له يقرا الموقع من إعدادات التليفون')));
+        return;
+      }
+      final position = await Geolocator.getCurrentPosition();
+      final index = await PlaceIndex.load();
+      final name = index.nearest(position.latitude, position.longitude);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble('lat', position.latitude);
+      await prefs.setDouble('lng', position.longitude);
+      if (name != null) {
+        await prefs.setString('city_name', name.label);
+      }
+      await refreshNativePrayerSchedule();
+      await _load();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذّر قراءة الموقع، جرّب تاني')));
+    }
+  }
+
   Future<void> _pick(String prayer) async {
     final current = _modes[prayer] ?? PrayerMode.full;
     final choices = prayer == 'sunrise'
@@ -181,6 +215,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                   place: _place,
                   lat: _lat,
                   lng: _lng,
+                  onRedetect: _redetect,
                 ),
                 const SizedBox(height: 6),
                 _Section('تنبيه كل صلاة'),
@@ -279,14 +314,14 @@ class _Readiness extends StatelessWidget {
             ok: exact,
             fix: 'اسمح',
             onFix: onFixExact,
-            missing: 'من غيرها الأذان ممكن يتأخر دقايق',
+            missing: 'الأذان ممكن يتأخر دقايق',
           ),
           _Grant(
             label: 'استثناء البطارية',
             ok: battery,
             fix: 'اسمح',
             onFix: onFixBattery,
-            missing: 'من غيرها التليفون ممكن يوقّف المنبّه وهو نايم',
+            missing: 'التليفون ممكن يوقّف المنبّه وهو نايم',
           ),
           const SizedBox(height: 4),
           Text(
@@ -328,6 +363,22 @@ class _Grant extends StatelessWidget {
               TextButton(onPressed: onFix, child: Text(fix))
             else
               const SizedBox(width: 8),
+            // The state is written out: a grey label with nothing beside it is
+            // the same screen he was looking at before, where a man could not
+            // tell whether his phone was blocking the adhan.
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: ok ? AppColors.glassFill : const Color(0x22B07A2A),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(ok ? 'مسموح' : 'مش مسموح',
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 10.5,
+                      color: ok ? AppColors.textSecondary : AppColors.deepEmerald)),
+            ),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 ok ? label : '$label — $missing',
@@ -335,7 +386,7 @@ class _Grant extends StatelessWidget {
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
                     fontSize: 12,
-                    color: ok ? AppColors.textSecondary : AppColors.deepEmerald),
+                    color: ok ? AppColors.textPrimary : AppColors.deepEmerald),
               ),
             ),
           ],
@@ -344,11 +395,17 @@ class _Grant extends StatelessWidget {
 }
 
 class _PlaceCard extends StatelessWidget {
-  const _PlaceCard({required this.place, required this.lat, required this.lng});
+  const _PlaceCard({
+    required this.place,
+    required this.lat,
+    required this.lng,
+    required this.onRedetect,
+  });
 
   final String place;
   final double? lat;
   final double? lng;
+  final VoidCallback onRedetect;
 
   @override
   Widget build(BuildContext context) {
@@ -384,6 +441,15 @@ class _PlaceCard extends StatelessWidget {
                 fontFamily: AppTypography.arabicUiFontFamily,
                 fontSize: 11.5,
                 color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: onRedetect,
+              icon: const Icon(Icons.refresh, size: 16),
+              label: const Text('حدّد موقعي تاني'),
+            ),
           ),
         ],
       ),

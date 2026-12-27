@@ -109,8 +109,29 @@ void main() {
     }
   });
 
-  testWidgets('qibla', (tester) async {
+  testWidgets('qibla, the permission prompt', (tester) async {
     await _shoot(tester, 'screens_qibla_390.png', const QiblaScreen());
+  });
+
+  testWidgets('qibla, the needle', (tester) async {
+    await _shoot(
+        tester,
+        'screens_qibla_needle_390.png',
+        const QiblaScreen(
+          preview: QiblaPreview(
+            stage: QiblaStage.ready,
+            heading: 118,
+            accuracy: CompassAccuracy.high,
+            place: 'طنطا، الغربية',
+          ),
+        ));
+  });
+
+  testWidgets('qibla, a phone with no compass', (tester) async {
+    await _shoot(
+        tester,
+        'screens_qibla_no_sensor_390.png',
+        const QiblaScreen(preview: QiblaPreview(stage: QiblaStage.sensorMissing)));
   });
 
   testWidgets('tasbih', (tester) async {

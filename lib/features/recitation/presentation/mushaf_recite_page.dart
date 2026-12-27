@@ -30,6 +30,27 @@ class MushafRecitePage extends StatefulWidget {
   /// The printed pages are all 1080 × 2160.
   static const double plateAspect = 0.5;
 
+  final int page;
+  final int surah;
+  final List<String> ayahs;
+
+  /// Which ayahs the model has confirmed, by index in [ayahs].
+  final Set<int> revealed;
+  final bool started;
+  final bool listening;
+  final VoidCallback onStart;
+  final int firstAyah;
+
+  /// The ayah he is reciting now, washed in yellow. Used by the listener, where
+  /// the whole page is shown and only the line he is on is marked.
+  final int? current;
+
+  /// «سمّع لنفسك» covers the print until the reader uncovers each ayah himself.
+  /// That is the opposite of the listener's page on purpose: there, the page is
+  /// what he is reading from; here, the page is what he is reciting from memory
+  /// and must not see until he checks himself.
+  final bool cover;
+
   @override
   State<MushafRecitePage> createState() => _MushafRecitePageState();
 }

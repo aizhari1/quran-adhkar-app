@@ -187,7 +187,11 @@ List<({String name, int start, int end})> chainNarrators(String text) {
     final fromBare = match.start + match.group(0)!.indexOf(group) + lead;
     final toBare = fromBare + name.length - 1;
     if (fromBare < 0 || toBare >= map.length) continue;
-    out.add((name: name, start: map[fromBare], end: map[toBare] + 1));
+    final start = map[fromBare];
+    final end = map[toBare] + 1;
+    // The name as the page prints it, not as it was read: the reader taps the
+    // letters he can see, harakat and all.
+    out.add((name: text.substring(start, end), start: start, end: end));
   }
   return out;
 }

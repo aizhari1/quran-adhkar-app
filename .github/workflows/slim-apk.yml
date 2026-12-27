@@ -5,6 +5,8 @@ name: Slim APK (no recognisers)
 # push, and it carries the same versionCode and the same signing key, so it
 # installs over the copy already on the phone.
 on:
+  push:
+    paths: ['.slim-build']
   workflow_dispatch:
 
 jobs:

@@ -102,7 +102,9 @@ class KutubHadithScreen extends ConsumerWidget {
                         _Fact(
                           label: 'الراوي',
                           value: narrator,
-                          note: 'آخر من سمّاه الإسناد',
+                          note: 'آخر من سمّاه الإسناد · الترجمة',
+                          onTap: () => context.push(
+                              '/rijal?name=${Uri.encodeComponent(narrator)}'),
                         ),
                       if (grade != null)
                         _Fact(
@@ -186,15 +188,24 @@ class KutubHadithScreen extends ConsumerWidget {
 /// they were read from, so the reader can tell the app's reading from the
 /// book's own sentence.
 class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value, required this.note});
+  const _Fact({
+    required this.label,
+    required this.value,
+    required this.note,
+    this.onTap,
+  });
 
   final String label;
   final String value;
   final String note;
 
+  /// When the fact opens something else, such as the narrator's entry in
+  /// تقريب التهذيب.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: AppColors.cardDark,
@@ -219,6 +230,12 @@ class _Fact extends StatelessWidget {
                   color: AppColors.textPrimary)),
         ],
       ),
+    );
+    if (onTap == null) return card;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: card,
     );
   }
 }

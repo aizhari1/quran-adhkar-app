@@ -114,6 +114,9 @@ jobs:
       - name: Hadith grades on the hadith screen
         run: flutter test --update-goldens test/kutub_grading_still_test.dart
 
+      - name: Narrator screen stills
+        run: flutter test --update-goldens test/narrator_still_test.dart
+
       - name: Audio library stills
         run: flutter test --update-goldens test/audio_stills_test.dart
 

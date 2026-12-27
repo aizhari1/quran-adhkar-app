@@ -51,6 +51,7 @@ import '../../features/audio/presentation/reciter_audio_screen.dart';
 import '../../features/kutub/presentation/kutub_screen.dart';
 import '../../features/kutub/presentation/kutub_book_screen.dart';
 import '../../features/kutub/presentation/kutub_hadith_screen.dart';
+import '../../features/kutub/presentation/narrator_screen.dart';
 import '../../features/kids/presentation/kids_screen.dart';
 import '../../features/kids/presentation/kids_stories_screen.dart';
 import '../../features/kids/presentation/kids_surahs_screen.dart';
@@ -410,6 +411,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           book: state.pathParameters['book'] ?? 'bukhari',
           number: state.pathParameters['n'],
         ),
+      ),
+      GoRoute(
+        path: '/rijal',
+        builder: (context, state) =>
+            NarratorScreen(name: state.uri.queryParameters['name'] ?? ''),
       ),
       GoRoute(
         path: '/kids',

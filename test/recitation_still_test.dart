@@ -228,6 +228,7 @@ void main() {
           currentAyah: 0,
           engine: 'فونيمات',
           heard: 'بِسمِللَااهِررَحمَاانِررَحِيم',
+          match: const AyahMatch(matched: true, covered: 4, total: 4),
         ),
         'recitation_phoneme_heard_390');
   });

@@ -111,6 +111,9 @@ jobs:
       - name: Recitation word comparison
         run: flutter test test/recitation_scorer_test.dart
 
+      - name: The phoneme reference is one alphabet, and a correct ayah is heard
+        run: flutter test test/quran_phonemes_test.dart
+
       - name: Hadith grades on the hadith screen
         run: flutter test --update-goldens test/kutub_grading_still_test.dart
 

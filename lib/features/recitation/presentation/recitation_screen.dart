@@ -20,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/mic_capture.dart';
 import '../data/model_store.dart';
 import '../data/recitation_engine.dart';
+import '../data/quran_phonemes.dart';
 import '../data/recitation_scorer.dart';
 import '../data/tajweed_engine.dart';
 import '../data/tajweed_match.dart';
@@ -330,15 +331,53 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
         if (mounted) setState(() => _busy = false);
         return;
       }
-      // The old model is not trusted with a verdict any more: it drops what it
-      // is unsure of, and telling a correct recitation that it missed words is
-      // worse than saying nothing. It writes what it heard, and he moves on.
+      // With the phoneme model the verdict has a reference in the model's own
+      // alphabet, so the ayah can be judged word by word. Without it the old
+      // model is not trusted with a verdict at all: it drops what it is unsure
+      // of, and telling a correct recitation that it missed words is worse
+      // than saying nothing.
+      AyahMatch? match;
+      String? note;
+      if (_phoneme) {
+        final at = _current.clamp(0, ayahs.length - 1);
+        final phonemes = await QuranPhonemes.load();
+        final expected = phonemes.wordsFor(widget.surah, at + 1);
+        if (expected.isNotEmpty) {
+          final verdict = comparePhonemes(
+            expectedWords: expected,
+            heard: phonemes.alphabet.tokenize(text.trim()),
+          );
+          match = AyahMatch(
+            matched: verdict.heardWhole,
+            covered: verdict.covered,
+            total: verdict.words,
+          );
+          if (!verdict.heardWhole) {
+            final words = ayahs[at]
+                .split(RegExp(r'\s+'))
+                .where((w) => w.isNotEmpty)
+                .toList();
+            final missing = verdict.missed
+                .where((i) => i < words.length)
+                .map((i) => words[i])
+                .join('، ');
+            note = missing.isEmpty
+                ? null
+                : 'اللي مسمعناهوش: $missing';
+          }
+        }
+      }
       if (!mounted) return;
       setState(() {
-        _match = null;
+        _match = match;
+        _note = note;
         _heard = text.trim();
         _score = null;
         _busy = false;
+        if (match != null && match.matched) {
+          _revealed.add(_current.clamp(0, ayahs.length - 1));
+          if (_current + 1 < ayahs.length) _current = _current + 1;
+        }
       });
     } catch (error) {
       if (!mounted) return;

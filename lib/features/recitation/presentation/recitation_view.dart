@@ -165,6 +165,8 @@ class RecitationView extends StatelessWidget {
         ),
         if (started)
           _AyahBar(
+            heard: heard,
+            engine: engine,
             current: currentAyah,
             total: list.length,
             finished: revealed.contains(list.length - 1),
@@ -340,12 +342,19 @@ class _AyahBar extends StatelessWidget {
       {required this.current,
       required this.total,
       required this.finished,
+      this.heard,
+      this.engine,
       this.match,
       this.onRestart,
       this.onNext});
 
   final int current;
   final int total;
+
+  /// What the recogniser heard, when it is not being scored: the phoneme model
+  /// reports sounds, not a verdict, and a reader has to see them.
+  final String? heard;
+  final String? engine;
   final AyahMatch? match;
   final bool finished;
   final VoidCallback? onRestart;
@@ -384,6 +393,19 @@ class _AyahBar extends StatelessWidget {
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
                       fontSize: 12,
+                      color: AppColors.textSecondary)),
+            ),
+          if (heard != null && heard!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                  'اللي سمعه المُستمع${engine == null ? '' : ' ($engine)'}: $heard',
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 11,
                       color: AppColors.textSecondary)),
             ),
           if (finished && onRestart != null)

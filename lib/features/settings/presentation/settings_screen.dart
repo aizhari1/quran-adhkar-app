@@ -332,7 +332,7 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/streak'),
           ),
           SwitchListTile(
-            title: const Text('تقدم تلقائي في الـ Widget'),
+            title: const Text('تقدم تلقائي في الودجت'),
             subtitle: const Text('بعد الضغط على «قرأت الآية»'),
             value: s.widgetAutoProgress,
             activeColor: AppColors.mutedGoldLight,

@@ -90,8 +90,15 @@ Future<void> _shoot(WidgetTester tester, String file,
     }
     if (uncover.evaluate().isNotEmpty) {
       await tester.tap(uncover.first);
-      for (var i = 0; i < 6; i++) {
-        await tester.pump(const Duration(milliseconds: 150));
+      // The page loads its ayat in real I/O, so the uncovered frame needs the
+      // same wait as the first one.
+      for (var round = 0; round < 4; round++) {
+        await tester.runAsync(() async {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+        });
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 150));
+        }
       }
     }
   }

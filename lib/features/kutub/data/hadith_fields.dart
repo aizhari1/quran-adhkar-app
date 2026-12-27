@@ -145,36 +145,49 @@ Uri dorarSearchUri(String query) =>
     Uri.https('dorar.net', '/hadith/search', {'q': query});
 
 /// Every name the chain names, in the order the chain has them, with where it
-/// sits in [text] so a reader can put his finger on it.
+/// sits in the original text so a reader can put his finger on it.
 ///
 /// The same reading as [narratorOf] — the words a transmission verb introduces
-/// — but all of them, because a chain is a list of men and each one has an
-/// entry in تقريب التهذيب worth opening.
+/// — but all of them and with their places kept, because a chain is a list of
+/// men and each one has an entry in تقريب التهذيب worth opening. The positions
+/// are read through the same mark-stripping the name reading uses, so a span is
+/// exactly the letters under the finger, harakat and all.
+final RegExp _chainVerb = RegExp(
+    '(?:حدثنا|حدثني|أخبرنا|أخبرني|سمعت|عن)\\s+([^،:.]{3,45}?)\\s*(?=،|:|قال|رضي|رضى|عن|\$)');
+
 List<({String name, int start, int end})> chainNarrators(String text) {
-  final bare = bareHadithText(text);
-  if (bare.isEmpty) return const [];
-  var cut = bare.length;
+  if (text.isEmpty) return const [];
+  // The bare text, and where each of its letters came from.
+  final bare = StringBuffer();
+  final map = <int>[];
+  for (var i = 0; i < text.length; i++) {
+    final c = text.codeUnitAt(i);
+    if (_isMark(c)) continue;
+    bare.writeCharCode(c);
+    map.add(i);
+  }
+  final bareText = bare.toString();
+  var cut = bareText.length;
   for (final marker in _prophetMarkers) {
-    final at = bare.indexOf(marker);
+    final at = bareText.indexOf(marker);
     if (at > 10 && at < cut) cut = at;
   }
-  final head = bare.substring(0, cut);
+  final head = bareText.substring(0, cut);
   final out = <({String name, int start, int end})>[];
-  for (final match in _aboutName.allMatches(head)) {
-    final raw = match.group(1)!;
-    final trimmed = raw.trim();
+  for (final match in _chainVerb.allMatches(head)) {
+    final group = match.group(1)!;
+    final trimmed = group.trim();
     var name = trimmed.replaceAll(_trailingPraise, '').trim();
     name = name.replaceAll(RegExp(r'^[،:. ]+|[،:. ]+$'), '').trim();
+    if (name.isEmpty) continue;
     if (!_lettersOnly.hasMatch(name)) continue;
     final words = name.split(' ').where((w) => w.isNotEmpty).toList();
     if (words.isEmpty || words.length > 6) continue;
-    if (!_nameOpeners.any(name.startsWith)) continue;
-    if (words.length == 1 && !_singleWordNames.contains(name)) continue;
-    final at = match.start + match.group(0)!.indexOf(raw) + raw.indexOf(trimmed);
-    final inside = trimmed.indexOf(name);
-    if (inside < 0) continue;
-    final start = at + inside;
-    out.add((name: name, start: start, end: start + name.length));
+    final lead = group.length - group.trimLeft().length;
+    final fromBare = match.start + match.group(0)!.indexOf(group) + lead;
+    final toBare = fromBare + name.length - 1;
+    if (fromBare < 0 || toBare >= map.length) continue;
+    out.add((name: name, start: map[fromBare], end: map[toBare] + 1));
   }
   return out;
 }

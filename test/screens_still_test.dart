@@ -17,6 +17,7 @@ import 'package:quran_adhkar_app/core/theme/islamic_background.dart';
 import 'package:quran_adhkar_app/features/content_filter/presentation/content_filter_screen.dart';
 import 'package:quran_adhkar_app/features/hijri/presentation/hijri_calendar_screen.dart';
 import 'package:quran_adhkar_app/features/progress/presentation/streak_screen.dart';
+import 'package:quran_adhkar_app/features/qibla/data/compass.dart';
 import 'package:quran_adhkar_app/features/qibla/presentation/qibla_screen.dart';
 import 'package:quran_adhkar_app/features/settings/presentation/adhan_settings_screen.dart';
 import 'package:quran_adhkar_app/features/tasbeeh/presentation/tasbeeh_screen.dart';

@@ -47,6 +47,19 @@ void main() {
     expect(match.matched, isFalse);
   });
 
+  test('the model\'s word bars do not have to fall where the ayah\'s do', () {
+    // Heard as one run of sounds, the ayah written as three words: pairing by
+    // position made this one word of three, which is the bug he hit.
+    final match = matchUnits(
+      expected: <int>[1, 2, bar, 3, 4, bar, 5, 6],
+      heard: <int>[1, 2, 3, 4, 5, 6],
+      wordBar: bar,
+    );
+    expect(match.covered, 3);
+    expect(match.total, 3);
+    expect(match.matched, isTrue);
+  });
+
   test('a different ayah gets nowhere near the rule', () {
     final match = matchUnits(
       expected: <int>[1, 2, bar, 3, 4, bar, 5, 6],

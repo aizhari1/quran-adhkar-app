@@ -95,11 +95,30 @@ AyahMatch matchUnits({
     return const AyahMatch(matched: false, covered: 0, total: 0);
   }
   final said = splitWords(heard, wordBar);
+
+  // One alignment over the whole ayah, not word against word by position: the
+  // model's word bars do not fall where the reference's do, so pairing the
+  // third word heard with the third word expected says a correct recitation
+  // missed words. Each expected sound is matched, in order, against the sounds
+  // heard anywhere in the ayah; a word counts when its own sounds came back.
+  final flatExpected = <int>[];
+  final wordOf = <int>[];
+  for (var w = 0; w < wanted.length; w++) {
+    for (final unit in wanted[w]) {
+      flatExpected.add(unit);
+      wordOf.add(w);
+    }
+  }
+  final flatHeard = <int>[for (final word in said) ...word];
+  final matched = _lcsMarks(flatExpected, flatHeard);
+  final hits = List<int>.filled(wanted.length, 0);
+  for (var i = 0; i < matched.length; i++) {
+    if (matched[i]) hits[wordOf[i]]++;
+  }
+
   var covered = 0;
-  for (var i = 0; i < wanted.length; i++) {
-    if (i >= said.length) break;
-    final hits = inOrder(wanted[i], said[i]);
-    if (wanted[i].isNotEmpty && hits / wanted[i].length >= kWordCoverage) {
+  for (var w = 0; w < wanted.length; w++) {
+    if (wanted[w].isNotEmpty && hits[w] / wanted[w].length >= kWordCoverage) {
       covered++;
     }
   }
@@ -108,4 +127,36 @@ AyahMatch matchUnits({
     covered: covered,
     total: wanted.length,
   );
+}
+
+/// Which entries of [expected] appear in [heard], in order: the marks of the
+/// longest common subsequence, one per expected entry.
+List<bool> _lcsMarks(List<int> expected, List<int> heard) {
+  final marks = List<bool>.filled(expected.length, false);
+  if (expected.isEmpty || heard.isEmpty) return marks;
+  final table = List<List<int>>.generate(
+      expected.length + 1, (_) => List<int>.filled(heard.length + 1, 0));
+  for (var i = 1; i <= expected.length; i++) {
+    for (var j = 1; j <= heard.length; j++) {
+      table[i][j] = expected[i - 1] == heard[j - 1]
+          ? table[i - 1][j - 1] + 1
+          : (table[i - 1][j] > table[i][j - 1]
+              ? table[i - 1][j]
+              : table[i][j - 1]);
+    }
+  }
+  var i = expected.length;
+  var j = heard.length;
+  while (i > 0 && j > 0) {
+    if (expected[i - 1] == heard[j - 1]) {
+      marks[i - 1] = true;
+      i--;
+      j--;
+    } else if (table[i - 1][j] >= table[i][j - 1]) {
+      i--;
+    } else {
+      j--;
+    }
+  }
+  return marks;
 }

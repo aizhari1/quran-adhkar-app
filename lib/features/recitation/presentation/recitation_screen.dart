@@ -286,11 +286,19 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
         wordBar: expected.wordBar,
       );
       if (!mounted) return true;
+      // What the model actually heard, so a wrong answer can be told from a
+      // model that did not hear him at all.
+      final names = heard.take(14).map((t) => t.name).join(' ');
+      final note = match.matched
+          ? null
+          : (heard.isEmpty
+              ? 'المستمع ما سمعش أصوات في الجولة دي.'
+              : 'سمع ${heard.length} صوت من ${expected.units.length} متوقع: $names');
       setState(() {
         _match = match;
         _heard = null;
         _score = null;
-        _note = null;
+        _note = note;
         if (match.matched) {
           _revealed.add(at);
           if (at + 1 < ayahs.length) _current = at + 1;

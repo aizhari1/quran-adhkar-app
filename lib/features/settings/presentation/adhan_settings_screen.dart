@@ -601,6 +601,8 @@ class _DuaRow extends StatelessWidget {
                       color: AppColors.textSecondary)),
               value: enabled,
               activeColor: AppColors.mutedGoldLight,
+              inactiveThumbColor: AppColors.mutedGreen,
+              inactiveTrackColor: AppColors.mutedGreen.withOpacity(0.22),
               onChanged: onToggle,
             ),
             Align(
@@ -651,6 +653,11 @@ class _NudgeRow extends StatelessWidget {
                   color: AppColors.textSecondary)),
           value: enabled,
           activeColor: AppColors.mutedGoldLight,
+          // The off state has to be readable: a white thumb on the cream card
+          // is an empty pill, and an empty pill says nothing about whether the
+          // dua is on.
+          inactiveThumbColor: AppColors.mutedGreen,
+          inactiveTrackColor: AppColors.mutedGreen.withOpacity(0.22),
           onChanged: onToggle,
         ),
       );

@@ -186,7 +186,7 @@ class _LastReadCard extends StatelessWidget {
                       padding:
                           const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     child: Text('كمّل',
                         style: AppTypography.ui(13,
@@ -311,7 +311,7 @@ class _ReciteCard extends StatelessWidget {
               subtitle: Text('${s.ayahCount} آية',
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: AppColors.textSecondary)),
               onTap: () => Navigator.of(context).pop(s),
             );
@@ -360,7 +360,7 @@ class _ReciteCard extends StatelessWidget {
                     Text('اختار سورة، واقرأ، والتطبيق يكتب اللي سمعه منك.',
                         style: TextStyle(
                             fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 11.5,
+                            fontSize: 12,
                             height: 1.6,
                             color: AppColors.textSecondary)),
                   ],
@@ -480,7 +480,7 @@ class _Segmented extends StatelessWidget {
                       color: i == index
                           ? AppColors.deepEmerald
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(18),
                     ),
                     child: Text(
                       labels[i],
@@ -558,7 +558,7 @@ class _SurahRow extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           height: 1.3,
                           color: AppColors.textSecondary),
                     ),
@@ -567,7 +567,7 @@ class _SurahRow extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: 11,
                           height: 1.3,
                           letterSpacing: 0.2,
                           color: AppColors.textSecondary.withOpacity(0.75)),
@@ -667,7 +667,7 @@ class _PageGrid extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.glassFill,
                     boxShadow: AppColors.cardShadow,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.glassBorder),
             ),
             alignment: Alignment.center,

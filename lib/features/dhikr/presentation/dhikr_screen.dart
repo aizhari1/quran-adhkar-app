@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -225,7 +226,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
                           border: Border.all(color: AppColors.mutedGold),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(Icons.add, size: 15, color: AppColors.mutedGold),
+                          AppIconView(AppIcon.plus, size: 15, color: AppColors.mutedGold),
                           const SizedBox(width: 4),
                           Text('أضف ذكرك',
                               style: TextStyle(
@@ -353,7 +354,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     color: AppColors.textSecondary),
               ),
               const SizedBox(height: 8),
@@ -366,7 +367,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
                 const SizedBox(width: 4),
                 TextButton.icon(
                   onPressed: () => _deleteCustom(entry),
-                  icon: const Icon(Icons.delete_outline, size: 16),
+                  icon: const AppIconView(AppIcon.trash, size: 16),
                   label: const Text('مسح'),
                 ),
               ]),
@@ -376,7 +377,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     color: AppColors.textSecondary),
               ),
           ],

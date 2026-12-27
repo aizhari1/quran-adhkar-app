@@ -15,7 +15,7 @@ class AppTypography {
   static const String classicArabic = 'Amiri';
 
   // One scale for the whole app, so no screen picks its own sizes.
-  static const double captionSize = 11;
+  static const double captionSize = 12;
   static const double labelSize = 12;
   static const double bodySize = 14;
   static const double bodyLargeSize = 15;

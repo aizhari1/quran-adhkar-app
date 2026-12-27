@@ -200,7 +200,7 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
                   Expanded(
                     child: FilledButton.icon(
                       onPressed: _busy ? null : _share,
-                      icon: const Icon(Icons.ios_share, size: 18),
+                      icon: const AppIconView(AppIcon.share, size: 18),
                       label: const Text('شارك'),
                       style: FilledButton.styleFrom(
                           backgroundColor: AppColors.deepEmerald,

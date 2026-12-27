@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import 'adhkar_screen.dart';
@@ -82,7 +83,7 @@ class _AdhkarSearchScreenState extends ConsumerState<AdhkarSearchScreen> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'دعاء الهم، دعاء السفر، أذكار النوم…',
-                prefixIcon: const Icon(Icons.search, size: 20),
+                prefixIcon: const Center(widthFactor: 1, heightFactor: 1, child: AppIconView(AppIcon.search, size: 20)),
                 suffixIcon: _query.text.isEmpty
                     ? null
                     : IconButton(
@@ -92,10 +93,10 @@ class _AdhkarSearchScreenState extends ConsumerState<AdhkarSearchScreen> {
                 filled: true,
                 fillColor: AppColors.glassFill,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                     borderSide: BorderSide(color: AppColors.glassBorder)),
                 enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                     borderSide: BorderSide(color: AppColors.glassBorder)),
               ),
             ),

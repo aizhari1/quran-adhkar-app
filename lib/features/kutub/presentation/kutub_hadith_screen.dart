@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -68,7 +69,7 @@ class KutubHadithScreen extends ConsumerWidget {
             actions: [
               IconButton(
                 tooltip: 'مشاركة',
-                icon: const Icon(Icons.ios_share, size: 20),
+                icon: const AppIconView(AppIcon.share, size: 20),
                 onPressed: () => SharePlus.instance.share(ShareParams(
                   text: '${narration.text}\n\n'
                       '— ${data.info.nameAr}، ${arabicDigits(narration.number)}. '
@@ -88,7 +89,7 @@ class KutubHadithScreen extends ConsumerWidget {
                   '${arabicThousands(data.narrations.length)}',
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: AppColors.mutedGold),
                 ),
                 if (narrator != null || grade != null) ...[
@@ -207,7 +208,7 @@ class _Fact extends StatelessWidget {
           Text('$label · $note',
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 10.5,
+                  fontSize: 11,
                   color: AppColors.mutedGold)),
           const SizedBox(height: 2),
           Text(value,
@@ -244,7 +245,7 @@ class _GradingSection extends StatelessWidget {
           if (grading == null) return const SizedBox.shrink();
           final style = TextStyle(
               fontFamily: AppTypography.arabicUiFontFamily,
-              fontSize: 11.5,
+              fontSize: 12,
               height: 1.7,
               color: AppColors.textSecondary);
           if (_twoSahihs.contains(book)) {
@@ -269,7 +270,7 @@ class _GradingSection extends StatelessWidget {
               Text('أحكام المحدّثين',
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: AppColors.mutedGold)),
               const SizedBox(height: 6),
               for (final row in rows)
@@ -283,7 +284,7 @@ class _GradingSection extends StatelessWidget {
                         child: Text(arabicScholar(row.scholar),
                             style: TextStyle(
                                 fontFamily: AppTypography.arabicUiFontFamily,
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 color: AppColors.textSecondary)),
                       ),
                       Expanded(
@@ -299,7 +300,7 @@ class _GradingSection extends StatelessWidget {
                 ),
               const SizedBox(height: 2),
               Text('الحكم كما في بيانات المصدر، لكل محدّث رأيه.',
-                  style: style.copyWith(fontSize: 11)),
+                  style: style.copyWith(fontSize: 12)),
             ],
           );
         },

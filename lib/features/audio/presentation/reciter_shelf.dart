@@ -158,7 +158,7 @@ class _RowShelf extends StatelessWidget {
                               style: TextStyle(
                                   fontFamily:
                                       AppTypography.arabicUiFontFamily,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: AppColors.mutedGold)),
                         ],
                       ),
@@ -250,7 +250,7 @@ class _MosaicShelf extends StatelessWidget {
                             style: TextStyle(
                                 fontFamily:
                                     AppTypography.arabicUiFontFamily,
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 color: const Color(0xFFE4BF71))),
                       ],
                     ),
@@ -279,7 +279,7 @@ class _MosaicShelf extends StatelessWidget {
               children: [
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                     child: Portrait(
                         reciter: rest[i],
                         size: 0,
@@ -309,7 +309,7 @@ class _MosaicShelf extends StatelessWidget {
                     Text(rest[i].primary.style,
                         style: TextStyle(
                             fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 10.5,
+                            fontSize: 11,
                             color: AppColors.textSecondary)),
                   ],
                 ),
@@ -347,7 +347,7 @@ class _TicketShelf extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xFF17251E),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(
                   color: const Color(0xFFE4BF71).withOpacity(0.45)),
             ),
@@ -373,7 +373,7 @@ class _TicketShelf extends StatelessWidget {
                       Text(reciters[i].primary.style,
                           style: TextStyle(
                               fontFamily: AppTypography.arabicUiFontFamily,
-                              fontSize: 10.5,
+                              fontSize: 11,
                               color: const Color(0xFFE4BF71))),
                     ],
                   ),
@@ -442,7 +442,7 @@ class _GridShelf extends StatelessWidget {
             children: [
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
                   child: Portrait(
                       reciter: reciters[i],
                       size: 0,
@@ -457,7 +457,7 @@ class _GridShelf extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       height: 1.35,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary)),

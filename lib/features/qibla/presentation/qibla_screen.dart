@@ -616,7 +616,7 @@ class _DialBody extends StatelessWidget {
                 'الميل المغناطيسي مش متاح على الجهاز ده، فالسهم على الشمال '
                 'المغناطيسي مش الحقيقي.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11, color: AppColors.mutedGold),
+                style: TextStyle(fontSize: 12, color: AppColors.mutedGold),
               ),
             ),
           const SizedBox(height: 4),
@@ -647,7 +647,7 @@ class _Banner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: color.withOpacity(.10),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color.withOpacity(.35)),
       ),
       child: Row(children: [
@@ -713,7 +713,7 @@ class _DialPainter extends CustomPainter {
         text: TextSpan(
           text: labels[i],
           style: TextStyle(
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
             color: AppColors.textSecondary.withOpacity(.75),
           ),

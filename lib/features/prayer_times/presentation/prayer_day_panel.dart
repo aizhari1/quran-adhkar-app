@@ -221,7 +221,7 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
                   color: i == next
                       ? AppColors.mutedGold.withOpacity(.11)
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(12)),
               child: Column(children: [
                 const SizedBox(height: 9),
                 AppIconView(_icons[i], color: AppColors.mutedGold, size: 22),
@@ -231,7 +231,7 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
                         fontSize: 12, fontWeight: FontWeight.w600)),
                 Text(formatTimeArabic(times[i], timeZone: widget.timeZone),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 10, color: AppColors.textMuted)),
+                    style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
                 IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: _muted.contains(i)
@@ -262,7 +262,7 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
         const SizedBox(height: 7),
         Text('علّم على الصلاة بعد ما تصلّيها',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
         const SizedBox(height: 2),
         // The count on its own line, away from the separator: ٥ and ٠ are both
         // circles in this face, and «٠ · ٥» read as three zeros at 11px.
@@ -289,10 +289,10 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
           Row(children: [
             Expanded(
                 child: Text('الشروق ${formatTimeArabic(t.sunrise, timeZone: widget.timeZone)}',
-                    style: const TextStyle(fontSize: 11))),
+                    style: const TextStyle(fontSize: 12))),
             Expanded(
                 child: Text('منتصف الليل ${formatTimeArabic(midnight, timeZone: widget.timeZone)}',
-                    style: const TextStyle(fontSize: 11))),
+                    style: const TextStyle(fontSize: 12))),
           ]),
         ])),
     ]);
@@ -345,7 +345,7 @@ class _PrayerArc extends CustomPainter {
                 color: i == selected
                     ? const Color(0xFFFFE1A5)
                     : const Color(0xFFCFD8D4),
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: i == selected ? FontWeight.w700 : FontWeight.w400),
           ),
           textDirection: TextDirection.rtl)

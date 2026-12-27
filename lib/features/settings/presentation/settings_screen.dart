@@ -751,7 +751,7 @@ class _DuhaTileState extends State<_DuhaTile> {
                       textDirection: TextDirection.rtl,
                       style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           height: 1.6,
                           color: AppColors.mutedGold)),
                 ),
@@ -1344,7 +1344,7 @@ class _AppearanceTiles extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 3),
                 child: InkWell(
                   onTap: () => onPick(entry.key),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   child: Container(
                     height: 44,
                     alignment: Alignment.center,
@@ -1352,7 +1352,7 @@ class _AppearanceTiles extends StatelessWidget {
                       color: mode == entry.key
                           ? AppColors.deepEmerald
                           : AppColors.cardDark,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.sand),
                     ),
                     child: Text(
@@ -1531,7 +1531,7 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
                         fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 11.5,
+                        fontSize: 12,
                         height: 1.6,
                         color: AppColors.mutedGold)),
               ),

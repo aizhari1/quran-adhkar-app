@@ -144,7 +144,7 @@ class _ReciterAudioScreenState extends ConsumerState<ReciterAudioScreen> {
                     'التحميل بيخلّيها تشتغل من غير نت',
                     style: TextStyle(
                         fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: AppColors.textSecondary),
                   ),
                 ),
@@ -231,7 +231,7 @@ class _Header extends StatelessWidget {
           Text(reciter.isEgyptianRadio ? 'من تسجيلات الإذاعة المصرية' : 'قارئ',
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   color: AppColors.textSecondary)),
         ],
       );
@@ -263,7 +263,7 @@ class _EditionChip extends StatelessWidget {
           child: Text(label,
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected
                       ? AppColors.deepEmeraldDark
@@ -303,7 +303,7 @@ class _SurahRow extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.cardDark,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
             color: playing
                 ? AppColors.mutedGold
@@ -323,7 +323,7 @@ class _SurahRow extends StatelessWidget {
             child: Text(arabicDigits(surah),
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11,
+                    fontSize: 12,
                     color: AppColors.mutedGold)),
           ),
           const SizedBox(width: 10),
@@ -347,7 +347,7 @@ class _SurahRow extends StatelessWidget {
                             : 'من النت · تقدر تحمّلها',
                     style: TextStyle(
                         fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 10.5,
+                        fontSize: 11,
                         color: saved
                             ? AppColors.mutedGold
                             : AppColors.textSecondary)),
@@ -452,7 +452,7 @@ class SavedAudioScreen extends ConsumerWidget {
                           horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
                         color: AppColors.cardDark,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.glassBorder),
                       ),
                       child: Row(
@@ -474,7 +474,7 @@ class SavedAudioScreen extends ConsumerWidget {
                                     style: TextStyle(
                                         fontFamily:
                                             AppTypography.arabicUiFontFamily,
-                                        fontSize: 10.5,
+                                        fontSize: 11,
                                         color: AppColors.textSecondary)),
                               ],
                             ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -29,7 +30,7 @@ class HadithDetailScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'مشاركة',
-            icon: const Icon(Icons.ios_share, size: 20),
+            icon: const AppIconView(AppIcon.share, size: 20),
             onPressed: () {
               final collection = async.valueOrNull;
               final entry = collection?.byNumber(number);
@@ -98,7 +99,7 @@ class HadithDetailScreen extends ConsumerWidget {
                         collection.sourceUrl,
                         style: TextStyle(
                             fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 11,
+                            fontSize: 12,
                             color: AppColors.textSecondary.withOpacity(0.8)),
                       ),
                     ],
@@ -178,7 +179,7 @@ class _StepButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         side: BorderSide(color: AppColors.glassBorder),
         shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

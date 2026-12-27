@@ -201,7 +201,7 @@ class _ScenePage extends StatelessWidget {
                       '${arabicDigits(at + 1)} من ${arabicDigits(count)}',
                       style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           color: AppColors.mutedGold),
                     ),
                     const Spacer(),
@@ -209,7 +209,7 @@ class _ScenePage extends StatelessWidget {
                       scene.surahName,
                       style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           color: AppColors.textSecondary),
                     ),
                   ],
@@ -246,7 +246,7 @@ class _ScenePage extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 11,
+                        fontSize: 12,
                         color: AppColors.mutedGold),
                   ),
                   const SizedBox(height: 8),
@@ -262,7 +262,7 @@ class _ScenePage extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 11,
+                        fontSize: 12,
                         color: AppColors.textSecondary),
                   ),
               ],
@@ -331,7 +331,7 @@ class _TafsirState extends State<_Tafsir> {
               decoration: BoxDecoration(
                 color: AppColors.glassFill,
                     boxShadow: AppColors.cardShadow,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: AppColors.glassBorder),
               ),
               child: Text(

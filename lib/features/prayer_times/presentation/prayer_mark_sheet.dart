@@ -157,13 +157,13 @@ class _Choice extends StatelessWidget {
         : (selected ? AppColors.textPrimary : AppColors.textSecondary);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(18),
       child: Container(
         height: 54,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
               color: filled
                   ? (selected ? AppColors.mutedGold : Colors.transparent)

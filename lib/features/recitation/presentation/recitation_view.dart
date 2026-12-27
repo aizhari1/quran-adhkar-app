@@ -212,7 +212,7 @@ class RecitationView extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
         decoration: BoxDecoration(
           color: AppColors.cardDark,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.deepEmerald.withOpacity(0.16)),
         ),
         child: Column(
@@ -230,7 +230,7 @@ class RecitationView extends StatelessWidget {
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     height: 1.6,
                     color: AppColors.textSecondary)),
             const SizedBox(height: 10),
@@ -267,7 +267,7 @@ class RecitationView extends StatelessWidget {
           Text('صوتك بيتحلّل على التليفون، ومش بيتسجل ولا بيتبعت.',
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11,
+                  fontSize: 12,
                   color: AppColors.textSecondary)),
         ],
       ),
@@ -304,7 +304,7 @@ class _ResultBar extends StatelessWidget {
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
                         fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 10,
+                        fontSize: 11,
                         color: AppColors.textSecondary)),
               ),
           ],
@@ -359,7 +359,7 @@ class _AyahBar extends StatelessWidget {
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 11,
+                      fontSize: 12,
                       color: AppColors.textSecondary)),
             ),
           if (finished && onRestart != null)
@@ -467,7 +467,7 @@ class _ScoredPage extends StatelessWidget {
             textDirection: TextDirection.rtl,
             style: TextStyle(
                 fontFamily: AppTypography.arabicUiFontFamily,
-                fontSize: 11.5,
+                fontSize: 12,
                 color: AppColors.mutedGold)),
         if (heard != null && heard!.isNotEmpty) ...[
           const SizedBox(height: 6),
@@ -475,7 +475,7 @@ class _ScoredPage extends StatelessWidget {
               textDirection: TextDirection.rtl,
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 10.5,
+                  fontSize: 11,
                   height: 1.6,
                   color: AppColors.textSecondary)),
         ],

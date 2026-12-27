@@ -42,7 +42,7 @@ class ReciterSurahsScreen extends StatelessWidget {
           return Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               onTap: () => context
                   .push('/quran/reciters/${reciter.id}/${surah.number}'),
               child: Container(
@@ -50,7 +50,7 @@ class ReciterSurahsScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.glassFill,
                     boxShadow: AppColors.cardShadow,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.glassBorder),
                 ),
                 child: Row(
@@ -79,7 +79,7 @@ class ReciterSurahsScreen extends StatelessWidget {
                       '${arabicDigits(surah.ayahCount)} آية',
                       style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           color: AppColors.textSecondary),
                     ),
                     const SizedBox(width: 6),

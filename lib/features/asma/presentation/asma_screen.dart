@@ -94,7 +94,7 @@ class _Header extends StatelessWidget {
               '${collection.gradesLine(collection.promiseGrades)}',
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   height: 1.6,
                   color: AppColors.textSecondary),
             ),
@@ -248,7 +248,7 @@ class _NameCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.glassFill,
                     boxShadow: AppColors.cardShadow,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.glassBorder),
         ),
         child: Stack(
@@ -279,7 +279,7 @@ class _NameCard extends StatelessWidget {
                 arabicDigits(number),
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 10.5,
+                    fontSize: 11,
                     color: AppColors.textSecondary.withOpacity(0.7)),
               ),
             ),

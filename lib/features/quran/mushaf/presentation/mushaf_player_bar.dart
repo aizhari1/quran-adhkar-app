@@ -97,7 +97,7 @@ class MushafPlayerBar extends StatelessWidget {
               Text('صفحة ${arabicDigits(page)}',
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: AppColors.textSecondary)),
               const SizedBox(width: 4),
               IconButton(

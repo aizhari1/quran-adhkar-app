@@ -162,7 +162,7 @@ class QasasAnbiyaNarrationScreen extends ConsumerWidget {
                         'حديث ${arabicDigits(narration.number)}',
                         style: TextStyle(
                             fontFamily: AppTypography.arabicUiFontFamily,
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: AppColors.cream),
                       ),
@@ -173,7 +173,7 @@ class QasasAnbiyaNarrationScreen extends ConsumerWidget {
                       '${arabicDigits(collection.narrations.length)}',
                       style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           color: AppColors.textSecondary),
                     ),
                   ],

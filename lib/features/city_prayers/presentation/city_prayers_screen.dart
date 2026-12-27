@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jhijri/jHijri.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -514,7 +515,7 @@ class _AddCitySheetState extends State<_AddCitySheet> {
                         fontSize: 13,
                         color: AppColors.textSecondary.withOpacity(0.8)),
                     prefixIcon:
-                        Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+                        AppIconView(AppIcon.search, size: 20, color: AppColors.textSecondary),
                     filled: true,
                     fillColor: AppColors.glassFill,
                     contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -559,7 +560,7 @@ class _AddCitySheetState extends State<_AddCitySheet> {
                                 fontSize: 14,
                                 color: AppColors.textPrimary),
                           ),
-                          trailing: Icon(Icons.add,
+                          trailing: AppIconView(AppIcon.plus,
                               size: 18, color: AppColors.mutedGold),
                           onTap: () {
                             widget.onPick(available[i]);

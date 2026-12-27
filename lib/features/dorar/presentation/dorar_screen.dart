@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -157,7 +158,7 @@ class _SearchField extends StatelessWidget {
               fontFamily: AppTypography.arabicUiFontFamily,
               fontSize: 13,
               color: AppColors.textSecondary.withOpacity(0.8)),
-          prefixIcon: Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+          prefixIcon: Center(widthFactor: 1, heightFactor: 1, child: AppIconView(AppIcon.search, size: 20, color: AppColors.textSecondary)),
           suffixIcon: query.isEmpty
               ? null
               : IconButton(
@@ -168,15 +169,15 @@ class _SearchField extends StatelessWidget {
           fillColor: AppColors.glassFill,
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             borderSide: BorderSide(color: AppColors.glassBorder),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             borderSide: BorderSide(color: AppColors.glassBorder),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             borderSide: BorderSide(color: AppColors.mutedGold),
           ),
         ),
@@ -325,7 +326,7 @@ class _HitCard extends StatelessWidget {
                 hit.takhrij,
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     height: 1.8,
                     color: AppColors.textSecondary),
               ),
@@ -341,7 +342,7 @@ class _HitCard extends StatelessWidget {
                   'المصدر: الدرر السنية',
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textSecondary),
                 ),
@@ -355,7 +356,7 @@ class _HitCard extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11,
+                          fontSize: 12,
                           decoration: TextDecoration.underline,
                           color: AppColors.mutedGold),
                     ),

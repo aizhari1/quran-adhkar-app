@@ -50,19 +50,17 @@ class HomeScreen extends ConsumerWidget {
             // a few minutes and then is not, so it comes first.
             const _Reveal(index: 0, child: _NextPrayerCard()),
             const SizedBox(height: 16),
-            const _Reveal(index: 0, child: _ContinueReadingCard()),
-            const SizedBox(height: 14),
-            const _Reveal(index: 0, child: TodayAyahCard()),
-            const SizedBox(height: 14),
-            const _Reveal(index: 1, child: _HomeKhatmaCards()),
+            const _Reveal(index: 0, child: _QuickActions()),
             const SizedBox(height: 16),
-            const _Reveal(index: 1, child: WirdCard()),
+            const _Reveal(index: 1, child: _ContinueReadingCard()),
+            const SizedBox(height: 14),
+            const _Reveal(index: 1, child: TodayAyahCard()),
+            const SizedBox(height: 14),
+            const _Reveal(index: 2, child: _HomeKhatmaCards()),
+            const SizedBox(height: 16),
+            const _Reveal(index: 2, child: WirdCard()),
             const SizedBox(height: 18),
-            const _Reveal(index: 2, child: _QuickActions()),
-            const SizedBox(height: 18),
-            const _Reveal(index: 3, child: _BasmalaCard()),
-            const SizedBox(height: 18),
-            _Reveal(index: 4, child: _AdhkarCard(hour: hour)),
+            _Reveal(index: 3, child: _AdhkarCard(hour: hour)),
           ],
         ),
       ),
@@ -134,7 +132,7 @@ class _HeaderState extends State<_Header> {
               const SizedBox(height: 2),
               Text(
                 hijriDateArabic(DateTime.now()),
-                style: TextStyle(fontSize: 11.5, color: AppColors.mutedGold),
+                style: TextStyle(fontSize: 12, color: AppColors.mutedGold),
               ),
             ],
           ),
@@ -178,71 +176,6 @@ class _RoundIcon extends StatelessWidget {
           child: AppIconView(icon,
               size: 20, color: AppColors.deepEmerald, strokeWidth: 1.6),
         ),
-      ),
-    );
-  }
-}
-
-// -------------------------------------------------------------- basmala card
-
-class _BasmalaCard extends StatelessWidget {
-  const _BasmalaCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 168,
-      decoration: BoxDecoration(
-        color: AppColors.isDark ? AppColors.deepEmeraldDark : AppColors.deepEmerald,
-        borderRadius: BorderRadius.circular(28),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned(
-            left: -30,
-            top: -30,
-            child: StarMotif(
-                size: 150, color: AppColors.warmIvory.withOpacity(0.07)),
-          ),
-          Positioned(
-            right: -18,
-            bottom: -34,
-            child: StarMotif(
-                size: 110, color: AppColors.mutedGoldLight.withOpacity(0.16)),
-          ),
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    fontFamily: 'ScheherazadeNew',
-                    fontSize: 26,
-                    height: 1.7,
-                    color: AppColors.warmIvory,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  width: 44,
-                  height: 1,
-                  color: AppColors.mutedGoldLight.withOpacity(0.8),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'واصل وردك اليومي',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.warmIvory.withOpacity(0.85),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -527,7 +460,7 @@ class _PrayerTick extends StatelessWidget {
     final past = time.isBefore(now);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: Padding(
         // A daily tap: the target is the whole cell, never the dot.
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
@@ -536,7 +469,7 @@ class _PrayerTick extends StatelessWidget {
             Text(
               name,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: isNext ? ink : muted,
                 fontWeight: isNext ? FontWeight.w700 : FontWeight.w400,
               ),
@@ -545,7 +478,7 @@ class _PrayerTick extends StatelessWidget {
             Text(
               formatTimeArabic(time),
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: past ? muted.withOpacity(0.7) : ink.withOpacity(0.85),
                 fontWeight: isNext ? FontWeight.w700 : FontWeight.w400,
               ),
@@ -686,7 +619,7 @@ class _ContinueReadingCard extends ConsumerWidget {
                   height: 46,
                   decoration: BoxDecoration(
                       color: const Color(0xFF163B32),
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(12)),
                   child: const Center(
                       child: AppIconView(AppIcon.mushafOpen,
                           color: Color(0xFFE8CB92), size: 24))),
@@ -1144,7 +1077,7 @@ class _TodayAyahCardState extends State<TodayAyahCard>
                     Text(
                       'سورة ${surahByNumber(ayah.$1).nameArabic} • آية ${arabicDigits(ayah.$2)}',
                       style: TextStyle(
-                          fontSize: 11, color: AppColors.textMuted),
+                          fontSize: 12, color: AppColors.textMuted),
                     ),
                 ],
               ),

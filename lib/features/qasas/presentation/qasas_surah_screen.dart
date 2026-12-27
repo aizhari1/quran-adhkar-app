@@ -72,7 +72,7 @@ class _VerseBlock extends StatelessWidget {
                   arabicDigits(verse.ayah),
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 10.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: AppColors.mutedGold),
                 ),

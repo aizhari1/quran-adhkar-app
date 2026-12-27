@@ -278,7 +278,7 @@ class _SectionCard extends StatelessWidget {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: BorderRadius.circular(12),
                     color: accent
                         ? const Color(0x1FF4EFB1)
                         : AppColors.deepEmerald.withOpacity(
@@ -312,13 +312,13 @@ class _SectionCard extends StatelessWidget {
                 // Two lines are always reserved, so a one-line description does
                 // not lift its title above the title beside it.
                 SizedBox(
-                  height: 31,
+                  height: 33,
                   child: Text(subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           height: 1.35,
                           color: accent
                               ? const Color(0xCCF6F2DE)

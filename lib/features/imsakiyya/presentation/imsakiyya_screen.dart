@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -137,7 +138,7 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
         actions: [
           IconButton(
             tooltip: 'مشاركة',
-            icon: const Icon(Icons.ios_share, size: 20),
+            icon: const AppIconView(AppIcon.share, size: 20),
             onPressed: settings.valueOrNull == null
                 ? null
                 : () => _share(

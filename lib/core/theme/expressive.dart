@@ -94,12 +94,12 @@ class Ex {
             color: ink),
         bodySmall: const TextStyle(
             fontFamily: AppTypography.arabicUiFontFamily,
-            fontSize: 11.5,
+            fontSize: 12,
             height: 1.5,
             color: mist),
         labelSmall: const TextStyle(
             fontFamily: AppTypography.arabicUiFontFamily,
-            fontSize: 10.5,
+            fontSize: 11,
             height: 1.4,
             fontWeight: FontWeight.w600,
             color: mist),
@@ -242,7 +242,7 @@ class NumberTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 10.5,
+                    fontSize: 11,
                     color: onTint.withOpacity(0.75))),
           ],
         ),
@@ -313,7 +313,7 @@ class Dock extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 9.5,
+                          fontSize: 11,
                           height: 1.15,
                           fontWeight: i == active
                               ? FontWeight.w700

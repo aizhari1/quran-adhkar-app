@@ -6,6 +6,14 @@ import 'app_typography.dart';
 class AppTheme {
   AppTheme._();
 
+  /// Every screen's title: one face, one size.
+  static TextStyle _screenTitle(Color color) => TextStyle(
+      fontFamily: AppTypography.classicArabic,
+      fontSize: 24,
+      fontWeight: FontWeight.w700,
+      height: 1.4,
+      color: color);
+
   /// The tokens read [AppColors], which carries both sets of values, so each
   /// theme is built with the flag set for it.
   static ThemeData get light {
@@ -40,14 +48,13 @@ class AppTheme {
         elevation: 0,
         centerTitle: true,
         systemOverlayStyle: SystemUiOverlayStyle.dark,
-        titleTextStyle: AppTypography.titleLarge.copyWith(
-            color: AppColors.textPrimary, fontWeight: FontWeight.w700),
+        titleTextStyle: _screenTitle(AppColors.textPrimary),
       ),
       cardTheme: CardTheme(
         color: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: AppColors.borderLight, width: 1),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -133,14 +140,13 @@ class AppTheme {
         elevation: 0,
         centerTitle: true,
         systemOverlayStyle: SystemUiOverlayStyle.light,
-        titleTextStyle:
-            AppTypography.titleLarge.copyWith(color: AppColors.textOnDark),
+        titleTextStyle: _screenTitle(AppColors.textOnDark),
       ),
       cardTheme: CardTheme(
         color: AppColors.cardDark,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: AppColors.borderDark, width: 1),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),

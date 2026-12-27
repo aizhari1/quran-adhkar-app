@@ -202,7 +202,7 @@ class _TafsirSheetState extends State<TafsirSheet> {
                         Text(_attribution,
                             style: TextStyle(
                                 fontFamily: AppTypography.arabicUiFontFamily,
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: AppColors.textSecondary)),
                       ],
                     ],

@@ -85,7 +85,7 @@ class _GrantBannerState extends State<GrantBanner> {
           padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
           decoration: BoxDecoration(
             color: AppColors.cardDark,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.mutedGold.withOpacity(0.45)),
           ),
           child: Row(children: [
@@ -98,7 +98,7 @@ class _GrantBannerState extends State<GrantBanner> {
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     height: 1.6,
                     color: AppColors.textPrimary),
               ),

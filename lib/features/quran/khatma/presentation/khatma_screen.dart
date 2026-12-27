@@ -274,7 +274,7 @@ class KhatmaScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) => Padding(
@@ -419,7 +419,7 @@ class _KhatmaCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, size: 20),
+                  icon: const AppIconView(AppIcon.trash, size: 20),
                   onPressed: onDelete,
                   color: AppColors.textMuted,
                 ),
@@ -695,7 +695,7 @@ class _KhatmaReminderCardState extends State<_KhatmaReminderCard> {
                   on
                       ? 'كل يوم الساعة ${_clock(_time!)}'
                       : 'إشعار واحد في اليوم يفتح الختمة',
-                  style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
               ],
             ),

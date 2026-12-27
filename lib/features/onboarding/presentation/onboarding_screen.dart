@@ -32,7 +32,7 @@ class OnboardingScreen extends ConsumerWidget {
               const SizedBox(height: 48),
               ElevatedButton(
                 onPressed: () => context.go('/home'),
-                child: const Text('Get Started'),
+                child: const Text('ابدأ'),
               ),
             ],
           ),

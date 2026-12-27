@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -85,8 +86,8 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                           fontFamily: AppTypography.arabicUiFontFamily,
                           fontSize: 13,
                           color: AppColors.textSecondary.withOpacity(0.8)),
-                      prefixIcon: Icon(Icons.search,
-                          size: 20, color: AppColors.textSecondary),
+                      prefixIcon: Center(widthFactor: 1, heightFactor: 1, child: AppIconView(AppIcon.search,
+                          size: 20, color: AppColors.textSecondary)),
                       suffixIcon: _query.isEmpty
                           ? null
                           : IconButton(
@@ -101,15 +102,15 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                       fillColor: AppColors.glassFill,
                       contentPadding: const EdgeInsets.symmetric(vertical: 14),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide(color: AppColors.glassBorder),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide(color: AppColors.glassBorder),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide(color: AppColors.mutedGold),
                       ),
                     ),
@@ -283,17 +284,17 @@ class _SixBooksDoor extends ConsumerWidget {
     final total = shelf == null ? null : arabicThousands(shelf.total);
     return InkWell(
       onTap: () => context.push('/kutub?search=1'),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: AppColors.cardDark,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.mutedGold.withOpacity(0.5)),
         ),
         child: Row(
           children: [
-            Icon(Icons.search, size: 20, color: AppColors.mutedGold),
+            AppIconView(AppIcon.search, size: 20, color: AppColors.mutedGold),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -314,7 +315,7 @@ class _SixBooksDoor extends ConsumerWidget {
                               'واحد فيها كلها',
                       style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           height: 1.5,
                           color: AppColors.textSecondary)),
                 ],

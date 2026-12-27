@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/places_eg.dart';
 
@@ -56,12 +57,12 @@ class _QiblaPlacePickerState extends State<QiblaPlacePicker> {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: 'دوّر على المحافظة أو المدينة',
-                  prefixIcon: const Icon(Icons.search, size: 20),
+                  prefixIcon: const Center(widthFactor: 1, heightFactor: 1, child: AppIconView(AppIcon.search, size: 20)),
                   isDense: true,
                   filled: true,
                   fillColor: AppColors.glassFill,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
                   ),
                 ),
@@ -104,7 +105,7 @@ class _QiblaPlacePickerState extends State<QiblaPlacePicker> {
                               subtitle: place.capital
                                   ? Text('عاصمة المحافظة',
                                       style: TextStyle(
-                                          fontSize: 11,
+                                          fontSize: 12,
                                           color: AppColors.textMuted))
                                   : null,
                               trailing: selected

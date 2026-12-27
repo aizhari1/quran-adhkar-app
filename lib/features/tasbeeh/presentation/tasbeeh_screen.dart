@@ -512,7 +512,7 @@ class _AddChip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.add, size: 16, color: AppColors.mutedGold),
+                  AppIconView(AppIcon.plus, size: 16, color: AppColors.mutedGold),
                   const SizedBox(width: 4),
                   Text('أضف ذكرًا',
                       style: TextStyle(
@@ -538,16 +538,16 @@ class _TargetPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: selected ? AppColors.deepEmerald : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Container(
             width: 58,
             padding: const EdgeInsets.symmetric(vertical: 9),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
                   color: selected ? AppColors.deepEmerald : AppColors.sand),
             ),
@@ -576,7 +576,7 @@ class _Stat extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.glassFill,
                     boxShadow: AppColors.cardShadow,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.glassBorder),
         ),
         child: Column(
@@ -591,7 +591,7 @@ class _Stat extends StatelessWidget {
             Text(label,
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11,
+                    fontSize: 12,
                     color: AppColors.textSecondary)),
           ],
         ),

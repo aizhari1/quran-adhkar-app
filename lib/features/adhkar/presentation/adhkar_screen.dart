@@ -187,7 +187,7 @@ class AdhkarScreen extends ConsumerWidget {
               title: Text('الأذكار',
                   style: TextStyle(
                       fontFamily: AppTypography.classicArabic,
-                      fontSize: 26,
+                      fontSize: 24,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary)),
             ),

@@ -157,7 +157,7 @@ class _HomeBackdrop extends StatelessWidget {
                           height: 52,
                           decoration: BoxDecoration(
                             color: const Color(0x33F7F4EC),
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(18),
                             border: Border.all(
                                 color: AppColors.mutedGold.withOpacity(0.45)),
                           ),

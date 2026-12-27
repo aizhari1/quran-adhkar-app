@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/format/arabic_search.dart';
 import '../../../core/theme/app_colors.dart';
@@ -150,7 +151,7 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'كلمة من آية، أو اسم سورة، أو رقم صفحة',
-                prefixIcon: const Icon(Icons.search, size: 20),
+                prefixIcon: const Center(widthFactor: 1, heightFactor: 1, child: AppIconView(AppIcon.search, size: 20)),
                 suffixIcon: _query.text.isEmpty
                     ? null
                     : IconButton(
@@ -163,10 +164,10 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
                 filled: true,
                 fillColor: AppColors.glassFill,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                     borderSide: BorderSide(color: AppColors.glassBorder)),
                 enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                     borderSide: BorderSide(color: AppColors.glassBorder)),
               ),
             ),

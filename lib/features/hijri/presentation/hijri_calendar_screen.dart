@@ -259,7 +259,7 @@ class _DayCell extends StatelessWidget {
     final marked = occasion != null;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: Center(
         child: Container(
           width: 44,

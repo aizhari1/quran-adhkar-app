@@ -215,7 +215,7 @@ class KidsEntryScreen extends ConsumerWidget {
                 'بترتيبه، بلا تصرف.',
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     height: 1.8,
                     color: AppColors.textSecondary),
               ),
@@ -262,7 +262,7 @@ class _StepCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.glassFill,
                     boxShadow: AppColors.cardShadow,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(color: AppColors.glassBorder),
           ),
           child: Row(

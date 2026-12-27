@@ -232,7 +232,7 @@ class _ReciterPlayerScreenState extends State<ReciterPlayerScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     color: AppColors.textSecondary),
               ),
             ],

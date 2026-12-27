@@ -116,7 +116,7 @@ class _GrantsScreenState extends State<GrantsScreen> {
                     padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                     decoration: BoxDecoration(
                       color: AppColors.cardDark,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.glassBorder),
                     ),
                     child: Text(
@@ -126,7 +126,7 @@ class _GrantsScreenState extends State<GrantsScreen> {
                       textDirection: TextDirection.rtl,
                       style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           height: 1.7,
                           color: AppColors.textSecondary),
                     ),
@@ -188,7 +188,7 @@ class _GrantTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: AppColors.cardDark,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.glassBorder),
       ),
       child: Column(
@@ -219,7 +219,7 @@ class _GrantTile extends StatelessWidget {
                 child: Text(granted ? grantedLabel : missingLabel,
                     style: TextStyle(
                         fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 11,
+                        fontSize: 12,
                         color: granted
                             ? AppColors.mutedGold
                             : AppColors.textSecondary)),
@@ -230,7 +230,7 @@ class _GrantTile extends StatelessWidget {
           Text(detail,
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   height: 1.6,
                   color: AppColors.textSecondary)),
           const SizedBox(height: 8),

@@ -149,7 +149,7 @@ class _Step extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
             color: ok ? AppColors.mutedGold.withOpacity(0.5) : AppColors.borderLight),
       ),

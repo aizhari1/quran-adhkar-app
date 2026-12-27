@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/theme/app_icons.dart';
 import '../data/last_page.dart';
 import '../data/surah_metadata.dart';
 
@@ -67,7 +68,7 @@ class BookmarksScreen extends ConsumerWidget {
                   title: Text('صفحة $p'),
                   onTap: () => context.push('/mushaf?page=$p'),
                   trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const AppIconView(AppIcon.trash),
                     onPressed: () =>
                         ref.read(bookmarksProvider.notifier).toggle(p),
                   ),

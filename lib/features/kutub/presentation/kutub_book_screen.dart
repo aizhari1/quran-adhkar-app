@@ -137,7 +137,7 @@ class _NarrationCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(17),
+                    borderRadius: BorderRadius.circular(18),
                     color: AppColors.deepEmerald,
                   ),
                   child: Text(

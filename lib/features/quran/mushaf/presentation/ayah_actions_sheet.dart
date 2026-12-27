@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/format/arabic_numbers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -227,7 +228,7 @@ class _AyahActionsSheetState extends ConsumerState<AyahActionsSheet> {
                               await SharePlus.instance
                                   .share(ShareParams(text: _shareText));
                             },
-                      icon: const Icon(Icons.ios_share, size: 18),
+                      icon: const AppIconView(AppIcon.share, size: 18),
                       label: Text((_tafsir ?? '').isEmpty ? 'شارك' : 'شارك مع التفسير'),
                     ),
                   ],

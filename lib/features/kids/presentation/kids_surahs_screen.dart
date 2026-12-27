@@ -55,7 +55,7 @@ class KidsSurahsScreen extends ConsumerWidget {
                           '${arabicDigits(surah.verses.length)} آيات',
                           style: TextStyle(
                               fontFamily: AppTypography.arabicUiFontFamily,
-                              fontSize: 11.5,
+                              fontSize: 12,
                               color: AppColors.textSecondary),
                         ),
                       ],
@@ -79,7 +79,7 @@ class KidsSurahsScreen extends ConsumerWidget {
                               arabicDigits(verse.ayah),
                               style: TextStyle(
                                   fontFamily: AppTypography.arabicUiFontFamily,
-                                  fontSize: 10.5,
+                                  fontSize: 11,
                                   color: AppColors.badgeInk),
                             ),
                           ),
@@ -124,7 +124,7 @@ class KidsSurahsScreen extends ConsumerWidget {
               'النصّ من مصحف التطبيق، والتفسير الميسر تحت كل آية.',
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   height: 1.8,
                   color: AppColors.textSecondary),
             ),

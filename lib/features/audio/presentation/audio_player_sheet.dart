@@ -87,7 +87,7 @@ class _AudioPlayerSheetState extends ConsumerState<AudioPlayerSheet> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 10.5,
+                    fontSize: 11,
                     color: AppColors.textSecondary)),
             const SizedBox(height: 12),
             _OpeningPanel(surah: now.surah),
@@ -120,13 +120,13 @@ class _AudioPlayerSheetState extends ConsumerState<AudioPlayerSheet> {
                             style: TextStyle(
                                 fontFamily:
                                     AppTypography.arabicUiFontFamily,
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 color: AppColors.textSecondary)),
                         Text(total == null ? '—' : _clock(total),
                             style: TextStyle(
                                 fontFamily:
                                     AppTypography.arabicUiFontFamily,
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 color: AppColors.textSecondary)),
                       ],
                     ),
@@ -219,7 +219,7 @@ class _OpeningPanel extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.glassBorder),
         color: AppColors.glassFill,
                     boxShadow: AppColors.cardShadow,
@@ -232,7 +232,7 @@ class _OpeningPanel extends ConsumerWidget {
               Text('مطلع سورة $name',
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 10.5,
+                      fontSize: 11,
                       color: AppColors.mutedGold)),
               const Spacer(),
               if (ayah != null)
@@ -248,7 +248,7 @@ class _OpeningPanel extends ConsumerWidget {
                   child: Text(arabicDigits(ayah),
                       style: TextStyle(
                           fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 9.5,
+                          fontSize: 11,
                           color: AppColors.mutedGold)),
                 ),
             ],
@@ -296,7 +296,7 @@ class _SaveButtonState extends ConsumerState<_SaveButton> {
           Text('محفوظة على التليفون',
               style: TextStyle(
                   fontFamily: AppTypography.arabicUiFontFamily,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   color: AppColors.mutedGreen)),
         ],
       );

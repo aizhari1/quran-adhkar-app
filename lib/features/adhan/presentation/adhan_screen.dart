@@ -506,7 +506,7 @@ class _DuaCard extends StatelessWidget {
                     'الدعاء بعد الأذان',
                     style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       letterSpacing: 0.6,
                       color: AppColors.mutedGold,
                     ),
@@ -556,14 +556,14 @@ class _Progress extends StatelessWidget {
           children: [
             Text('الأذان · مضى ${_clock(elapsed)}',
                 style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     fontFamily: AppTypography.arabicUiFontFamily,
                     color: AppColors.mutedGold.withOpacity(0.9))),
             const Spacer(),
             Text('المتبقي ${_clock(remaining)}',
                 style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontFamily: AppTypography.arabicUiFontFamily,
                     color: AppColors.cream.withOpacity(0.62))),
           ],
@@ -619,7 +619,7 @@ class _Actions extends StatelessWidget {
                 side: BorderSide(color: AppColors.mutedGold.withOpacity(0.65)),
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(12)),
               ),
               child: Text('إخفاء',
                   style: TextStyle(
@@ -642,7 +642,7 @@ class _Actions extends StatelessWidget {
                 side: BorderSide(color: AppColors.mutedGold.withOpacity(0.55)),
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(12)),
               ),
               child: Text('إخفاء',
                   style: TextStyle(

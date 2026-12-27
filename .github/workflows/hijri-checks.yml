@@ -198,6 +198,8 @@ jobs:
             test/goldens/mushaf_page_5_reading.png
             test/goldens/adhkar_advance_390.png
             test/goldens/adhkar_390.png
+            test/goldens/narrator_*.png
+            test/goldens/reminders_*.png
             test/failures/*.png
           if-no-files-found: warn
           retention-days: 14

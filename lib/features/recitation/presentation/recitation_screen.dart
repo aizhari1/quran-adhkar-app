@@ -170,6 +170,20 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
     }
   }
 
+  /// He moves to the next ayah himself while the old model is the listener.
+  void _next() {
+    final ayahs = ref.read(surahAyahsProvider(widget.surah)).valueOrNull;
+    if (ayahs == null || ayahs.isEmpty) return;
+    setState(() {
+      final at = _current.clamp(0, ayahs.length - 1);
+      _revealed.add(at);
+      if (at + 1 < ayahs.length) _current = at + 1;
+      _match = null;
+      _heard = null;
+      _note = null;
+    });
+  }
+
   /// Back to the first ayah with a blank page.
   void _restart() {
     setState(() {
@@ -234,19 +248,14 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
         if (mounted) setState(() => _busy = false);
         return;
       }
-      final at = _current.clamp(0, ayahs.length - 1);
-      // One ayah at a time: the model is asked about this ayah only, and
-      // nothing else is judged.
-      final match = matchAyah(ayah: ayahs[at], heard: text);
+      // The old model is not trusted with a verdict any more: it drops what it
+      // is unsure of, and telling a correct recitation that it missed words is
+      // worse than saying nothing. It writes what it heard, and he moves on.
       if (!mounted) return;
       setState(() {
-        _match = match;
+        _match = null;
         _heard = text.trim();
         _score = null;
-        if (match.matched) {
-          _revealed.add(at);
-          if (at + 1 < ayahs.length) _current = at + 1;
-        }
         _busy = false;
       });
     } catch (error) {
@@ -345,6 +354,7 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       currentAyah: _current,
       match: _match,
       onRestart: _restart,
+      onNext: _tajweed ? null : _next,
       note: _note,
       recording: _mic.isRecording,
       busy: _busy,

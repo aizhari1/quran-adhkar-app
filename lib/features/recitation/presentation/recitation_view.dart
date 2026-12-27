@@ -48,7 +48,12 @@ class RecitationView extends StatelessWidget {
     this.match,
     this.tajweed = false,
     this.onRestart,
+    this.onNext,
   });
+
+  /// Moves to the next ayah by hand: offered while the old listener runs,
+  /// because it does not judge and he moves on himself.
+  final VoidCallback? onNext;
 
   /// Whether the recogniser on the phone is the Quran Lab one (55.5 MB, once)
   /// rather than the sherpa model (34 MB). The card says which is coming down.
@@ -149,6 +154,7 @@ class RecitationView extends StatelessWidget {
             finished: revealed.contains(list.length - 1),
             match: match,
             onRestart: onRestart,
+            onNext: onNext,
           ),
       ],
     );
@@ -319,13 +325,15 @@ class _AyahBar extends StatelessWidget {
       required this.total,
       required this.finished,
       this.match,
-      this.onRestart});
+      this.onRestart,
+      this.onNext});
 
   final int current;
   final int total;
   final AyahMatch? match;
   final bool finished;
   final VoidCallback? onRestart;
+  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -363,7 +371,9 @@ class _AyahBar extends StatelessWidget {
                       color: AppColors.textSecondary)),
             ),
           if (finished && onRestart != null)
-            TextButton(onPressed: onRestart, child: const Text('من الأول')),
+            TextButton(onPressed: onRestart, child: const Text('من الأول'))
+          else if (!finished && onNext != null)
+            TextButton(onPressed: onNext, child: const Text('التالي')),
         ],
       ),
     );

@@ -33,9 +33,25 @@ class TajweedChannel private constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var sink: EventChannel.EventSink? = null
-    private var client: TajweedClient? = null
-    private var model: TajweedModel? = null
     private var session: TajweedSession? = null
+
+    private val client: TajweedClient? get() = sharedClient
+    private val model: TajweedModel? get() = sharedModel
+
+    /** The client of the process: a second one while the first is open is
+     *  `client_exists`, and the activity's engine can be made again. */
+    private suspend fun openModel(): TajweedModel {
+        sharedModel?.let { return it }
+        val c = sharedClient ?: TajweedClient(
+            activity.applicationContext,
+            BuildConfig.QURANLAB_KEY,
+        ).also { sharedClient = it }
+        // On the device already: this opens it, and needs the network only for
+        // the first open's lease.
+        val opened = c.model()
+        sharedModel = opened
+        return opened
+    }
 
     private val hasKey: Boolean get() = BuildConfig.QURANLAB_KEY.isNotEmpty()
 
@@ -60,15 +76,15 @@ class TajweedChannel private constructor(
         }
         scope.launch {
             try {
-                val c = client ?: TajweedClient(
-                    activity.applicationContext,
-                    BuildConfig.QURANLAB_KEY,
-                ).also { client = it }
                 if (model == null) {
+                    val c = sharedClient ?: TajweedClient(
+                        activity.applicationContext,
+                        BuildConfig.QURANLAB_KEY,
+                    ).also { sharedClient = it }
                     c.prefetch { done, total ->
                         emit(mapOf("type" to "progress", "done" to done, "total" to total))
                     }
-                    model = c.model()
+                    sharedModel = c.model()
                 }
                 emit(mapOf("type" to "ready"))
                 result.success(true)
@@ -81,13 +97,9 @@ class TajweedChannel private constructor(
 
     /** The expected sounds of one ayah, in order, and the id that separates words. */
     private fun units(surah: Int, ayah: Int, result: MethodChannel.Result) {
-        val m = model
-        if (m == null) {
-            result.error("not_ready", "the model is not open", null)
-            return
-        }
         scope.launch {
             try {
+                val m = openModel()
                 val out = withContext(Dispatchers.Default) {
                     val reference = m.reference
                         ?: throw IllegalStateException("this build carries no reference data")
@@ -110,17 +122,13 @@ class TajweedChannel private constructor(
 
     /** One take: the samples in, what the model heard out. */
     private fun recognize(samples: FloatArray, sampleRate: Int, result: MethodChannel.Result) {
-        val m = model
-        if (m == null) {
-            result.error("not_ready", "the model is not open", null)
-            return
-        }
         if (samples.isEmpty()) {
             result.success(mapOf("tokens" to emptyList<Map<String, Any?>>()))
             return
         }
         scope.launch {
             try {
+                val m = openModel()
                 val tokens = withContext(Dispatchers.Default) {
                     val take = m.session(TajweedSessionOptions(sampleRate = sampleRate))
                     session = take
@@ -198,6 +206,10 @@ class TajweedChannel private constructor(
     companion object {
         private const val CHANNEL = "athkar/tajweed"
         private const val EVENTS = "athkar/tajweed_events"
+
+        /** The one client and the one open model of the process. */
+        @Volatile private var sharedClient: TajweedClient? = null
+        @Volatile private var sharedModel: TajweedModel? = null
 
         fun register(activity: Activity, messenger: BinaryMessenger) {
             TajweedChannel(activity, messenger).register(messenger)

@@ -1,3 +1,6 @@
+import 'package:just_audio/just_audio.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,6 +57,9 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
   double? _lat;
   double? _lng;
   final Map<String, PrayerMode> _modes = {};
+  bool _duaOn = false;
+  bool _playingDua = false;
+  final AudioPlayer _player = AudioPlayer();
 
   @override
   void initState() {
@@ -94,6 +100,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
     } catch (_) {}
     if (!mounted) return;
     setState(() {
+      _duaOn = prefs.getBool('sharawy_dua_on') ?? false;
       _modes.addAll(modes);
       _soundOn = voices.master;
       _exact = exact;
@@ -114,6 +121,37 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
     await prefs.setBool('adhan_on_$prayer', mode != PrayerMode.off);
     if (!mounted) return;
     setState(() => _modes[prayer] = mode);
+  }
+
+  Future<void> _setDua(bool on) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('sharawy_dua_on', on);
+    if (!mounted) return;
+    setState(() => _duaOn = on);
+  }
+
+  /// A few seconds of the dua, so he hears it before he turns it on.
+  Future<void> _playDua() async {
+    if (_playingDua) {
+      await _player.stop();
+      if (mounted) setState(() => _playingDua = false);
+      return;
+    }
+    await _player.setAsset('assets/adhan/sharawy_doaa.mp3');
+    setState(() => _playingDua = true);
+    unawaited(_player.play());
+    // The sample is a taste, not the whole dua.
+    await Future<void>.delayed(const Duration(seconds: 8));
+    if (_playingDua) {
+      await _player.stop();
+      if (mounted) setState(() => _playingDua = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
   }
 
   /// Asks the phone for a fix again and names it from the app's own gazetteer,
@@ -216,6 +254,14 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                   lat: _lat,
                   lng: _lng,
                   onRedetect: _redetect,
+                ),
+                const SizedBox(height: 6),
+                _Section('بعد الأذان'),
+                _DuaRow(
+                  enabled: _duaOn,
+                  playing: _playingDua,
+                  onToggle: _setDua,
+                  onPlay: _playDua,
                 ),
                 const SizedBox(height: 6),
                 _Section('تنبيه كل صلاة'),
@@ -500,4 +546,62 @@ class _PrayerRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// «دعاء الشيخ الشعراوي بعد الأذان»: the recording he sent, bundled beside the
+/// adhan voices. Off by default — it is a second audio after the adhan, and it
+/// should be chosen rather than arrive.
+class _DuaRow extends StatelessWidget {
+  const _DuaRow({
+    required this.enabled,
+    required this.playing,
+    required this.onToggle,
+    required this.onPlay,
+  });
+
+  final bool enabled;
+  final bool playing;
+  final ValueChanged<bool> onToggle;
+  final VoidCallback onPlay;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+        decoration: BoxDecoration(
+          color: AppColors.cardDark,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.glassBorder),
+          boxShadow: AppColors.cardShadow,
+        ),
+        child: Column(
+          children: [
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('دعاء الشيخ الشعراوي بعد الأذان',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 13.5,
+                      color: AppColors.textPrimary)),
+              subtitle: Text('بيتشغّل بعد ما الأذان يخلص، وبيقف معاه',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 11.5,
+                      color: AppColors.textSecondary)),
+              value: enabled,
+              activeColor: AppColors.mutedGoldLight,
+              onChanged: onToggle,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: onPlay,
+                icon: Icon(playing ? Icons.stop : Icons.play_arrow, size: 18),
+                label: Text(playing ? 'وقّف' : 'اسمعه'),
+              ),
+            ),
+          ],
+        ),
+      );
 }

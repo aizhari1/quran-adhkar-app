@@ -161,14 +161,20 @@ List<({String name, int start, int end})> chainNarrators(String text) {
   final head = bare.substring(0, cut);
   final out = <({String name, int start, int end})>[];
   for (final match in _aboutName.allMatches(head)) {
-    var name = match.group(1)!.trim().replaceAll(_trailingPraise, '').trim();
-    name = name.replaceAll(RegExp(r'^[،:. ]+|[،:. ]+$'), '');
+    final raw = match.group(1)!;
+    final trimmed = raw.trim();
+    var name = trimmed.replaceAll(_trailingPraise, '').trim();
+    name = name.replaceAll(RegExp(r'^[،:. ]+|[،:. ]+$'), '').trim();
     if (!_lettersOnly.hasMatch(name)) continue;
     final words = name.split(' ').where((w) => w.isNotEmpty).toList();
     if (words.isEmpty || words.length > 6) continue;
     if (!_nameOpeners.any(name.startsWith)) continue;
     if (words.length == 1 && !_singleWordNames.contains(name)) continue;
-    out.add((name: name, start: match.start(1), end: match.end(1)));
+    final at = match.start + match.group(0)!.indexOf(raw) + raw.indexOf(trimmed);
+    final inside = trimmed.indexOf(name);
+    if (inside < 0) continue;
+    final start = at + inside;
+    out.add((name: name, start: start, end: start + name.length));
   }
   return out;
 }

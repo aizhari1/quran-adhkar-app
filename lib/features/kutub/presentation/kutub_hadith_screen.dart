@@ -114,7 +114,11 @@ class KutubHadithScreen extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 16),
-                HadithBody(text: narration.text),
+                HadithBody(
+                  text: narration.text,
+                  onNarrator: (name) => context
+                      .push('/rijal?name=${Uri.encodeComponent(name)}'),
+                ),
                 const SizedBox(height: 20),
                 _GradingSection(
                     book: book,

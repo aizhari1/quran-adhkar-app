@@ -143,3 +143,32 @@ String dorarQueryOf(String text) {
 /// app is willing to put next to a hadith.
 Uri dorarSearchUri(String query) =>
     Uri.https('dorar.net', '/hadith/search', {'q': query});
+
+/// Every name the chain names, in the order the chain has them, with where it
+/// sits in [text] so a reader can put his finger on it.
+///
+/// The same reading as [narratorOf] — the words a transmission verb introduces
+/// — but all of them, because a chain is a list of men and each one has an
+/// entry in تقريب التهذيب worth opening.
+List<({String name, int start, int end})> chainNarrators(String text) {
+  final bare = bareHadithText(text);
+  if (bare.isEmpty) return const [];
+  var cut = bare.length;
+  for (final marker in _prophetMarkers) {
+    final at = bare.indexOf(marker);
+    if (at > 10 && at < cut) cut = at;
+  }
+  final head = bare.substring(0, cut);
+  final out = <({String name, int start, int end})>[];
+  for (final match in _aboutName.allMatches(head)) {
+    var name = match.group(1)!.trim().replaceAll(_trailingPraise, '').trim();
+    name = name.replaceAll(RegExp(r'^[،:. ]+|[،:. ]+$'), '');
+    if (!_lettersOnly.hasMatch(name)) continue;
+    final words = name.split(' ').where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty || words.length > 6) continue;
+    if (!_nameOpeners.any(name.startsWith)) continue;
+    if (words.length == 1 && !_singleWordNames.contains(name)) continue;
+    out.add((name: name, start: match.start(1), end: match.end(1)));
+  }
+  return out;
+}

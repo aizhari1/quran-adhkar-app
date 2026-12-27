@@ -1,7 +1,9 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../kutub/data/hadith_fields.dart';
 
 /// A narration cut where its own punctuation cuts it: what leads up to the
 /// quoted words, the quoted words, and what follows them.
@@ -57,9 +59,14 @@ HadithParts splitHadith(String text) {
 /// The narration set for reading: the chain quiet, the quoted words large on
 /// their own card, the takhrij small beneath.
 class HadithBody extends StatelessWidget {
-  const HadithBody({super.key, required this.text});
+  const HadithBody({super.key, required this.text, this.onNarrator});
 
   final String text;
+
+  /// Called with a name when the reader taps one in the chain. The chain is a
+  /// list of men and each has an entry in تقريب التهذيب; without this the page
+  /// names a narrator and leaves him nowhere to go.
+  final void Function(String name)? onNarrator;
 
   TextStyle _style(double size, Color color) => TextStyle(
       fontFamily: AppTypography.classicArabic,
@@ -78,9 +85,11 @@ class HadithBody extends StatelessWidget {
         if (lead.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(lead,
-                textAlign: TextAlign.justify,
-                style: _style(17.5, AppColors.textSecondary)),
+            child: _ChainText(
+              text: lead,
+              style: _style(17.5, AppColors.textSecondary),
+              onNarrator: onNarrator,
+            ),
           ),
           const SizedBox(height: 14),
         ],
@@ -122,6 +131,75 @@ class HadithBody extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The chain, with each name a finger can land on.
+///
+/// The words are the source's own, at the same size and colour: only the ones
+/// the app reads as a narrator's name answer to a tap, and the reader sees the
+/// page rather than a row of links.
+class _ChainText extends StatefulWidget {
+  const _ChainText({
+    required this.text,
+    required this.style,
+    this.onNarrator,
+  });
+
+  final String text;
+  final TextStyle style;
+  final void Function(String name)? onNarrator;
+
+  @override
+  State<_ChainText> createState() => _ChainTextState();
+}
+
+class _ChainTextState extends State<_ChainText> {
+  final List<TapGestureRecognizer> _recognizers = [];
+
+  @override
+  void dispose() {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    _recognizers.clear();
+    final onNarrator = widget.onNarrator;
+    if (onNarrator == null) {
+      return Text(widget.text,
+          textAlign: TextAlign.justify, style: widget.style);
+    }
+    final spans = <InlineSpan>[];
+    var at = 0;
+    for (final found in chainNarrators(widget.text)) {
+      if (found.start < at) continue;
+      if (found.start > at) {
+        spans.add(TextSpan(text: widget.text.substring(at, found.start)));
+      }
+      final recognizer = TapGestureRecognizer()
+        ..onTap = () => onNarrator(found.name);
+      _recognizers.add(recognizer);
+      spans.add(TextSpan(
+        text: widget.text.substring(found.start, found.end),
+        recognizer: recognizer,
+      ));
+      at = found.end;
+    }
+    if (at < widget.text.length) {
+      spans.add(TextSpan(text: widget.text.substring(at)));
+    }
+    return Text.rich(
+      TextSpan(children: spans),
+      textAlign: TextAlign.justify,
+      style: widget.style,
     );
   }
 }

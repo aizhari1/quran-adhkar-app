@@ -78,6 +78,9 @@ jobs:
       - name: رياض الصالحين
         run: flutter test test/riyad_test.dart
 
+      - name: The names in a chain
+        run: flutter test test/isnad_names_test.dart
+
       - name: Hadith fields
         run: flutter test test/hadith_fields_test.dart
 

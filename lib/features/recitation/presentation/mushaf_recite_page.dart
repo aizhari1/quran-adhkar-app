@@ -1,11 +1,11 @@
 /// Recitation on the printed page.
 ///
-/// The plate is our own 604-page mushaf image. Before the reader starts, the
-/// text column is covered with a blank leaf and one button. As the model
-/// confirms an ayah, the printed page is revealed through the lines that ayah
-/// is printed on — the same pixels, at the same weight and the same size as the
-/// print, because nothing is redrawn. Two ayat that share a printed line are
-/// revealed together, which is how the page has them.
+/// The plate is our own 604-page mushaf image, and it is shown whole: every
+/// ayah of the page is there, printed, the way the page is printed. What
+/// changes in recitation mode is a translucent yellow band over the lines of
+/// the ayah being recited — the page is never covered and never blanked, so a
+/// reader can see the whole passage he is in, before and after the line he is
+/// on. Nothing is redrawn: the band is a wash over the same pixels.
 library;
 
 import 'package:flutter/material.dart';
@@ -61,7 +61,6 @@ class MushafRecitePage extends StatelessWidget {
             w = h * plateAspect;
           }
           final bands = map == null ? const <Rect>[] : _bands(map);
-          final span = map == null ? null : _textSpan(map);
           return Center(
             child: SizedBox(
               width: w,
@@ -71,28 +70,25 @@ class MushafRecitePage extends StatelessWidget {
                 children: [
                   Image.asset('assets/mushaf/p$page.webp',
                       fit: BoxFit.fill, filterQuality: FilterQuality.medium),
-                  // The text column is blank until he starts, and stays blank
-                  // wherever he has not yet recited.
-                  Positioned(
-                    // The printed page's own paper is pure white, so a white
-                    // leaf over the text column is invisible as an object: the
-                    // only thing that changes is that the print is not there.
-                    left: w * 0.03,
-                    right: w * 0.03,
-                    top: span == null ? h * 0.30 : (span[0] - 0.008) * h,
-                    bottom: span == null ? h * 0.28 : (1 - span[1] - 0.008) * h,
-                    // The page's own paper, not the app's cream: an empty
-                    // column has to read as this page unprinted, not as a box
-                    // laid over it.
-                    child: Container(color: const Color(0xFFFFFFFF)),
-                  ),
+                  // The ayah he is on, washed in the colour the app uses for a
+                  // mark, so the eye lands on the line he is reciting without
+                  // anything being taken off the page.
                   if (started && bands.isNotEmpty)
-                    ClipPath(
-                      clipper: _BandClipper(bands),
-                      child: Image.asset('assets/mushaf/p$page.webp',
-                          fit: BoxFit.fill,
-                          filterQuality: FilterQuality.medium),
-                    ),
+                    for (final band in bands)
+                      Positioned(
+                        left: w * band.left,
+                        top: h * band.top,
+                        width: w * (band.right - band.left),
+                        height: h * (band.bottom - band.top),
+                        child: IgnorePointer(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0x40F2C14E),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                        ),
+                      ),
                   if (!started)
                     Center(
                       child: FilledButton(
@@ -142,68 +138,21 @@ class MushafRecitePage extends StatelessWidget {
     );
   }
 
-  /// The vertical extent of the printed text column, from the page's own line
-  /// bands: the leaf covers the lines only, so the frame and the surah header
-  /// stay exactly where the print has them.
-  List<double>? _textSpan(AyahMap map) {
-    double? top;
-    double? bottom;
-    for (var line = 1; line <= 20; line++) {
-      final band = map.bandOf(page, line);
-      if (band == null) continue;
-      top = top == null ? band[0] : (band[0] < top ? band[0] : top);
-      bottom = bottom == null ? band[1] : (band[1] > bottom ? band[1] : bottom);
-    }
-    if (top == null || bottom == null) return null;
-    return [top, bottom];
-  }
-
-  /// The printed lines to reveal, as rectangles in the plate's own fractions.
-  /// A line is revealed when every ayah on it has been confirmed, so the page
-  /// never shows half a printed line.
+  /// The printed lines of the ayah he is on, as rectangles in the plate's own
+  /// fractions. When two ayat share a printed line the line is washed once,
+  /// which is how the page has them.
   List<Rect> _bands(AyahMap map) {
-    final lines = <int, List<List<int>>>{};
-    for (var i = 0; i < ayahs.length; i++) {
-      final found =
-          map.linesOf(page, AyahRef(surah: surah, ayah: firstAyah + i));
-      for (final line in found) {
-        lines.putIfAbsent(line, () => <List<int>>[]).add([i]);
-      }
-    }
+    final at = current;
+    if (at == null) return const <Rect>[];
     final out = <Rect>[];
-    final keys = lines.keys.toList()..sort();
-    for (final line in keys) {
-      final carried = lines[line]!;
-      final allRevealed = carried.every((entry) =>
-          revealed.contains(entry.first) || entry.first == current);
-      if (!allRevealed) continue;
+    final lines =
+        map.linesOf(page, AyahRef(surah: surah, ayah: firstAyah + at)).toList()
+          ..sort();
+    for (final line in lines) {
       final band = map.bandOf(page, line);
       if (band == null) continue;
       out.add(Rect.fromLTRB(0.115, band[0], 0.885, band[1]));
     }
     return out;
   }
-}
-
-class _BandClipper extends CustomClipper<Path> {
-  _BandClipper(this.bands);
-
-  final List<Rect> bands;
-
-  @override
-  Path getClip(Size size) {
-    final path = Path();
-    for (final band in bands) {
-      path.addRect(Rect.fromLTRB(
-        band.left * size.width,
-        band.top * size.height,
-        band.right * size.width,
-        band.bottom * size.height,
-      ));
-    }
-    return path;
-  }
-
-  @override
-  bool shouldReclip(_BandClipper oldClipper) => true;
 }

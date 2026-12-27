@@ -12,6 +12,27 @@ android {
         ignoreAssetsPattern '!*.wasm'
     }
 
+    // «-Pslim»: the same app with the speech recognisers left out. Their native
+    // libraries are 33 MB of the APK and nothing else in the app needs them, so
+    // a phone that refuses the full package can be checked with this one. The
+    // engine reports itself unavailable exactly as it does when the key is
+    // missing, and the recitation entry point is hidden in the Dart build.
+    def slim = project.hasProperty("slim")
+    packagingOptions {
+        if (slim) {
+            jniLibs {
+                excludes += [
+                    '**/libonnxruntime.so',
+                    '**/libsherpa-onnx-c-api.so',
+                    '**/libsherpa-onnx-cxx-api.so',
+                    '**/libtajweedformer_jni.so',
+                    '**/libtajweedformer_opus.so',
+                    '**/libqlcore.so',
+                ]
+            }
+        }
+    }
+
     namespace = "com.example.quran_adhkar_app"
     compileSdk = 35
     ndkVersion = "25.1.8937393"
@@ -50,6 +71,7 @@ android {
         // BuildConfig field. Without it the new engine stays off and the app
         // runs the sherpa model as before.
         def quranLabKey = System.getenv("QURANLAB_KEY")
+        if (project.hasProperty("slim")) quranLabKey = ""
         if (quranLabKey == null || quranLabKey.isEmpty()) {
             def props = new Properties()
             def local = rootProject.file("local.properties")

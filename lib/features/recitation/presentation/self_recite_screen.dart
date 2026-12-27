@@ -59,6 +59,10 @@ final _surahRowsProvider =
   );
 });
 
+/// A build with the recognisers left out: the self-recite page is still here,
+/// the automatic listener is not, because its engine is not in this package.
+const bool kSlimBuild = bool.fromEnvironment('SLIM');
+
 class SelfReciteScreen extends ConsumerStatefulWidget {
   const SelfReciteScreen({
     super.key,
@@ -172,13 +176,14 @@ class _SelfReciteScreenState extends ConsumerState<SelfReciteScreen> {
       appBar: AppBar(
         title: Text(widget.surahName ?? surahByNumber(widget.surah).nameArabic),
         actions: [
-          IconButton(
-            tooltip: 'المستمع الآلي (تجريبي)',
-            icon: const Icon(Icons.mic_none),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => RecitationScreen(
-                    surah: widget.surah, surahName: widget.surahName))),
-          ),
+          if (!kSlimBuild)
+            IconButton(
+              tooltip: 'المستمع الآلي (تجريبي)',
+              icon: const Icon(Icons.mic_none),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => RecitationScreen(
+                      surah: widget.surah, surahName: widget.surahName))),
+            ),
         ],
       ),
       body: ready

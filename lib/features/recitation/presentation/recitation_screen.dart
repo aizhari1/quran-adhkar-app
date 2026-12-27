@@ -306,7 +306,10 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
     _take = samples.length;
     _levelsOfTake = _levels(samples);
     setState(() => _busy = true);
-    if (_tajweed && await _stopTajweed(samples)) return;
+    // The phoneme model is the one he is testing: when it is on the phone it
+    // answers, and the SDK path keeps for the build that has no model yet.
+    final phonemeReady = _phoneme && await PhonemeModel.isReady();
+    if (!phonemeReady && _tajweed && await _stopTajweed(samples)) return;
     await _stopSherpa(samples);
   }
 

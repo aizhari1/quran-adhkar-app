@@ -212,6 +212,26 @@ void main() {
         'recitation_page_mid_390');
   });
 
+  testWidgets('the phoneme model answered, and says so', (tester) async {
+    await shoot(
+        tester,
+        RecitationView(
+          surahName: 'الفاتحة',
+          surah: 1,
+          ayahs: fatiha,
+          phase: RecitationPhase.ready,
+          started: true,
+          recording: false,
+          onStart: _noop,
+          onStop: _noop,
+          onStartRecite: _noop,
+          currentAyah: 0,
+          engine: 'فونيمات',
+          heard: 'بِسمِللَااهِررَحمَاانِررَحِيم',
+        ),
+        'recitation_phoneme_heard_390');
+  });
+
   testWidgets('one ayah heard', (tester) async {
     await shoot(
         tester,

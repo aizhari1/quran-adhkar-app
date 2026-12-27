@@ -23,6 +23,7 @@ class MushafRecitePage extends StatelessWidget {
     required this.onStart,
     this.firstAyah = 1,
     this.listening = false,
+    this.current,
   });
 
   /// The printed pages are all 1080 × 2160.
@@ -38,6 +39,11 @@ class MushafRecitePage extends StatelessWidget {
   final bool listening;
   final VoidCallback onStart;
   final int firstAyah;
+
+  /// The ayah he is reciting now. Its printed lines are shown even before the
+  /// model confirms anything: a reader looking at a blank leaf while he
+  /// recites has lost the page he came to read, and the page is the point.
+  final int? current;
 
   @override
   Widget build(BuildContext context) {
@@ -168,7 +174,8 @@ class MushafRecitePage extends StatelessWidget {
     final keys = lines.keys.toList()..sort();
     for (final line in keys) {
       final carried = lines[line]!;
-      final allRevealed = carried.every((entry) => revealed.contains(entry.first));
+      final allRevealed = carried.every((entry) =>
+          revealed.contains(entry.first) || entry.first == current);
       if (!allRevealed) continue;
       final band = map.bandOf(page, line);
       if (band == null) continue;

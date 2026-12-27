@@ -157,6 +157,7 @@ class RecitationView extends StatelessWidget {
             ayahs: list,
             firstAyah: 1,
             revealed: revealed,
+            current: currentAyah,
             started: started,
             listening: recording,
             onStart: onStartRecite ?? () {},

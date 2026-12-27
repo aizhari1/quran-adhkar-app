@@ -171,7 +171,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                     await _load();
                   },
                   onFixNotifications: () async {
-                    await AyahOverlay.openNotificationSettings();
+                    await WakeGrants.openNotificationSettings();
                     await _load();
                   },
                 ),

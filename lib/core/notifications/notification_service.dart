@@ -255,6 +255,30 @@ class NotificationService {
   /// asking for the SCHEDULE_EXACT_ALARM permission — the one Android 12+
   /// makes the user grant by hand. The cost is that Doze may move a slot by a
   /// few minutes; it will not drop it.
+  /// Arms every reminder the user left switched on.
+  ///
+  /// Each reminder was only armed when its own switch was touched, and an
+  /// install or a reinstall wipes the system's alarms: after every new build
+  /// the app came back with the quarter-hour salawat and nothing else. This
+  /// runs at launch and puts back what the stored switches say.
+  Future<void> resyncAll() async {
+    await init();
+    final p = await SharedPreferences.getInstance();
+    if (!(p.getBool('settings_notif') ?? true)) return;
+
+    await scheduleDailyAdhkar(
+      morningEnabled: p.getBool('settings_morning') ?? true,
+      eveningEnabled: p.getBool('settings_evening') ?? true,
+    );
+
+    if (p.getBool('wird_reminder_on') ?? false) {
+      await scheduleWirdDaily(
+        p.getInt('wird_reminder_hour') ?? 20,
+        p.getInt('wird_reminder_minute') ?? 0,
+      );
+    }
+  }
+
   Future<void> scheduleSalawat() async {
     await init();
     for (var i = 0; i < _salawatSlots; i++) {

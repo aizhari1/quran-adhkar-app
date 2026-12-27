@@ -94,7 +94,11 @@ void main() async {
   // reads off, because only flipping the toggle clears it. Reconcile at start.
   unawaited(Future(() async {
     try {
-      await NotificationService().scheduleSalawat();
+      final service = NotificationService();
+      await service.scheduleSalawat();
+      // The same reason, for every other reminder: a new install has no alarms
+      // and only a touched switch ever armed one.
+      await service.resyncAll();
     } catch (_) {}
   }));
 

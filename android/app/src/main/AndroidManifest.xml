@@ -97,6 +97,7 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".PrayerReminderReceiver" android:exported="false" />
+        <receiver android:name=".PrayerLogNudgeReceiver" android:exported="false" />
         <receiver android:name=".PrayerTimesWidgetProvider" android:exported="true"
             android:label="مواقيت الصلاة">
             <intent-filter>

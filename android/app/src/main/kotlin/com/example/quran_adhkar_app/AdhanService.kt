@@ -40,6 +40,21 @@ class AdhanService : Service() {
     private var alertLabel: String? = null
     private var alertAt: Long = 0L
 
+    /// True while the Sheikh El-Shaarawi dua is playing after the adhan, so the
+    /// same player finishing twice does not queue it twice.
+    private var duaPlaying = false
+    private var volumeWatched = false
+
+    /// The volume keys stop the adhan. A key event never reaches an app that is
+    /// not on screen, so the service listens for the system's own volume change
+    /// instead: any change while the adhan plays means the user reached for the
+    /// keys to silence it.
+    private val volumeStop = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == VOLUME_CHANGED) stopEverything()
+        }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -88,6 +103,11 @@ class AdhanService : Service() {
                     try { startActivity(adhanScreenIntent(label, at)) } catch (_: Exception) {}
                 }
                 postAlert(label, at, playing = true)
+                duaPlaying = false
+                // The follow-up that asks whether he prayed, only if he did not
+                // record it. Cancelled and re-armed with each adhan.
+                PrayerLogNudge.cancel(this)
+                if (!test) PrayerLogNudge.schedule(this, alarmKey!!, label, at)
                 play(url)
             }
             ACTION_STOP -> stopEverything()
@@ -117,6 +137,7 @@ class AdhanService : Service() {
         }
         handler.removeCallbacks(silentCleanup)
         requestFocus(audio)
+        watchVolume()
         acquireWakeLock()
         player?.release()
         player = MediaPlayer().apply {
@@ -137,7 +158,7 @@ class AdhanService : Service() {
                 } else {
                     setDataSource(url)
                 }
-                setOnCompletionListener { stopEverything() }
+                setOnCompletionListener { finished() }
                 setOnErrorListener { _, _, _ ->
                     stopEverything()
                     true
@@ -148,6 +169,41 @@ class AdhanService : Service() {
                 stopEverything()
             }
         }
+    }
+
+    /// The recording ended on its own. If he turned on the dua, it follows the
+    /// adhan on the same player — so the stop action, the volume keys and the
+    /// audio-focus loss all end it exactly the way they end the adhan.
+    private fun finished() {
+        if (!duaPlaying &&
+            PrayerSchedule.preferences(this).getBoolean("flutter.sharawy_dua_on", false)
+        ) {
+            duaPlaying = true
+            play(ASSET_SCHEME + DUA_ASSET)
+            return
+        }
+        stopEverything()
+    }
+
+    private fun watchVolume() {
+        if (volumeWatched) return
+        try {
+            val filter = android.content.IntentFilter(VOLUME_CHANGED)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(volumeStop, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                @Suppress("UnspecifiedRegisterReceiverFlag")
+                registerReceiver(volumeStop, filter)
+            }
+            volumeWatched = true
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun unwatchVolume() {
+        if (!volumeWatched) return
+        volumeWatched = false
+        try { unregisterReceiver(volumeStop) } catch (_: Exception) {}
     }
 
     private fun requestFocus(audio: AudioManager) {
@@ -219,6 +275,8 @@ class AdhanService : Service() {
 
     private fun stopEverything() {
         handler.removeCallbacks(silentCleanup)
+        unwatchVolume()
+        duaPlaying = false
         dismissAdhanOverlay()
         try {
             player?.stop()
@@ -269,19 +327,71 @@ class AdhanService : Service() {
                 .setOngoing(false)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setCategory(Notification.CATEGORY_ALARM)
+            val stop = PendingIntent.getService(
+                this,
+                1,
+                Intent(this, AdhanService::class.java).apply { action = ACTION_STOP },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
             if (playing) {
-                val stop = PendingIntent.getService(
-                    this,
-                    1,
-                    Intent(this, AdhanService::class.java).apply { action = ACTION_STOP },
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
                 builder.addAction(Notification.Action.Builder(null, "إيقاف", stop).build())
+            }
+            // The alert wears the app's own card where the phone allows it.
+            // The standard title, text and stop action stay on the notification
+            // either way, so a phone that refuses a custom layout shows the
+            // plain alert rather than an empty box.
+            val custom = customView(label, at, playing, open, stop)
+            if (custom != null) {
+                builder.setCustomContentView(custom)
+                    .setStyle(Notification.DecoratedCustomViewStyle())
             }
             (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
                 .notify(ALERT_ID, builder.build())
         } catch (_: Exception) {
         }
+    }
+
+    /// The adhan alert drawn in مدكر's own colours: dark green card, gold
+    /// title, the time beside it, and the two controls he would reach for.
+    ///
+    /// It is inflated once here on purpose. A phone that will not take the
+    /// layout fails at this point, and the caller then posts the plain alert
+    /// instead of a card that would have shown nothing.
+    private fun customView(
+        label: String,
+        at: Long,
+        playing: Boolean,
+        open: PendingIntent,
+        stop: PendingIntent
+    ): android.widget.RemoteViews? = try {
+        val view = android.widget.RemoteViews(packageName, R.layout.adhan_notification)
+        val place = PrayerSchedule.preferences(this).getString("flutter.place", null)
+        view.setTextViewText(
+            R.id.adhan_notif_title,
+            if (label == "تجربة") "تجربة الأذان" else "الأذان — $label"
+        )
+        view.setTextViewText(R.id.adhan_notif_time, if (at > 0L) PrayerSchedule.timeLabel(at) else "")
+        view.setTextViewText(
+            R.id.adhan_notif_line,
+            if (playing) listOfNotNull("حان وقت الصلاة", place?.takeIf { it.isNotBlank() })
+                .joinToString(" · ")
+            else listOfNotNull("اضغط لفتح الصلاة", place?.takeIf { it.isNotBlank() })
+                .joinToString(" · ")
+        )
+        view.setOnClickPendingIntent(R.id.adhan_notif_open, open)
+        if (playing) {
+            view.setOnClickPendingIntent(R.id.adhan_notif_stop, stop)
+        } else {
+            // Nothing left to stop once the adhan has ended, so the control
+            // goes rather than sitting there doing nothing.
+            view.setViewVisibility(R.id.adhan_notif_stop, android.view.View.GONE)
+        }
+        // Inflate it now: a layout this phone will not accept throws here,
+        // which is the moment to fall back.
+        view.apply(this, android.widget.FrameLayout(this))
+        view
+    } catch (_: Throwable) {
+        null
     }
 
     /// The two channels this service uses. Android fixes a channel's sound when
@@ -353,6 +463,7 @@ class AdhanService : Service() {
     }
 
     override fun onDestroy() {
+        unwatchVolume()
         dismissAdhanOverlay()
         handler.removeCallbacks(silentCleanup)
         player?.release()
@@ -448,6 +559,10 @@ class AdhanService : Service() {
         private const val CHANNEL_ID = "adhan_playing"
         private const val ALARM_CHANNEL = "adhan_screen_alarm"
         private const val ASSET_SCHEME = "asset:"
+        private const val VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
+
+        /// The Sheikh El-Shaarawi dua he sent, bundled beside the adhan voices.
+        private const val DUA_ASSET = "adhan/sharawy_doaa.mp3"
         private const val NOTIFICATION_ID = 7301
 
         /// The alert that outlives the service, so it is still there when the user

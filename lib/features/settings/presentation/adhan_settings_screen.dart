@@ -58,6 +58,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
   double? _lng;
   final Map<String, PrayerMode> _modes = {};
   bool _duaOn = false;
+  bool _nudgeOn = true;
   bool _playingDua = false;
   final AudioPlayer _player = AudioPlayer();
 
@@ -101,6 +102,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
     if (!mounted) return;
     setState(() {
       _duaOn = prefs.getBool('sharawy_dua_on') ?? false;
+      _nudgeOn = prefs.getBool('prayer_nudge_on') ?? true;
       _modes.addAll(modes);
       _soundOn = voices.master;
       _exact = exact;
@@ -128,6 +130,13 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
     await prefs.setBool('sharawy_dua_on', on);
     if (!mounted) return;
     setState(() => _duaOn = on);
+  }
+
+  Future<void> _setNudge(bool on) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('prayer_nudge_on', on);
+    if (!mounted) return;
+    setState(() => _nudgeOn = on);
   }
 
   /// A few seconds of the dua, so he hears it before he turns it on.
@@ -263,6 +272,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                   onToggle: _setDua,
                   onPlay: _playDua,
                 ),
+                _NudgeRow(enabled: _nudgeOn, onToggle: _setNudge),
                 const SizedBox(height: 6),
                 _Section('تنبيه كل صلاة'),
                 for (final prayer in _prayers)
@@ -602,6 +612,46 @@ class _DuaRow extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      );
+}
+
+/// «هل صليت …؟ سجّل صلاتك»: one follow-up twenty-five minutes after a prayer,
+/// and only when that prayer is still unrecorded. It has its own switch so it
+/// can go quiet without touching the adhan.
+class _NudgeRow extends StatelessWidget {
+  const _NudgeRow({required this.enabled, required this.onToggle});
+
+  final bool enabled;
+  final ValueChanged<bool> onToggle;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+        decoration: BoxDecoration(
+          color: AppColors.cardDark,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.glassBorder),
+          boxShadow: AppColors.cardShadow,
+        ),
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text('اسألني إذا ما سجلتش الصلاة',
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 13.5,
+                  color: AppColors.textPrimary)),
+          subtitle: Text('بعد الأذان بـ٢٥ دقيقة، ولو الصلاة متسجلة مابيسألش',
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 11.5,
+                  color: AppColors.textSecondary)),
+          value: enabled,
+          activeColor: AppColors.mutedGoldLight,
+          onChanged: onToggle,
         ),
       );
 }

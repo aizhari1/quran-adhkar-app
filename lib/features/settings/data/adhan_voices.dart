@@ -157,7 +157,9 @@ class AdhanPrefs {
     return (
       voice: voice,
       fajr: fajr,
-      master: p.getBool(_master) ?? false,
+      // The adhan is on unless he turns it off: a fresh install should call
+      // the prayer, not sit silent with every row apologising for itself.
+      master: p.getBool(_master) ?? true,
     );
   }
 

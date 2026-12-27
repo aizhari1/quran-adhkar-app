@@ -108,6 +108,11 @@ Future<void> _shoot(WidgetTester tester, String file,
     }
   }
   expect(tester.takeException(), isNull);
+  // A still of a spinner is not a still of a screen: say what was on it.
+  // ignore: avoid_print
+  print('$file: spinner=${find.byType(CircularProgressIndicator).evaluate().length} '
+      'uncover=${find.text('اكشف الآية').evaluate().length} '
+      'start=${find.text('ابدأ التلاوة').evaluate().length}');
   await expectLater(
       find.byType(MaterialApp), matchesGoldenFile('goldens/$file'));
 }

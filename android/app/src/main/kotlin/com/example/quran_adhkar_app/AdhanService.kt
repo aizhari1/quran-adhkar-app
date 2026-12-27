@@ -52,7 +52,7 @@ class AdhanService : Service() {
                 val alarmKey = intent.getStringExtra("key")
                 val test = alarmKey == null
                 val prefs = PrayerSchedule.preferences(this)
-                val valid = test || (alarmKey != null && prefs.getBoolean("flutter.adhan_sound_on", false) &&
+                val valid = test || (alarmKey != null && prefs.getBoolean("flutter.adhan_sound_on", true) &&
                     prefs.getBoolean("flutter.adhan_on_$alarmKey", true) &&
                     PrayerSchedule.read(this).any { it.at == at && it.key == alarmKey } &&
                     // Doze delivers inexact alarms late, and Fajr is the one
@@ -474,7 +474,7 @@ class AdhanService : Service() {
                     }
                 }
             }
-            if (!prefs.getBoolean("flutter.adhan_sound_on", false)) return
+            if (!prefs.getBoolean("flutter.adhan_sound_on", true)) return
             val voice = prefs.getString("flutter.adhan_voice_url", null) ?: return
             val now = System.currentTimeMillis()
             val next = PrayerSchedule.prayed(context).firstOrNull {

@@ -132,6 +132,16 @@ class _SelfReciteScreenState extends ConsumerState<SelfReciteScreen> {
     // spinner forever when the mushaf asset could not be read, which looks
     // exactly like a button that does nothing.
     final failed = ayahsAsync.hasError || pagesAsync.hasError;
+    // Stripped from release builds. The still needs to say why the page is not
+    // there, not only that it is not there.
+    assert(() {
+      // ignore: avoid_print
+      print('SELF_RECITE ready=$ready ayahs=${ayahs?.length} pages=${pages?.length} '
+          'ayahsLoading=${ayahsAsync.isLoading} pagesLoading=${pagesAsync.isLoading} '
+          'ayahsErr=${ayahsAsync.error} pagesErr=${pagesAsync.error} '
+          'started=$_started shown=$_shown');
+      return true;
+    }());
 
     return Scaffold(
       appBar: AppBar(

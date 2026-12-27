@@ -73,6 +73,11 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
   int _total = RecitationModel.modelBytes;
   bool _tajweed = false;
 
+  /// The phoneme recogniser is the one the screen is using, and its name as
+  /// the reader sees it.
+  bool _phoneme = false;
+  String? _engine;
+
   /// What the last take held: samples, and the loudest and mean level.
   int _take = 0;
   (double peak, double mean) _levelsOfTake = (0, 0);
@@ -106,6 +111,19 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
         });
         return;
       }
+    }
+    if (kPhonemeEngine) {
+      var ready = false;
+      try {
+        ready = await PhonemeModel.isReady();
+      } catch (_) {}
+      if (!mounted) return;
+      setState(() {
+        _phoneme = true;
+        _total = PhonemeModel.modelBytes;
+        _phase = ready ? RecitationPhase.ready : RecitationPhase.absent;
+      });
+      return;
     }
     var ready = false;
     try {
@@ -148,6 +166,38 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
         await _checkModel();
       }
       return;
+    }
+    if (_phoneme) {
+      setState(() {
+        _phase = RecitationPhase.downloading;
+        _received = 0;
+        _total = PhonemeModel.modelBytes;
+        _note = null;
+      });
+      try {
+        await PhonemeModel.download(onProgress: (received, total) {
+          if (!mounted) return;
+          setState(() {
+            _received = received;
+            if (total > 0) _total = total;
+          });
+        });
+        final ok = await PhonemeModel.isReady();
+        if (!mounted) return;
+        setState(() {
+          _phase = ok ? RecitationPhase.ready : RecitationPhase.failed;
+          if (!ok) _note = 'الملف نزل بس مش مطابق. جرّب تنزّله تاني.';
+        });
+        if (ok) return;
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _phoneme = false;
+          _note = 'موديل الفونيمات ما نزلش. رجعت للمستمع القديم.';
+        });
+        await _checkModel();
+        return;
+      }
     }
     setState(() {
       _phase = RecitationPhase.downloading;
@@ -262,8 +312,16 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
 
   Future<void> _stopSherpa(Float32List samples) async {
     try {
-      await RecitationEngine.instance.ensureLoaded();
-      final text = RecitationEngine.instance.transcribe(samples);
+      String text;
+      if (_phoneme && await PhonemeModel.isReady()) {
+        await PhonemeEngine.instance.ensureLoaded();
+        text = PhonemeEngine.instance.transcribe(samples);
+        _engine = 'فونيمات';
+      } else {
+        await RecitationEngine.instance.ensureLoaded();
+        text = RecitationEngine.instance.transcribe(samples);
+        _engine = 'المستمع القديم';
+      }
       final ayahs = await ref.read(surahAyahsProvider(widget.surah).future);
       if (ayahs.isEmpty) {
         if (mounted) setState(() => _busy = false);
@@ -384,6 +442,7 @@ class _RecitationScreenState extends ConsumerState<RecitationScreen> {
       total: _total,
       score: _score,
       heard: _heard,
+      engine: _engine,
       revealed: _revealed,
       currentAyah: _current,
       match: _match,

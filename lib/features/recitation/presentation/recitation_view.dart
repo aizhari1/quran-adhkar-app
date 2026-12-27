@@ -34,6 +34,7 @@ class RecitationView extends StatelessWidget {
     this.total = 0,
     this.score,
     this.heard,
+    this.engine,
     this.note,
     this.recording = false,
     this.busy = false,
@@ -83,6 +84,10 @@ class RecitationView extends StatelessWidget {
   final int surah;
   final RecitationScore? score;
   final String? heard;
+
+  /// Which recogniser answered the last take. A screen that hides this leaves
+  /// the reader guessing whether the new listener or the old one heard him.
+  final String? engine;
   final String? note;
   final bool recording;
   final bool busy;
@@ -103,6 +108,16 @@ class RecitationView extends StatelessWidget {
         child: Column(
           children: [
             Expanded(child: _body()),
+            if (engine != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
+                child: Text('المحرّك: $engine',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 11,
+                        color: AppColors.mutedGold)),
+              ),
             if (note != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),

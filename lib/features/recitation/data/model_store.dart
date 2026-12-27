@@ -14,6 +14,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
@@ -64,18 +65,21 @@ class RecitationModel {
 
   /// Downloads both files, resuming a partial model file rather than starting
   /// again. [onProgress] reports bytes written and the total expected.
+  ///
+  /// [fetchFile] is shared with [PhonemeModel] so the two downloads resume and
+  /// verify the same way.
   static Future<void> download({
     void Function(int received, int total)? onProgress,
   }) async {
     final dir = await directory();
-    await _fetch(
+    await fetchFile(
       url(modelFile),
       File('${dir.path}/$modelFile'),
       modelBytes,
       modelSha256,
       onProgress,
     );
-    await _fetch(
+    await fetchFile(
       url(tokensFile),
       File('${dir.path}/$tokensFile'),
       tokensBytes,
@@ -84,7 +88,7 @@ class RecitationModel {
     );
   }
 
-  static Future<void> _fetch(
+  static Future<void> fetchFile(
     Uri uri,
     File target,
     int expectedBytes,
@@ -145,4 +149,68 @@ class RecitationModel {
 Future<String> sha256Of(File file) async {
   final digest = await sha256.bind(file.openRead()).first;
   return digest.toString();
+}
+
+/// The phoneme recogniser, fetched once onto the phone.
+///
+/// zipformer_p_arabic_v3.int8.onnx from Quran-Lab, redistributed under the
+/// Quran-Lab No-Profit License 1.3 — see the release it is fetched from, which
+/// says whose model it is and that the app charges for nothing it powers. It is
+/// 72,705,392 bytes and does not travel inside the APK: the app fetches it on
+/// first use, with the size shown before the download starts, checks the bytes
+/// against the hash pinned here, and refuses anything else.
+///
+/// The symbol table is not downloaded: without it the CTC output decodes to
+/// garbage, and a 2.6 KB file is not worth a second round trip.
+class PhonemeModel {
+  static const fileName = 'zipformer_p_arabic_v3.int8.onnx';
+  static const modelBytes = 72705392;
+  static const modelSha256 =
+      '6a5ddafa9c5e5c01260d30264031b341785bdc152e9ef1d569b41c8c278508eb';
+  static const tokensAsset = 'assets/recitation/tokens_v3.txt';
+
+  static Uri get url => Uri.parse(
+      'https://github.com/aizhari1/quran-adhkar-app/releases/download/'
+      'asr-model-zipformer-v3/$fileName');
+
+  static Future<Directory> directory() async {
+    final base = await getApplicationSupportDirectory();
+    final dir = Directory('${base.path}/phoneme');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir;
+  }
+
+  static Future<File> modelPath() async =>
+      File('${(await directory()).path}/$fileName');
+
+  /// The symbol table, written out of the bundle once so sherpa can read it.
+  static Future<File> tokensPath() async {
+    final file = File('${(await directory()).path}/tokens.txt');
+    if (await file.exists() && await file.length() > 0) return file;
+    final data = await rootBundle.load(tokensAsset);
+    await file.writeAsBytes(data.buffer.asUint8List(
+        data.offsetInBytes, data.lengthInBytes));
+    return file;
+  }
+
+  static Future<bool> isReady() async {
+    final model = await modelPath();
+    if (!await model.exists()) return false;
+    if (await model.length() != modelBytes) return false;
+    return await sha256Of(model) == modelSha256;
+  }
+
+  static Future<void> download({
+    void Function(int received, int total)? onProgress,
+  }) async {
+    final dir = await directory();
+    await RecitationModel.fetchFile(
+      url,
+      File('${dir.path}/$fileName'),
+      modelBytes,
+      modelSha256,
+      onProgress,
+    );
+    await tokensPath();
+  }
 }

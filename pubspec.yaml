@@ -55,6 +55,7 @@ flutter:
     - assets/hadith/books/
     - assets/hadith/other/
     - assets/narrators/
+    - assets/recitation/
     - assets/asma/
     - assets/seerah/
     - assets/qasas/

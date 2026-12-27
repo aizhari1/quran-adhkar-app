@@ -62,7 +62,8 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
             TextButton(
               onPressed: _backToToday,
               child: Text('النهارده',
-                  style: AppTypography.ui(12.5, color: AppColors.deepEmerald)),
+                  style: AppTypography.ui(12.5,
+                      color: const Color(0xFFE7C77E))),
             ),
           const SizedBox(width: 6),
         ],

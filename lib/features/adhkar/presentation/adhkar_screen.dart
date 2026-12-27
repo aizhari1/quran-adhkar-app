@@ -180,20 +180,10 @@ class AdhkarScreen extends ConsumerWidget {
             return AdhkarSectionPage(list[i], returnToIndex: true);
           final featured = _featured.where((x) => x.$1 < list.length).toList();
           return Scaffold(
-            appBar: AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              title: Text('الأذكار',
-                  style: TextStyle(
-                      fontFamily: AppTypography.classicArabic,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary)),
-            ),
+            appBar: AppBar(title: const Text('الأذكار')),
             body: CustomScrollView(slivers: [
               SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                   sliver: SliverToBoxAdapter(
                     child: Material(
                       color: AppColors.glassFill,
@@ -220,7 +210,7 @@ class AdhkarScreen extends ConsumerWidget {
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
-                            mainAxisExtent: 94,
+                            mainAxisExtent: 108,
                             crossAxisSpacing: 9,
                             mainAxisSpacing: 9),
                     itemCount: featured.length,

@@ -213,52 +213,7 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
           ])),
       const SizedBox(height: 12),
       _glass(Column(children: [
-        Row(children: [
-          for (var i = 0; i < times.length; i++)
-            Expanded(
-                child: Container(
-              decoration: BoxDecoration(
-                  color: i == next
-                      ? AppColors.mutedGold.withOpacity(.11)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12)),
-              child: Column(children: [
-                const SizedBox(height: 9),
-                AppIconView(_icons[i], color: AppColors.mutedGold, size: 22),
-                const SizedBox(height: 5),
-                Text(_names[i],
-                    style: const TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.w600)),
-                Text(formatTimeArabic(times[i], timeZone: widget.timeZone),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                IconButton(
-                    visualDensity: VisualDensity.compact,
-                    tooltip: _muted.contains(i)
-                        ? 'تشغيل أذان ${_names[i]}'
-                        : 'كتم أذان ${_names[i]}',
-                    onPressed: _ready ? () => _toggleSound(i) : null,
-                    icon: Icon(
-                        _muted.contains(i)
-                            ? Icons.volume_off_outlined
-                            : Icons.volume_up_outlined,
-                        color: AppColors.mutedGold,
-                        size: 17)),
-                IconButton(
-                    visualDensity: VisualDensity.compact,
-                    tooltip: _done.contains(adhanPrayers[i][0])
-                        ? 'عدّل تسجيل ${_names[i]}'
-                        : 'سجّل صلاة ${_names[i]}',
-                    onPressed: _ready ? () => _mark(i) : null,
-                    icon: Icon(
-                        _done.contains(adhanPrayers[i][0])
-                            ? Icons.check_circle
-                            : Icons.radio_button_unchecked,
-                        color: AppColors.mutedGold,
-                        size: 21)),
-              ]),
-            ))
-        ]),
+        for (var i = 0; i < times.length; i++) _row(i, times[i], i == next),
         const SizedBox(height: 7),
         Text('علّم على الصلاة بعد ما تصلّيها',
             textAlign: TextAlign.center,
@@ -296,6 +251,57 @@ class _PrayerDayPanelState extends State<PrayerDayPanel> {
           ]),
         ])),
     ]);
+  }
+
+  /// One prayer: its sky, its name and time, its adhan and the reader's mark.
+  /// The one that is coming is filled green.
+  Widget _row(int i, DateTime time, bool isNext) {
+    final ink = isNext ? const Color(0xFFF8FAF0) : AppColors.textPrimary;
+    final accent = isNext ? const Color(0xFFE7CB94) : AppColors.mutedGold;
+    final done = _done.contains(adhanPrayers[i][0]);
+    final muted = _muted.contains(i);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
+      constraints: const BoxConstraints(minHeight: 58),
+      decoration: BoxDecoration(
+        color: isNext ? Ex.green : AppColors.deepEmerald.withOpacity(0.07),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(children: [
+        AppIconView(_icons[i], color: accent, size: 24),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(_names[i],
+              style: TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.w700, color: ink)),
+        ),
+        Text(formatTimeArabic(time, timeZone: widget.timeZone),
+            style: TextStyle(
+                fontSize: 15, fontWeight: FontWeight.w600, color: ink)),
+        const SizedBox(width: 4),
+        IconButton(
+            tooltip: muted
+                ? 'تشغيل أذان ${_names[i]}'
+                : 'كتم أذان ${_names[i]}',
+            onPressed: _ready ? () => _toggleSound(i) : null,
+            icon: Icon(
+                muted
+                    ? Icons.volume_off_outlined
+                    : Icons.volume_up_outlined,
+                color: accent,
+                size: 20)),
+        IconButton(
+            tooltip: done
+                ? 'عدّل تسجيل ${_names[i]}'
+                : 'سجّل صلاة ${_names[i]}',
+            onPressed: _ready ? () => _mark(i) : null,
+            icon: Icon(
+                done ? Icons.check_circle : Icons.radio_button_unchecked,
+                color: accent,
+                size: 23)),
+      ]),
+    );
   }
 
   Widget _glass(Widget child) => Container(

@@ -66,12 +66,7 @@ class _AudioLibraryScreenState extends ConsumerState<AudioLibraryScreen> {
         scrolledUnderElevation: 0,
         leading: const BackTextButton(),
         leadingWidth: 96,
-        title: Text('المكتبة الصوتية',
-            style: TextStyle(
-                fontFamily: AppTypography.classicArabic,
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary)),
+        title: const Text('المكتبة الصوتية'),
         centerTitle: true,
         actions: [
           IconButton(

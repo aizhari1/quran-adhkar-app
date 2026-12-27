@@ -221,8 +221,8 @@ class TasbeehScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'تصفير العدّاد',
-            icon: AppIconView(AppIcon.reset,
-                size: 22, color: AppColors.textPrimary, strokeWidth: 1.6),
+            icon: const AppIconView(AppIcon.reset,
+                size: 22, strokeWidth: 1.6),
             onPressed: () => _confirmReset(context, notifier),
           ),
         ],

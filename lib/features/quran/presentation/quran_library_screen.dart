@@ -32,7 +32,10 @@ class _QuranLibraryScreenState extends ConsumerState<QuranLibraryScreen> {
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        toolbarHeight: 54,
+        toolbarHeight: 62,
+        centerTitle: false,
+        titleSpacing: 18,
+        title: const Text('القرآن الكريم'),
         actions: [
           IconButton(
               tooltip: 'فهرس السور',
@@ -55,17 +58,7 @@ class _QuranLibraryScreenState extends ConsumerState<QuranLibraryScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-                child: Text('القرآن الكريم',
-                    textAlign: TextAlign.start,
-                    style: TextStyle(
-                        fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 27,
-                        height: 1.25,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary)),
-              ),
+              const SizedBox(height: 4),
               _LastReadCard(page: lastPage, surahs: surahs),
               _ReciteCard(surahs: surahs),
               _Shortcuts(onTap: (route) => context.go(route)),
@@ -387,55 +380,41 @@ class _Shortcuts extends StatelessWidget {
     ('الإشارات', AppIcon.bookmark, '/quran/bookmarks'),
   ];
 
-  Widget _chip(BuildContext context, (String, AppIcon, String) item) =>
-      GestureDetector(
-        onTap: () => onTap(item.$3),
-        child: Container(
-          height: 38,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
-            borderRadius: BorderRadius.circular(19),
-            border: Border.all(color: AppColors.glassBorder),
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            AppIconView(item.$2,
-                size: 16, color: AppColors.mutedGold, strokeWidth: 1.5),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(item.$1,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontFamily: AppTypography.arabicUiFontFamily,
-                      fontSize: 12.5,
-                      color: AppColors.textPrimary)),
+  Widget _tile((String, AppIcon, String) item) => Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => onTap(item.$3),
+          child: Column(children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: AppColors.cardDark,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: AppColors.cardShadow,
+              ),
+              child: Center(
+                child: AppIconView(item.$2,
+                    size: 23, color: AppColors.deepEmerald),
+              ),
             ),
+            const SizedBox(height: 5),
+            Text(item.$1,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary)),
           ]),
         ),
       );
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 2),
-        // Two even columns, so all four fit without a scroll row cutting the
-        // last one and without one chip stranded on a row of its own.
-        child: Column(
-          children: [
-            Row(children: [
-              Expanded(child: _chip(context, _items[0])),
-              const SizedBox(width: 8),
-              Expanded(child: _chip(context, _items[1])),
-            ]),
-            const SizedBox(height: 8),
-            Row(children: [
-              Expanded(child: _chip(context, _items[2])),
-              const SizedBox(width: 8),
-              Expanded(child: _chip(context, _items[3])),
-            ]),
-          ],
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+        child: Row(children: [for (final item in _items) _tile(item)]),
       );
 }
 

@@ -177,6 +177,8 @@ class _AyahImageScreenState extends State<AyahImageScreen> {
               _pickingSurah = null;
               if (_all == null) _loadMushaf();
             }),
+            style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFFE7C77E)),
             child: const Text('تغيير الآية'),
           ),
         ],

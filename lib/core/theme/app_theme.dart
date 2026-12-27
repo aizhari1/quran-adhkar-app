@@ -2,17 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
+import 'expressive.dart';
 
 class AppTheme {
   AppTheme._();
 
-  /// Every screen's title: one face, one size.
-  static TextStyle _screenTitle(Color color) => TextStyle(
-      fontFamily: AppTypography.classicArabic,
-      fontSize: 24,
-      fontWeight: FontWeight.w700,
-      height: 1.4,
-      color: color);
+  /// Every screen wears the same head: the deep green field of the home page,
+  /// rounded at its foot, with cream on it in both themes.
+  static AppBarTheme _appBar() => const AppBarTheme(
+        backgroundColor: Ex.greenDeep,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: _onHead,
+        iconTheme: IconThemeData(color: _onHead),
+        actionsIconTheme: IconThemeData(color: _onHead),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
+        shape: RoundedRectangleBorder(
+            borderRadius:
+                BorderRadius.vertical(bottom: Radius.circular(26))),
+        titleTextStyle: TextStyle(
+            fontFamily: AppTypography.classicArabic,
+            fontSize: 24,
+            fontWeight: FontWeight.w700,
+            height: 1.4,
+            color: _onHead),
+      );
+
+  static const Color _onHead = Color(0xFFF8FAF0);
 
   /// The tokens read [AppColors], which carries both sets of values, so each
   /// theme is built with the flag set for it.
@@ -42,14 +60,7 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.warmIvory,
       fontFamily: AppTypography.latinFontFamily,
       textTheme: _textTheme(Brightness.light),
-      appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.warmIvory,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-        centerTitle: true,
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
-        titleTextStyle: _screenTitle(AppColors.textPrimary),
-      ),
+      appBarTheme: _appBar(),
       cardTheme: CardTheme(
         color: Colors.white,
         elevation: 0,
@@ -134,14 +145,7 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.surfaceDark,
       fontFamily: AppTypography.latinFontFamily,
       textTheme: _textTheme(Brightness.dark),
-      appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surfaceDark,
-        foregroundColor: AppColors.textOnDark,
-        elevation: 0,
-        centerTitle: true,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        titleTextStyle: _screenTitle(AppColors.textOnDark),
-      ),
+      appBarTheme: _appBar(),
       cardTheme: CardTheme(
         color: AppColors.cardDark,
         elevation: 0,

@@ -13,7 +13,10 @@ class BackTextButton extends StatelessWidget {
   const BackTextButton({super.key});
 
   @override
-  Widget build(BuildContext context) => TextButton(
+  Widget build(BuildContext context) {
+    // The colour of whatever it sits on: cream in the green head, ink on paper.
+    final ink = IconTheme.of(context).color ?? AppColors.textSecondary;
+    return TextButton(
         // Inside the app's own history this pops; a screen that was opened
         // from the tab bar has nothing behind it, so it goes home instead of
         // doing nothing.
@@ -26,7 +29,7 @@ class BackTextButton extends StatelessWidget {
           }
         },
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.textSecondary,
+          foregroundColor: ink,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           minimumSize: const Size(0, 40),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -43,10 +46,11 @@ class BackTextButton extends StatelessWidget {
               style: TextStyle(
                 fontFamily: AppTypography.arabicUiFontFamily,
                 fontSize: 13.5,
-                color: AppColors.textSecondary,
+                color: ink,
               ),
             ),
           ],
         ),
       );
+  }
 }

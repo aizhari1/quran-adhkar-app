@@ -18,33 +18,47 @@ class IllustratedTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: AppColors.cardDark,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
+  Widget build(BuildContext context) => Container(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: AppColors.glassBorder),
+          boxShadow: AppColors.cardShadow,
         ),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppIconView(icon,
-                    size: 23,
-                    color: AppColors.season?.accent ?? AppColors.mutedGold),
-                const Spacer(),
-                Text(title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontFamily: AppTypography.arabicUiFontFamily,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary)),
-              ],
+        child: Material(
+          color: AppColors.cardDark,
+          clipBehavior: Clip.antiAlias,
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.deepEmerald.withOpacity(0.12),
+                    ),
+                    child: Center(
+                      child: AppIconView(icon,
+                          size: 25,
+                          color: AppColors.season?.accent ??
+                              AppColors.deepEmerald),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontFamily: AppTypography.arabicUiFontFamily,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary)),
+                ],
+              ),
             ),
           ),
         ),

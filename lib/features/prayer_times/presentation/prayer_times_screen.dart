@@ -293,15 +293,7 @@ class PrayerTimesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text('مواقيت الصلاة',
-            style: TextStyle(
-                fontFamily: AppTypography.classicArabic,
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary)),
+        title: const Text('مواقيت الصلاة'),
         actions: [
           if (state.isLoadingLocation)
             const Padding(
@@ -309,7 +301,8 @@ class PrayerTimesScreen extends ConsumerWidget {
               child: SizedBox(
                 width: 20,
                 height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: Color(0xFFF8FAF0)),
               ),
             )
           else
@@ -322,8 +315,8 @@ class PrayerTimesScreen extends ConsumerWidget {
                 icon: const Icon(Icons.my_location, size: 17),
                 label: const Text('موقعي'),
                 style: TextButton.styleFrom(
-                  foregroundColor: Ex.green,
-                  backgroundColor: AppColors.glassFill,
+                  foregroundColor: const Color(0xFFF8FAF0),
+                  backgroundColor: const Color(0x26F8FAF0),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   minimumSize: const Size(0, 36),
@@ -339,7 +332,7 @@ class PrayerTimesScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 34),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 110),
         children: [
           PrayerDayPanel(
               today: times,

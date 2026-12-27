@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
@@ -239,6 +240,13 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
 
   Widget _barWidget(bool marked) => AppBar(
         backgroundColor: Colors.transparent,
+        foregroundColor: AppColors.textPrimary,
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
+        systemOverlayStyle: AppColors.isDark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        shape: const RoundedRectangleBorder(),
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: const BackTextButton(),

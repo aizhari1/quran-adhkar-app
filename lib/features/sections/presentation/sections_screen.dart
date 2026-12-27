@@ -85,21 +85,11 @@ class SectionsScreen extends ConsumerWidget {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
             automaticallyImplyLeading: false,
             toolbarHeight: 62,
             titleSpacing: 18,
             centerTitle: false,
-            title: Text('الأقسام',
-                style: TextStyle(
-                    fontFamily: AppTypography.classicArabic,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    // Amiri's ascenders run past its em box, so the line needs
-                    // headroom or the bar clips the top of the word.
-                    height: 1.6,
-                    color: AppColors.textPrimary)),
+            title: const Text('الأقسام'),
             actions: [
               _RoundAction(
                   tooltip: 'تغيير المظهر',
@@ -344,6 +334,7 @@ class _RoundAction extends StatelessWidget {
         icon: Icon(icon, size: 20),
         onPressed: onPressed,
         style: IconButton.styleFrom(
-            side: BorderSide(color: AppColors.glassBorder)),
+            foregroundColor: const Color(0xFFF8FAF0),
+            side: const BorderSide(color: Color(0x40F8FAF0))),
       );
 }

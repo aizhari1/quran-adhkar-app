@@ -18,6 +18,7 @@ import 'package:quran_adhkar_app/features/content_filter/presentation/content_fi
 import 'package:quran_adhkar_app/features/hijri/presentation/hijri_calendar_screen.dart';
 import 'package:quran_adhkar_app/features/progress/presentation/streak_screen.dart';
 import 'package:quran_adhkar_app/features/qibla/presentation/qibla_screen.dart';
+import 'package:quran_adhkar_app/features/settings/presentation/adhan_settings_screen.dart';
 import 'package:quran_adhkar_app/features/tasbeeh/presentation/tasbeeh_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -123,6 +124,11 @@ void main() {
   testWidgets('the hijri calendar', (tester) async {
     await _shoot(tester, 'screens_calendar_390.png',
         HijriCalendarScreen(initialDate: DateTime(2026, 12, 27)));
+  });
+
+  testWidgets('the adhan settings', (tester) async {
+    await _shoot(
+        tester, 'screens_adhan_settings_390.png', const AdhanSettingsScreen());
   });
 
   testWidgets('content filter', (tester) async {

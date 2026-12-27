@@ -1,0 +1,437 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
+import '../data/adhan_voices.dart';
+import '../data/ayah_overlay.dart';
+
+/// إعدادات الأذان: what the phone will actually do at each prayer, what it
+/// needs to be allowed to do it, and where it thinks the reader is.
+///
+/// Every state on this screen is read from Android when it opens, never
+/// remembered: a grant revoked in the phone's own settings shows as missing the
+/// next time he looks, and a row says what it cannot do rather than showing a
+/// switch that is on and doing nothing.
+class AdhanSettingsScreen extends StatefulWidget {
+  const AdhanSettingsScreen({super.key});
+
+  @override
+  State<AdhanSettingsScreen> createState() => _AdhanSettingsScreenState();
+}
+
+/// What a prayer does when its time comes.
+enum PrayerMode {
+  full('الأذان كاملًا'),
+  alert('تنبيه فقط'),
+  off('بدون تنبيه');
+
+  const PrayerMode(this.label);
+  final String label;
+}
+
+class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
+  static const _prayers = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  static const _names = {
+    'fajr': 'الفجر',
+    'sunrise': 'الشروق',
+    'dhuhr': 'الظهر',
+    'asr': 'العصر',
+    'maghrib': 'المغرب',
+    'isha': 'العشاء',
+  };
+
+  bool _loading = true;
+  bool _exact = true;
+  bool _battery = true;
+  bool _notifications = true;
+  bool _soundOn = true;
+  String _place = '';
+  double? _lat;
+  double? _lng;
+  final Map<String, PrayerMode> _modes = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final voices = await AdhanPrefs.read();
+    final modes = <String, PrayerMode>{};
+    for (final prayer in _prayers) {
+      // الشروق has no adhan in this app and never will: it is a time, not a
+      // prayer. Its row only offers an alert or nothing.
+      if (prayer == 'sunrise') {
+        modes[prayer] = prefs.getBool('adhan_on_sunrise') ?? false
+            ? PrayerMode.alert
+            : PrayerMode.off;
+        continue;
+      }
+      final saved = prefs.getString('adhan_mode_$prayer');
+      if (saved != null) {
+        modes[prayer] = PrayerMode.values
+            .firstWhere((m) => m.name == saved, orElse: () => PrayerMode.full);
+      } else {
+        modes[prayer] = (prefs.getBool('adhan_on_$prayer') ?? true)
+            ? PrayerMode.full
+            : PrayerMode.off;
+      }
+    }
+    var exact = true;
+    var battery = true;
+    var allowed = true;
+    try {
+      exact = await WakeGrants.exactAlarms();
+      battery = await WakeGrants.battery();
+      allowed = await WakeGrants.notificationsAllowed();
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _modes.addAll(modes);
+      _soundOn = voices.master;
+      _exact = exact;
+      _battery = battery;
+      _notifications = allowed;
+      _place = prefs.getString('city_name') ??
+          prefs.getString('adhkar_times_city') ??
+          '';
+      _lat = prefs.getDouble('lat');
+      _lng = prefs.getDouble('lng');
+      _loading = false;
+    });
+  }
+
+  Future<void> _setMode(String prayer, PrayerMode mode) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('adhan_mode_$prayer', mode.name);
+    await prefs.setBool('adhan_on_$prayer', mode != PrayerMode.off);
+    if (!mounted) return;
+    setState(() => _modes[prayer] = mode);
+  }
+
+  Future<void> _pick(String prayer) async {
+    final current = _modes[prayer] ?? PrayerMode.full;
+    final choices = prayer == 'sunrise'
+        ? const [PrayerMode.alert, PrayerMode.off]
+        : PrayerMode.values;
+    final picked = await showModalBottomSheet<PrayerMode>(
+      context: context,
+      backgroundColor: AppColors.cardDark,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final mode in choices)
+              ListTile(
+                title: Text(mode.label,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 14,
+                        color: AppColors.textPrimary)),
+                trailing: mode == current
+                    ? Icon(Icons.check, size: 18, color: AppColors.mutedGold)
+                    : null,
+                onTap: () => Navigator.of(context).pop(mode),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null) await _setMode(prayer, picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.warmIvory,
+      appBar: AppBar(
+        title: Text('الأذان',
+            style: TextStyle(
+                fontFamily: AppTypography.arabicUiFontFamily, fontSize: 16)),
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+              children: [
+                _Section('جاهزية الأذان'),
+                _Readiness(
+                  exact: _exact,
+                  battery: _battery,
+                  notifications: _notifications,
+                  onFixExact: () async {
+                    await WakeGrants.requestExactAlarms();
+                    await _load();
+                  },
+                  onFixBattery: () async {
+                    await WakeGrants.requestBatteryExemption();
+                    await _load();
+                  },
+                  onFixNotifications: () async {
+                    await WakeGrants.openNotificationSettings();
+                    await _load();
+                  },
+                ),
+                const SizedBox(height: 6),
+                _Section('الموقع'),
+                _PlaceCard(
+                  place: _place,
+                  lat: _lat,
+                  lng: _lng,
+                ),
+                const SizedBox(height: 6),
+                _Section('تنبيه كل صلاة'),
+                for (final prayer in _prayers)
+                  _PrayerRow(
+                    name: _names[prayer]!,
+                    mode: _modes[prayer] ?? PrayerMode.full,
+                    soundOn: _soundOn,
+                    onTap: () => _pick(prayer),
+                  ),
+              ],
+            ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section(this.title);
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+        child: Text(title,
+            textAlign: TextAlign.right,
+            style: TextStyle(
+                fontFamily: AppTypography.arabicUiFontFamily,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.mutedGold)),
+      );
+}
+
+/// What the phone will let the app do, said plainly.
+class _Readiness extends StatelessWidget {
+  const _Readiness({
+    required this.exact,
+    required this.battery,
+    required this.notifications,
+    required this.onFixExact,
+    required this.onFixBattery,
+    required this.onFixNotifications,
+  });
+
+  final bool exact;
+  final bool battery;
+  final bool notifications;
+  final VoidCallback onFixExact;
+  final VoidCallback onFixBattery;
+  final VoidCallback onFixNotifications;
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = exact && battery && notifications;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: AppColors.cardDark,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.glassBorder),
+        boxShadow: AppColors.cardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(ready ? Icons.verified : Icons.error_outline,
+                  size: 18,
+                  color: ready ? AppColors.deepEmerald : AppColors.mutedGold),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  ready
+                      ? 'الأذان جاهز: الصوت على التليفون، والمنبّه مسموح بيفتح في وقته.'
+                      : 'الأذان مش جاهز على التليفون ده لسه — الناقص تحت.',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 12.5,
+                      height: 1.6,
+                      color: AppColors.textPrimary)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _Grant(
+            label: 'إشعارات التطبيق',
+            ok: notifications,
+            fix: 'افتح الإعدادات',
+            onFix: onFixNotifications,
+            missing: 'مقفولة، فمفيش تذكير هيوصل',
+          ),
+          _Grant(
+            label: 'منبّه دقيق',
+            ok: exact,
+            fix: 'اسمح',
+            onFix: onFixExact,
+            missing: 'من غيرها الأذان ممكن يتأخر دقايق',
+          ),
+          _Grant(
+            label: 'استثناء البطارية',
+            ok: battery,
+            fix: 'اسمح',
+            onFix: onFixBattery,
+            missing: 'من غيرها التليفون ممكن يوقّف المنبّه وهو نايم',
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'الصوت محفوظ جوه التطبيق، فالأذان بيشتغل من غير إنترنت.',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+                fontFamily: AppTypography.arabicUiFontFamily,
+                fontSize: 11.5,
+                height: 1.6,
+                color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Grant extends StatelessWidget {
+  const _Grant({
+    required this.label,
+    required this.ok,
+    required this.fix,
+    required this.onFix,
+    required this.missing,
+  });
+
+  final String label;
+  final bool ok;
+  final String fix;
+  final VoidCallback onFix;
+  final String missing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(
+          children: [
+            if (!ok)
+              TextButton(onPressed: onFix, child: Text(fix))
+            else
+              const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                ok ? label : '$label — $missing',
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                    fontFamily: AppTypography.arabicUiFontFamily,
+                    fontSize: 12,
+                    color: ok ? AppColors.textSecondary : AppColors.deepEmerald),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _PlaceCard extends StatelessWidget {
+  const _PlaceCard({required this.place, required this.lat, required this.lng});
+
+  final String place;
+  final double? lat;
+  final double? lng;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasFix = lat != null && lng != null;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: AppColors.cardDark,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.glassBorder),
+        boxShadow: AppColors.cardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            hasFix ? (place.isEmpty ? 'موقعك' : place) : 'مفيش موقع محدّد',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+                fontFamily: AppTypography.arabicUiFontFamily,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            hasFix
+                ? '${lat!.toStringAsFixed(4)} , ${lng!.toStringAsFixed(4)}'
+                : 'المواقيت محسوبة على القاهرة لحد ما تحدّد موقعك',
+            textAlign: TextAlign.right,
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+                fontFamily: AppTypography.arabicUiFontFamily,
+                fontSize: 11.5,
+                color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrayerRow extends StatelessWidget {
+  const _PrayerRow({
+    required this.name,
+    required this.mode,
+    required this.soundOn,
+    required this.onTap,
+  });
+
+  final String name;
+  final PrayerMode mode;
+  final bool soundOn;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    // What it will really do: with the adhan sound switched off at the top of
+    // the screen, «الأذان كاملًا» is a notification, and the row says so.
+    final what = mode == PrayerMode.full && !soundOn
+        ? 'تنبيه فقط — صوت الأذان مقفول'
+        : mode.label;
+    return ListTile(
+      onTap: onTap,
+      title: Text('تنبيه $name',
+          textAlign: TextAlign.right,
+          style: TextStyle(
+              fontFamily: AppTypography.arabicUiFontFamily,
+              fontSize: 13.5,
+              color: AppColors.textPrimary)),
+      subtitle: Text(what,
+          textAlign: TextAlign.right,
+          style: TextStyle(
+              fontFamily: AppTypography.arabicUiFontFamily,
+              fontSize: 11.5,
+              color: mode == PrayerMode.off
+                  ? AppColors.textSecondary
+                  : AppColors.mutedGold)),
+      trailing: Icon(
+        mode == PrayerMode.off ? Icons.notifications_off_outlined : Icons.notifications_active_outlined,
+        size: 18,
+        color: mode == PrayerMode.off ? AppColors.textSecondary : AppColors.mutedGold,
+      ),
+    );
+  }
+}

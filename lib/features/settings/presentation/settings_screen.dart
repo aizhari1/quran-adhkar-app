@@ -19,6 +19,7 @@ import '../data/adhan_voices.dart';
 import '../data/ayah_overlay.dart';
 import '../data/settings_prefs.dart';
 import '../../../core/notifications/adhkar_times.dart';
+import 'adhan_settings_screen.dart';
 import 'reminders_schedule_screen.dart';
 
 class AppSettingsState {
@@ -296,6 +297,13 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_left),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => const RemindersScheduleScreen())),
+          ),
+          ListTile(
+            title: const Text('الأذان'),
+            subtitle: const Text('الجاهزية، الموقع، وتنبيه كل صلاة'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const AdhanSettingsScreen())),
           ),
           const _AdhanSoundTile(),
           const _ReminderSoundTile(),

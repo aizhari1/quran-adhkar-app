@@ -57,7 +57,13 @@ void main() {
       'athkar/overlay',
       'athkar/tajweed',
     ]) {
-      messenger.setMockMethodCallHandler(MethodChannel(channel), (call) async => null);
+      messenger.setMockMethodCallHandler(MethodChannel(channel), (call) async {
+        // initialize() wants a bool, pending asks want a list, everything else
+        // is happy with nothing.
+        if (call.method == 'initialize') return true;
+        if (call.method == 'pendingNotificationRequests') return <Object?>[];
+        return null;
+      });
     }
   });
 

@@ -16,56 +16,105 @@ class AdhanScreenPreview extends StatelessWidget {
           )),
           alignment: Alignment.center,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child:
-                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const SizedBox.square(
-                  dimension: 76,
-                  child: CustomPaint(painter: _MinaretPainter())),
+            padding: const EdgeInsets.fromLTRB(24, 36, 24, 28),
+            child: Column(children: [
+              const Text('الأحد · ١٨ رجب ١٤٤٨ هـ',
+                  style: TextStyle(fontSize: 14, color: Color(0xffb5b9a0))),
               const SizedBox(height: 16),
-              const Text('حان وقت الصلاة',
-                  style: TextStyle(fontSize: 15, color: Color(0xffe7cb94))),
-              const SizedBox(height: 4),
-              const Text('صلاة المغرب',
-                  style: TextStyle(
-                      fontSize: 36,
-                      color: Color(0xfffff6e3),
-                      fontWeight: FontWeight.bold)),
-              const SizedBox(height: 5),
-              const Text('\u2066٤:٥٦\u2069 م',
-                  style: TextStyle(fontSize: 22, color: Color(0xffe7cb94))),
-              const SizedBox(height: 30),
+              SizedBox(
+                width: 280,
+                height: 340,
+                child: CustomPaint(
+                  painter: const _ArchPainter(),
+                  child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: const [
+                        SizedBox.square(
+                            dimension: 72,
+                            child: CustomPaint(painter: _MinaretPainter())),
+                        SizedBox(height: 14),
+                        Text('حان وقت الصلاة',
+                            style: TextStyle(
+                                fontSize: 15, color: Color(0xffe7cb94))),
+                        Text('صلاة المغرب',
+                            style: TextStyle(
+                                fontFamily: 'Amiri',
+                                fontSize: 42,
+                                color: Color(0xfffff6e3),
+                                fontWeight: FontWeight.bold)),
+                        Text('\u2066٥:٠٤\u2069 م',
+                            style: TextStyle(
+                                fontSize: 22, color: Color(0xffe7cb94))),
+                        SizedBox(height: 28),
+                      ]),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                    color: const Color(0x14fff6e3),
+                    borderRadius: BorderRadius.circular(20)),
+                child: const Text(
+                    'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحمُوداً الَّذِي وَعَدْتَهُ',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 17,
+                        height: 1.8,
+                        color: Color(0xfffff6e3))),
+              ),
+              const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
-                height: 52,
+                height: 56,
                 child: FilledButton(
                     onPressed: () {},
                     style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xffe7cb94),
                         foregroundColor: const Color(0xff17251e)),
                     child: const Text('إيقاف الأذان',
-                        style: TextStyle(fontSize: 16))),
+                        style: TextStyle(fontSize: 17))),
               ),
-              const SizedBox(height: 4),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: TextButton(
-                    onPressed: () {},
-                    style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xffe7cb94)),
-                    child: const Text('إغلاق الشاشة',
-                        style: TextStyle(fontSize: 15))),
-              ),
-              const Text('إغلاق الشاشة لا يوقف الأذان',
-                  style: TextStyle(color: Color(0xffb5b9a0), fontSize: 12)),
-              const SizedBox(height: 18),
+              const SizedBox(height: 6),
+              TextButton(
+                  onPressed: () {},
+                  style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xffb5b9a0)),
+                  child: const Text('إغلاق الشاشة والأذان يكمل',
+                      style: TextStyle(fontSize: 14))),
               const Text('معاينة · وقت مثال',
                   style: TextStyle(color: Color(0xffb5b9a0), fontSize: 12)),
             ]),
           ),
         ),
       );
+}
+
+class _ArchPainter extends CustomPainter {
+  const _ArchPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 280, size.height / 340);
+    final arch = Path()
+      ..moveTo(6, 334)
+      ..lineTo(6, 150)
+      ..cubicTo(6, 78, 72, 48, 140, 6)
+      ..cubicTo(208, 48, 274, 78, 274, 150)
+      ..lineTo(274, 334)
+      ..close();
+    canvas.drawPath(arch, Paint()..color = const Color(0x12fff6e3));
+    canvas.drawPath(
+        arch,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = const Color(0x99e7cb94));
+  }
+
+  @override
+  bool shouldRepaint(_ArchPainter oldDelegate) => false;
 }
 
 /// Mirrors the native adhan_minaret vector, with the app's rounded gold lines.

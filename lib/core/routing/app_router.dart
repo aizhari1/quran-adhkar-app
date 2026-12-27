@@ -66,7 +66,7 @@ import '../../features/quran/reciters/presentation/reciter_player_screen.dart';
 import '../../features/quran/reciters/presentation/reciter_surahs_screen.dart';
 import '../../features/quran/reciters/presentation/reciters_screen.dart';
 import '../../core/theme/glass.dart';
-import '../../features/recitation/presentation/recitation_screen.dart';
+import '../../features/recitation/presentation/self_recite_screen.dart';
 import '../../features/settings/presentation/grants_screen.dart';
 import '../../features/imsakiyya/presentation/imsakiyya_screen.dart';
 
@@ -143,7 +143,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/recitation',
-        builder: (context, state) => RecitationScreen(
+        builder: (context, state) => SelfReciteScreen(
           surah: int.tryParse(state.uri.queryParameters['surah'] ?? '1') ?? 1,
           surahName: state.uri.queryParameters['name'],
         ),

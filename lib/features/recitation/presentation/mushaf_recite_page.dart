@@ -24,6 +24,7 @@ class MushafRecitePage extends StatelessWidget {
     this.firstAyah = 1,
     this.listening = false,
     this.current,
+    this.cover = false,
   });
 
   /// The printed pages are all 1080 × 2160.
@@ -40,10 +41,15 @@ class MushafRecitePage extends StatelessWidget {
   final VoidCallback onStart;
   final int firstAyah;
 
-  /// The ayah he is reciting now. Its printed lines are shown even before the
-  /// model confirms anything: a reader looking at a blank leaf while he
-  /// recites has lost the page he came to read, and the page is the point.
+  /// The ayah he is reciting now, washed in yellow. Used by the listener, where
+  /// the whole page is shown and only the line he is on is marked.
   final int? current;
+
+  /// «سمّع لنفسك» covers the print until the reader uncovers each ayah himself.
+  /// That is the opposite of the listener's page on purpose: there, the page is
+  /// what he is reading from; here, the page is what he is reciting from memory
+  /// and must not see until he checks himself.
+  final bool cover;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +67,7 @@ class MushafRecitePage extends StatelessWidget {
             w = h * plateAspect;
           }
           final bands = map == null ? const <Rect>[] : _bands(map);
+          final span = map == null ? null : _textSpan(map);
           return Center(
             child: SizedBox(
               width: w,
@@ -70,10 +77,30 @@ class MushafRecitePage extends StatelessWidget {
                 children: [
                   Image.asset('assets/mushaf/p$page.webp',
                       fit: BoxFit.fill, filterQuality: FilterQuality.medium),
+                  // The leaf: the page's own paper over the text column, so an
+                  // uncovered ayah reads as this page unprinted rather than as
+                  // a box laid over it.
+                  if (cover && span != null)
+                    Positioned(
+                      left: w * 0.03,
+                      right: w * 0.03,
+                      top: (span[0] - 0.008) * h,
+                      bottom: (1 - span[1] - 0.008) * h,
+                      child: IgnorePointer(
+                        child: Container(color: const Color(0xFFFFFFFF)),
+                      ),
+                    ),
+                  if (cover && started && bands.isNotEmpty)
+                    ClipPath(
+                      clipper: _BandClipper(bands),
+                      child: Image.asset('assets/mushaf/p$page.webp',
+                          fit: BoxFit.fill,
+                          filterQuality: FilterQuality.medium),
+                    ),
                   // The ayah he is on, washed in the colour the app uses for a
                   // mark, so the eye lands on the line he is reciting without
                   // anything being taken off the page.
-                  if (started && bands.isNotEmpty)
+                  if (!cover && started && bands.isNotEmpty)
                     for (final band in bands)
                       Positioned(
                         left: w * band.left,
@@ -142,17 +169,74 @@ class MushafRecitePage extends StatelessWidget {
   /// fractions. When two ayat share a printed line the line is washed once,
   /// which is how the page has them.
   List<Rect> _bands(AyahMap map) {
-    final at = current;
-    if (at == null) return const <Rect>[];
+    if (!cover) {
+      final at = current;
+      if (at == null) return const <Rect>[];
+      final out = <Rect>[];
+      final lines = map
+          .linesOf(page, AyahRef(surah: surah, ayah: firstAyah + at))
+          .toList()
+        ..sort();
+      for (final line in lines) {
+        final band = map.bandOf(page, line);
+        if (band == null) continue;
+        out.add(Rect.fromLTRB(0.115, band[0], 0.885, band[1]));
+      }
+      return out;
+    }
+    // Uncovered: a printed line appears when every ayah on it has been
+    // uncovered, so the page never shows half a printed line.
+    final lines = <int, List<int>>{};
+    for (var i = 0; i < ayahs.length; i++) {
+      final found =
+          map.linesOf(page, AyahRef(surah: surah, ayah: firstAyah + i));
+      for (final line in found) {
+        lines.putIfAbsent(line, () => <int>[]).add(i);
+      }
+    }
     final out = <Rect>[];
-    final lines =
-        map.linesOf(page, AyahRef(surah: surah, ayah: firstAyah + at)).toList()
-          ..sort();
-    for (final line in lines) {
+    final keys = lines.keys.toList()..sort();
+    for (final line in keys) {
+      if (!lines[line]!.every(revealed.contains)) continue;
       final band = map.bandOf(page, line);
       if (band == null) continue;
       out.add(Rect.fromLTRB(0.115, band[0], 0.885, band[1]));
     }
     return out;
   }
+
+  /// The vertical extent of the printed text column, from the page's own line
+  /// bands: the leaf covers the lines only, so the frame and the surah header
+  /// stay exactly where the print has them.
+  List<double>? _textSpan(AyahMap map) {
+    double? top;
+    double? bottom;
+    for (var line = 1; line <= 20; line++) {
+      final band = map.bandOf(page, line);
+      if (band == null) continue;
+      top = top == null ? band[0] : (band[0] < top ? band[0] : top);
+      bottom = bottom == null ? band[1] : (band[1] > bottom ? band[1] : bottom);
+    }
+    if (top == null || bottom == null) return null;
+    return [top, bottom];
+  }
+}
+
+class _BandClipper extends CustomClipper<Path> {
+  _BandClipper(this.bands);
+
+  final List<Rect> bands;
+
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    for (final band in bands) {
+      path.addRect(Rect.fromLTRB(band.left * size.width, band.top * size.height,
+          band.right * size.width, band.bottom * size.height));
+    }
+    return path;
+  }
+
+  @override
+  bool shouldReclip(_BandClipper oldClipper) => true;
 }

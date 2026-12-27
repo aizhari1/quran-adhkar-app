@@ -117,6 +117,12 @@ jobs:
       - name: Hadith grades on the hadith screen
         run: flutter test --update-goldens test/kutub_grading_still_test.dart
 
+      - name: Self-recite stills
+        run: flutter test --update-goldens test/self_recite_still_test.dart
+
+      - name: Adhan screen preview still
+        run: flutter test --update-goldens test/adhan_preview_still_test.dart
+
       - name: Narrator screen stills
         run: flutter test --update-goldens test/narrator_still_test.dart
 
@@ -203,6 +209,8 @@ jobs:
             test/goldens/adhkar_390.png
             test/goldens/narrator_*.png
             test/goldens/reminders_*.png
+            test/goldens/self_recite_*.png
+            test/goldens/adhan_preview_*.png
             test/failures/*.png
           if-no-files-found: warn
           retention-days: 14

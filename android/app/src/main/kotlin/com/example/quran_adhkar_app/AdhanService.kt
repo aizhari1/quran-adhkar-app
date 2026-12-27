@@ -320,6 +320,17 @@ class AdhanService : Service() {
             view.findViewById<android.widget.TextView>(R.id.adhan_screen_prayer).text =
                 if (label == "تجربة") "تجربة الأذان" else "صلاة $label"
             view.findViewById<android.widget.TextView>(R.id.adhan_screen_time).text = PrayerSchedule.timeLabel(at)
+            val date = HijriDate.today(this)
+            view.findViewById<android.widget.TextView>(R.id.adhan_screen_date).text =
+                "${date.weekday} · ${date.hijri.removeSuffix(" ه")} هـ"
+            // This view is inflated here and not by a launcher, so it can wear
+            // the app's own Arabic face.
+            try {
+                val face = android.graphics.Typeface.createFromAsset(assets, "fonts/Amiri-Bold.ttf")
+                for (id in listOf(R.id.adhan_screen_prayer, R.id.adhan_screen_dua)) {
+                    view.findViewById<android.widget.TextView>(id).typeface = face
+                }
+            } catch (_: Exception) { /* The system face stays. */ }
             view.findViewById<android.widget.TextView>(R.id.stop_adhan_screen).setOnClickListener { stopEverything() }
             view.findViewById<android.widget.TextView>(R.id.dismiss_adhan_screen).setOnClickListener { dismissAdhanOverlay() }
             @Suppress("DEPRECATION")

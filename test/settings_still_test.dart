@@ -46,6 +46,21 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
+  // The page asks the notification plugin what is armed, and a test has no
+  // phone: every channel it reaches answers with nothing rather than throwing
+  // and leaving the still half built.
+  setUp(() {
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    for (final channel in [
+      'dexterous.com/flutter/local_notifications',
+      'flutter_timezone',
+      'athkar/overlay',
+      'athkar/tajweed',
+    ]) {
+      messenger.setMockMethodCallHandler(MethodChannel(channel), (call) async => null);
+    }
+  });
+
   testWidgets('the settings page, in three frames', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);

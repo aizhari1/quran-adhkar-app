@@ -104,9 +104,14 @@ class _EntryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tabaqa = entry.tabaqa;
+    // The book's own words: a companion is called صحابي, and a generation is
+    // named as the book names it, including «رأس الطبقة الرابعة».
+    final companion = entry.text.contains('صحابي');
+    final tabaqa = companion ? null : entry.tabaqa;
     final facts = <String>[
-      if (tabaqa != null && tabaqa >= 1 && tabaqa < kTabaqaWords.length)
+      if (companion)
+        'صحابي'
+      else if (tabaqa != null && tabaqa >= 1 && tabaqa < kTabaqaWords.length)
         'الطبقة: ${kTabaqaWords[tabaqa]}',
       if (entry.death != null) 'مات سنة ${entry.death}',
     ];
@@ -126,8 +131,9 @@ class _EntryCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  entry.shortName,
+                  entry.name,
                   textAlign: TextAlign.right,
+                  maxLines: 3,
                   style: TextStyle(
                       fontFamily: AppTypography.arabicUiFontFamily,
                       fontSize: 14.5,

@@ -132,7 +132,7 @@ class _ReminderCard extends StatelessWidget {
     final stateColour =
         reminder.dead ? AppColors.mutedGold : AppColors.textSecondary;
     final line = !reminder.enabled
-        ? 'مقفول'
+        ? null
         : reminder.dead
             ? 'مفيش منبّه محجوز على الموبايل — التذكير مش هيوصل'
             : next == null
@@ -187,16 +187,18 @@ class _ReminderCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 5),
-          Text(
-            line,
-            textAlign: TextAlign.right,
-            style: TextStyle(
-                fontFamily: AppTypography.arabicUiFontFamily,
-                fontSize: 12,
-                height: 1.6,
-                color: stateColour),
-          ),
+          if (line != null) ...[
+            const SizedBox(height: 5),
+            Text(
+              line,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                  fontFamily: AppTypography.arabicUiFontFamily,
+                  fontSize: 12,
+                  height: 1.6,
+                  color: stateColour),
+            ),
+          ],
           if (reminder.note != null) ...[
             const SizedBox(height: 2),
             Text(

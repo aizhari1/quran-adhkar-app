@@ -100,6 +100,18 @@ const List<String> kTabaqaWords = [
   'الثانية عشرة',
 ];
 
+final RegExp _generationInText = RegExp(
+    r'الطبقة (الأولى|الثانية|الثالثة|الرابعة|الخامسة|السادسة|السابعة|الثامنة|التاسعة|العاشرة|الحادية عشرة|الثانية عشرة)');
+
+/// The generation the sentence names, when it is phrased «رأس الطبقة الرابعة»
+/// rather than «من الرابعة».
+int? _tabaqaOf(String text) {
+  final match = _generationInText.firstMatch(text);
+  if (match == null) return null;
+  final index = kTabaqaWords.indexOf(match.group(1)!);
+  return index > 0 ? index : null;
+}
+
 class TaqribBook {
   TaqribBook._(this.entries, this.work, this.author, this.edition, this.license);
 
@@ -118,7 +130,8 @@ class TaqribBook {
           number: (row['n'] as num).toInt(),
           name: (row['name'] as String?) ?? '',
           rank: row['rank'] as String?,
-          tabaqa: (row['tabaqa'] as num?)?.toInt(),
+          tabaqa: (row['tabaqa'] as num?)?.toInt() ??
+              _tabaqaOf((row['text'] as String?) ?? ''),
           death: row['death'] as String?,
           text: (row['text'] as String?) ?? '',
           fold: (row['norm'] as String?) ?? taqribFold((row['name'] as String?) ?? ''),

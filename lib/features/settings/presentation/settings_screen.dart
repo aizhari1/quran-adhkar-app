@@ -213,7 +213,7 @@ class SettingsScreen extends ConsumerWidget {
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary)),
                       const Spacer(),
-                      Text('${s.quranFontSize.round()}',
+                      Text(arabicDigits(s.quranFontSize.round()),
                           style: TextStyle(
                               fontSize: 13, color: AppColors.mutedGold)),
                     ],
@@ -223,7 +223,7 @@ class SettingsScreen extends ConsumerWidget {
                     min: 16,
                     max: 40,
                     divisions: 12,
-                    label: s.quranFontSize.round().toString(),
+                    label: arabicDigits(s.quranFontSize.round()),
                     activeColor: AppColors.mutedGoldLight,
                     onChanged: n.setFontSize,
                   ),
@@ -245,7 +245,10 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => _pickAsr(context, n, s.asrMethod),
           ),
           const SizedBox(height: 6),
-          _SectionHeader('المظهر'),
+          // Two sections called «المظهر» read as one section cut in half. The
+          // first one is the language and the print; this one is how the app
+          // itself looks.
+          _SectionHeader('وضع العرض'),
           _AppearanceTiles(
             mode: s.themeMode,
             onPick: n.setThemeMode,

@@ -98,6 +98,12 @@ Future<void> _shoot(WidgetTester tester, String file,
   }
 
   if (uncover) {
+    // Does the bundle itself answer in this test? If this prints a length, the
+    // asset read works and the screen is the thing not rebuilding.
+    final probe = await tester.runAsync(
+        () => rootBundle.loadString('assets/quran/quran.json'));
+    // ignore: avoid_print
+    print('PROBE bundle_len=${probe?.length}');
     await settle();
     final start = find.textContaining('ابدأ');
     if (start.evaluate().isNotEmpty) {

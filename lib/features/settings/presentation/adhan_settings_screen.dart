@@ -86,7 +86,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
     try {
       exact = await WakeGrants.exactAlarms();
       battery = await WakeGrants.battery();
-      allowed = await WakeGrants.notificationsAllowed();
+      allowed = await AyahOverlay.notificationsAllowed();
     } catch (_) {}
     if (!mounted) return;
     setState(() {
@@ -171,7 +171,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                     await _load();
                   },
                   onFixNotifications: () async {
-                    await WakeGrants.openNotificationSettings();
+                    await AyahOverlay.openNotificationSettings();
                     await _load();
                   },
                 ),

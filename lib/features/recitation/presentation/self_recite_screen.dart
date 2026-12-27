@@ -18,19 +18,45 @@ import '../../quran/data/surah_metadata.dart';
 import 'mushaf_recite_page.dart';
 import 'recitation_screen.dart';
 
-/// The printed page each ayah of a surah is on, in ayah order.
-final _ayahPagesProvider =
-    FutureProvider.family<List<int>, int>((ref, surah) async {
-  final pages =
-      jsonDecode(await rootBundle.loadString('assets/quran/quran.json'))
-          as List<dynamic>;
-  // The file is the mushaf page by page, so a row's page is its place in the
-  // outer list. (The fourth field of a row is the juz, not the page.)
+/// One ayah as the mushaf file holds it: its surah, its text, its printed page.
+class _Row {
+  const _Row(this.surah, this.text, this.page);
+  final int surah;
+  final String text;
+  final int page;
+}
+
+/// The mushaf, read and parsed once.
+///
+/// The screen needs two things from the same 1.4 MB file: the ayah texts and
+/// the printed page each ayah sits on. It used to ask for them through two
+/// providers that each opened and parsed the whole file, so the page waited for
+/// two full parses. One read, one parse, both answers.
+final _quranProvider = FutureProvider<List<_Row>>((ref) async {
+  final raw = await rootBundle.loadString('assets/quran/quran.json');
+  final pages = jsonDecode(raw) as List<dynamic>;
   return [
     for (var page = 0; page < pages.length; page++)
       for (final row in pages[page] as List<dynamic>)
-        if ((row[0] as num).toInt() == surah) page + 1,
+        _Row((row[0] as num).toInt(), row[2] as String, page + 1),
   ];
+});
+
+/// The ayat of one surah, and the printed page each one is on, from that read.
+class _SurahRows {
+  const _SurahRows(this.ayahs, this.pages);
+  final List<String> ayahs;
+  final List<int> pages;
+}
+
+final _surahRowsProvider =
+    FutureProvider.family<_SurahRows, int>((ref, surah) async {
+  final rows = await ref.watch(_quranProvider.future);
+  final mine = rows.where((r) => r.surah == surah).toList();
+  return _SurahRows(
+    [for (final r in mine) r.text],
+    [for (final r in mine) r.page],
+  );
 });
 
 class SelfReciteScreen extends ConsumerStatefulWidget {
@@ -120,10 +146,10 @@ class _SelfReciteScreenState extends ConsumerState<SelfReciteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ayahsAsync = ref.watch(surahAyahsProvider(widget.surah));
-    final pagesAsync = ref.watch(_ayahPagesProvider(widget.surah));
-    final ayahs = ayahsAsync.valueOrNull;
-    final pages = pagesAsync.valueOrNull;
+    final rowsAsync = ref.watch(_surahRowsProvider(widget.surah));
+    final rows = rowsAsync.valueOrNull;
+    final ayahs = rows?.ayahs;
+    final pages = rows?.pages;
     final ready = ayahs != null &&
         ayahs.isNotEmpty &&
         pages != null &&
@@ -131,14 +157,13 @@ class _SelfReciteScreenState extends ConsumerState<SelfReciteScreen> {
     // A page that never arrives is not a page. The screen used to sit on a
     // spinner forever when the mushaf asset could not be read, which looks
     // exactly like a button that does nothing.
-    final failed = ayahsAsync.hasError || pagesAsync.hasError;
+    final failed = rowsAsync.hasError;
     // Stripped from release builds. The still needs to say why the page is not
     // there, not only that it is not there.
     assert(() {
       // ignore: avoid_print
       print('SELF_RECITE ready=$ready ayahs=${ayahs?.length} pages=${pages?.length} '
-          'ayahsLoading=${ayahsAsync.isLoading} pagesLoading=${pagesAsync.isLoading} '
-          'ayahsErr=${ayahsAsync.error} pagesErr=${pagesAsync.error} '
+          'loading=${rowsAsync.isLoading} err=${rowsAsync.error} '
           'started=$_started shown=$_shown');
       return true;
     }());
@@ -169,8 +194,7 @@ class _SelfReciteScreenState extends ConsumerState<SelfReciteScreen> {
                         const SizedBox(height: 10),
                         OutlinedButton(
                           onPressed: () {
-                            ref.invalidate(surahAyahsProvider(widget.surah));
-                            ref.invalidate(_ayahPagesProvider(widget.surah));
+                            ref.invalidate(_quranProvider);
                           },
                           child: const Text('جرّب تاني'),
                         ),

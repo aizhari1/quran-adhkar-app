@@ -83,28 +83,31 @@ Future<void> _shoot(WidgetTester tester, String file,
       await tester.pump(const Duration(milliseconds: 150));
     }
   }
-  if (uncover) {
-    // «اكشف الآية» uncovers the next ayah.
-    final uncover = find.text('اكشف الآية');
-    final start = find.textContaining('ابدأ');
-    if (start.evaluate().isNotEmpty) {
-      await tester.tap(start.first);
-      for (var i = 0; i < 6; i++) {
+  // The page reads the mushaf in real I/O, so every step waits for it rather
+  // than assuming it is already there: a still taken before the ayat arrive
+  // shows a spinner, and a spinner is not a still of a screen.
+  Future<void> settle() async {
+    for (var round = 0; round < 10; round++) {
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      });
+      for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 150));
       }
     }
-    if (uncover.evaluate().isNotEmpty) {
-      await tester.tap(uncover.first);
-      // The page loads its ayat in real I/O, so the uncovered frame needs the
-      // same wait as the first one.
-      for (var round = 0; round < 10; round++) {
-        await tester.runAsync(() async {
-          await Future<void>.delayed(const Duration(milliseconds: 500));
-        });
-        for (var i = 0; i < 8; i++) {
-          await tester.pump(const Duration(milliseconds: 150));
-        }
-      }
+  }
+
+  if (uncover) {
+    await settle();
+    final start = find.textContaining('ابدأ');
+    if (start.evaluate().isNotEmpty) {
+      await tester.tap(start.first);
+      await settle();
+    }
+    final reveal = find.text('اكشف الآية');
+    if (reveal.evaluate().isNotEmpty) {
+      await tester.tap(reveal.first);
+      await settle();
     }
   }
   expect(tester.takeException(), isNull);

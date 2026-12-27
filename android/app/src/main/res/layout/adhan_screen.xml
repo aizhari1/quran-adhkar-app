@@ -38,7 +38,7 @@
         <TextView android:id="@+id/adhan_screen_dua" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="18dp"
             android:padding="16dp" android:background="@drawable/adhan_card_bg"
-            android:gravity="center" android:lineSpacingMultiplier="1.4"
+            android:gravity="center" android:lineSpacingMultiplier="1.6"
             android:textColor="#FFF6E3" android:textSize="17sp"
             android:text="اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحمُوداً الَّذِي وَعَدْتَهُ" />
 

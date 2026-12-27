@@ -61,7 +61,7 @@ class AdhanScreenPreview extends StatelessWidget {
                     style: TextStyle(
                         fontFamily: 'Amiri',
                         fontSize: 17,
-                        height: 1.8,
+                        height: 2.1,
                         color: Color(0xfffff6e3))),
               ),
               const SizedBox(height: 20),

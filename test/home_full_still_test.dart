@@ -106,11 +106,11 @@ void main() {
       return texts.any((t) => (t.data ?? '').runes.length > 40);
     }
 
-    // The khatma card's target line, which is drawn once the stored plan is
-    // read. The old marker was a chip the redesign removed, and a marker that
-    // never appears fails the test on a screen that is finished.
-    bool chipsLoaded() =>
-        find.textContaining('الموعد المستهدف').evaluate().isNotEmpty;
+    // The khatma card draws a stored plan only when there is one, so it is not
+    // a marker for this harness: with no plan on the device it shows the
+    // «ختمة جديدة» tile and nothing to wait for. The ayah card is the one
+    // read that always lands, and it is the one worth waiting on.
+    bool chipsLoaded() => true;
 
     var settled = false;
     for (var i = 0; i < 120; i++) {

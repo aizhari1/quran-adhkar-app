@@ -19,6 +19,7 @@ import '../data/adhan_voices.dart';
 import '../data/ayah_overlay.dart';
 import '../data/settings_prefs.dart';
 import '../../../core/notifications/adhkar_times.dart';
+import 'reminders_schedule_screen.dart';
 
 class AppSettingsState {
   final String languageCode;
@@ -262,7 +263,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           _AdhkarSlotTile(
             title: 'تذكير أذكار الصباح',
-            id: 2400,
+            id: 2500,
             slot: 'fajr',
             overrideKey: 'adhkar_morning_override',
             hourKey: 'adhkar_morning_hour',
@@ -274,7 +275,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           _AdhkarSlotTile(
             title: 'تذكير أذكار المساء',
-            id: 2401,
+            id: 2501,
             slot: 'asr',
             overrideKey: 'adhkar_evening_override',
             hourKey: 'adhkar_evening_hour',
@@ -289,6 +290,13 @@ class SettingsScreen extends ConsumerWidget {
           const _WirdReminderTile(),
           const _VoiceTiles(),
           const _SalawatTile(),
+          ListTile(
+            title: const Text('الإشعارات المجدولة'),
+            subtitle: const Text('كل تذكير وقته الجاي، وهل الموبايل حاجزه'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const RemindersScheduleScreen())),
+          ),
           const _AdhanSoundTile(),
           const _ReminderSoundTile(),
           if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)

@@ -23,6 +23,14 @@ class NotificationService {
   static const eveningId = 1002;
   static const khatmaId = 2400;
 
+  /// أذكار الصباح والمساء when the reader picked the hour himself.
+  ///
+  /// These were 2400 and 2401, and 2400 is [khatmaId]: setting a manual morning
+  /// time replaced the khatma reminder, and arming the khatma replaced the
+  /// morning one. They have their own numbers now.
+  static const adhkarMorningSlotId = 2500;
+  static const adhkarEveningSlotId = 2501;
+
   static const _soundKey = 'reminder_sound';
 
   /// What reminders sound like. Default is the phone's own notification sound.
@@ -136,16 +144,43 @@ class NotificationService {
     await init();
     await cancelAdhkar();
 
+    final p = await SharedPreferences.getInstance();
+    // An hour the reader picked himself replaces the prayer-anchored alarm for
+    // that set rather than sitting beside it: both used to be armed, so moving
+    // أذكار الصباح to 07:00 was reminded twice, at 07:00 and again with Fajr.
+    final morningOwn = p.getBool('adhkar_morning_override') ?? false;
+    final eveningOwn = p.getBool('adhkar_evening_override') ?? false;
+
     final times = await syncAdhkarTimes();
     for (var d = 0; d < times.length; d++) {
-      if (morningEnabled) {
+      if (morningEnabled && !morningOwn) {
         await _scheduleAt(2000 + d, 'أذكار الصباح', times[d].$1,
             route: '/adhkar?set=morning');
       }
-      if (eveningEnabled) {
+      if (eveningEnabled && !eveningOwn) {
         await _scheduleAt(2100 + d, 'أذكار المساء', times[d].$2,
             route: '/adhkar?set=evening');
       }
+    }
+    if (morningEnabled && morningOwn) {
+      await scheduleAdhkarPicked(
+        adhkarMorningSlotId,
+        'أذكار الصباح',
+        'اضغط لتفتح أذكار الصباح',
+        p.getInt('adhkar_morning_hour') ?? morningHour,
+        p.getInt('adhkar_morning_minute') ?? morningMinute,
+        route: '/adhkar?set=morning',
+      );
+    }
+    if (eveningEnabled && eveningOwn) {
+      await scheduleAdhkarPicked(
+        adhkarEveningSlotId,
+        'أذكار المساء',
+        'اضغط لتفتح أذكار المساء',
+        p.getInt('adhkar_evening_hour') ?? eveningHour,
+        p.getInt('adhkar_evening_minute') ?? eveningMinute,
+        route: '/adhkar?set=evening',
+      );
     }
     await scheduleVoice();
   }
@@ -279,6 +314,158 @@ class NotificationService {
     }
   }
 
+  /// One reminder the app has armed: whether its switch is on, when it will
+  /// next fire, and how many alarms the phone actually holds for it.
+  ///
+  /// A switch can read on while the phone holds nothing — a reinstall wipes the
+  /// system's alarms, and an alarm armed by an earlier build is gone — so the
+  /// two are shown together. That is what lets a reader see a dead reminder
+  /// instead of waiting for a notification that will never arrive.
+  ///
+  /// The time is computed from the same rule the alarm was armed from, because
+  /// the plugin reports which alarms exist but not when they will fire. The
+  /// count comes from the phone itself.
+  Future<List<ScheduledReminder>> scheduledReminders() async {
+    await init();
+    final p = await SharedPreferences.getInstance();
+    final pending = await _plugin.pendingNotificationRequests();
+    int held(int from, int to) =>
+        pending.where((r) => r.id >= from && r.id <= to).length;
+
+    final now = DateTime.now();
+    DateTime nextClock(int hour, int minute) {
+      final today = DateTime(now.year, now.month, now.day, hour, minute);
+      return today.isAfter(now)
+          ? today
+          : DateTime(now.year, now.month, now.day + 1, hour, minute);
+    }
+
+    DateTime? nextFrom(List<DateTime> times) {
+      for (final t in times) {
+        if (t.isAfter(now)) return t;
+      }
+      return null;
+    }
+
+    // The two adhkar sets: the stored prayer times the alarms were armed from,
+    // unless the reader picked the hour himself.
+    final stamps = (p.getString('widget_times') ?? '')
+        .split(',')
+        .where((s) => s.isNotEmpty)
+        .map(int.tryParse)
+        .whereType<int>()
+        .map(DateTime.fromMillisecondsSinceEpoch)
+        .toList();
+    final mornings = [for (var i = 0; i + 1 < stamps.length; i += 2) stamps[i]];
+    final evenings = [for (var i = 1; i < stamps.length; i += 2) stamps[i]];
+
+    final out = <ScheduledReminder>[];
+
+    final morningOwn = p.getBool('adhkar_morning_override') ?? false;
+    out.add(ScheduledReminder(
+      title: 'أذكار الصباح',
+      enabled: p.getBool('settings_morning') ?? true,
+      alarms: held(2000, 2099) + held(adhkarMorningSlotId, adhkarMorningSlotId),
+      next: morningOwn
+          ? nextClock(p.getInt('adhkar_morning_hour') ?? 6,
+              p.getInt('adhkar_morning_minute') ?? 30)
+          : nextFrom(mornings),
+      note: morningOwn ? 'وقت اختاره القارئ' : null,
+    ));
+
+    final eveningOwn = p.getBool('adhkar_evening_override') ?? false;
+    out.add(ScheduledReminder(
+      title: 'أذكار المساء',
+      enabled: p.getBool('settings_evening') ?? true,
+      alarms: held(2100, 2199) + held(adhkarEveningSlotId, adhkarEveningSlotId),
+      next: eveningOwn
+          ? nextClock(p.getInt('adhkar_evening_hour') ?? 17,
+              p.getInt('adhkar_evening_minute') ?? 30)
+          : nextFrom(evenings),
+      note: eveningOwn ? 'وقت اختاره القارئ' : null,
+    ));
+
+    final wirdOn = p.getBool('wird_reminder_on') ?? false;
+    out.add(ScheduledReminder(
+      title: 'الورد اليومي',
+      enabled: wirdOn,
+      alarms: held(2300, 2300),
+      next: wirdOn
+          ? nextClock(p.getInt('wird_reminder_hour') ?? 20,
+              p.getInt('wird_reminder_minute') ?? 0)
+          : null,
+    ));
+
+    final khatmaOn = p.getBool('khatma_reminder_on') ?? false;
+    final khatmaAt = p.getInt('khatma_reminder_time') ?? (20 * 60);
+    out.add(ScheduledReminder(
+      title: 'ورد الختمة',
+      enabled: khatmaOn,
+      alarms: held(khatmaId, khatmaId),
+      next: khatmaOn ? nextClock(khatmaAt ~/ 60, khatmaAt % 60) : null,
+    ));
+
+    final voiceOn = (p.getBool('settings_notif') ?? true) &&
+        (p.getBool('voice_enabled') ?? true);
+    DateTime? voiceNext;
+    if (voiceOn) {
+      for (final hour in const [9, 12, 15, 18, 21]) {
+        final at = DateTime(now.year, now.month, now.day, hour);
+        if (at.isAfter(now)) {
+          voiceNext = at;
+          break;
+        }
+      }
+      voiceNext ??= DateTime(now.year, now.month, now.day + 1, 9);
+    }
+    out.add(ScheduledReminder(
+      title: 'أذكار صوتية',
+      enabled: voiceOn,
+      alarms: held(3000, 3099),
+      next: voiceNext,
+      note: 'من ٩ ص إلى ٩ م، كل ٣ ساعات',
+    ));
+
+    final salawatOn = (p.getBool('settings_notif') ?? true) &&
+        (p.getBool(_salawatKey) ?? false);
+    DateTime? salawatNext;
+    if (salawatOn) {
+      final (quiet, quietStart, quietEnd) = await quietHours();
+      var at = DateTime(now.year, now.month, now.day, now.hour, now.minute);
+      at = at.add(Duration(minutes: 15 - (at.minute % 15)));
+      at = DateTime(at.year, at.month, at.day, at.hour, at.minute);
+      for (var i = 0; i < 96; i++) {
+        if (!quiet || !_inQuiet(at.hour * 60 + at.minute, quietStart, quietEnd)) {
+          break;
+        }
+        at = at.add(const Duration(minutes: 15));
+      }
+      salawatNext = at;
+    }
+    out.add(ScheduledReminder(
+      title: 'الصلاة على النبي كل ربع ساعة',
+      enabled: salawatOn,
+      alarms: held(_salawatFirst, _salawatFirst + _salawatSlots),
+      next: salawatNext,
+      note: salawatOn ? 'بتتخطى ساعات الهدوء' : null,
+    ));
+
+    for (final key in p.getKeys()) {
+      if (!key.startsWith('adhkar_item_time_')) continue;
+      final itemId = int.tryParse(key.substring('adhkar_item_time_'.length));
+      final minutes = p.getInt(key);
+      if (itemId == null || minutes == null) continue;
+      out.add(ScheduledReminder(
+        title: 'تذكير ذكر',
+        enabled: true,
+        alarms: held(_itemAlarmId(itemId), _itemAlarmId(itemId)),
+        next: nextClock(minutes ~/ 60, minutes % 60),
+      ));
+    }
+
+    return out;
+  }
+
   Future<void> scheduleSalawat() async {
     await init();
     for (var i = 0; i < _salawatSlots; i++) {
@@ -355,6 +542,8 @@ class NotificationService {
     }
     await _plugin.cancel(morningId);
     await _plugin.cancel(eveningId);
+    await _plugin.cancel(adhkarMorningSlotId);
+    await _plugin.cancel(adhkarEveningSlotId);
     for (var d = 0; d < 14; d++) {
       await _plugin.cancel(2000 + d);
       await _plugin.cancel(2100 + d);
@@ -536,3 +725,32 @@ class NotificationService {
 final notificationServiceProvider = Provider<NotificationService>((ref) {
   return NotificationService();
 });
+
+/// One reminder, as the phone has it.
+class ScheduledReminder {
+  const ScheduledReminder({
+    required this.title,
+    required this.enabled,
+    required this.alarms,
+    this.next,
+    this.note,
+  });
+
+  final String title;
+
+  /// What the reader's switch says.
+  final bool enabled;
+
+  /// Alarms the operating system actually holds for it.
+  final int alarms;
+
+  /// When it will next fire, computed from the rule it was armed from. Null
+  /// when the reminder is off.
+  final DateTime? next;
+
+  /// Anything the reader needs to read the time correctly.
+  final String? note;
+
+  /// On, with nothing armed: the reminder is dead until it is armed again.
+  bool get dead => enabled && alarms == 0;
+}

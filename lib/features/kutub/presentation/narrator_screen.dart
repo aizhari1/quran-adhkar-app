@@ -27,10 +27,7 @@ class NarratorScreen extends ConsumerWidget {
       backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         title: Text(
-          'تراجم الرواة',
-          style: TextStyle(
-              fontFamily: AppTypography.arabicUiFontFamily, fontSize: 16),
-        ),
+          'تراجم الرواة'),
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),

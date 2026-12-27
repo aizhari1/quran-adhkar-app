@@ -280,10 +280,9 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
         decoration: BoxDecoration(
-          color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
+          color: AppColors.cardDark,
+          boxShadow: AppColors.cardShadow,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.glassBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -340,10 +339,9 @@ class _BookRow extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
             decoration: BoxDecoration(
-              color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
+              color: AppColors.cardDark,
+              boxShadow: AppColors.cardShadow,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.glassBorder),
             ),
             child: Row(
               children: [
@@ -395,10 +393,9 @@ class _HitCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
             decoration: BoxDecoration(
-              color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
+              color: AppColors.cardDark,
+              boxShadow: AppColors.cardShadow,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.glassBorder),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -425,8 +422,8 @@ class _HitCard extends StatelessWidget {
                   ]),
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontFamily: AppTypography.quranFontFamily,
-                      fontSize: 19,
+                      fontFamily: AppTypography.classicArabic,
+                      fontSize: 18.5,
                       height: 1.95,
                       color: AppColors.textPrimary),
                 ),

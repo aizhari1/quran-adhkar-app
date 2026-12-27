@@ -67,9 +67,7 @@ class _GrantsScreenState extends State<GrantsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('تصاريح المنبّه',
-            style: TextStyle(
-                fontFamily: AppTypography.arabicUiFontFamily, fontSize: 16)),
+        title: Text('تصاريح المنبّه'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

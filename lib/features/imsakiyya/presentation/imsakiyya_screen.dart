@@ -132,9 +132,7 @@ class _ImsakiyyaScreenState extends ConsumerState<ImsakiyyaScreen> {
     final note = active.valueOrNull?.note;
     return Scaffold(
       appBar: AppBar(
-        title: Text('إمساكية رمضان ${arabicDigits(_hijriYear)}',
-            style: TextStyle(
-                fontFamily: AppTypography.arabicUiFontFamily, fontSize: 16)),
+        title: Text('إمساكية رمضان ${arabicDigits(_hijriYear)}'),
         actions: [
           IconButton(
             tooltip: 'مشاركة',

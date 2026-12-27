@@ -72,10 +72,7 @@ class _RemindersScheduleScreenState extends State<RemindersScheduleScreen> {
       backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         title: Text(
-          'الإشعارات المجدولة',
-          style: TextStyle(
-              fontFamily: AppTypography.arabicUiFontFamily, fontSize: 16),
-        ),
+          'الإشعارات المجدولة'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

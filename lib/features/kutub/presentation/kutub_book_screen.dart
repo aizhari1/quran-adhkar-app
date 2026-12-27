@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../hadith/presentation/hadith_text.dart';
 import '../data/kutub_repository.dart';
 
 /// One collection, in its own order and with its own numbering.
@@ -72,10 +73,9 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
         decoration: BoxDecoration(
-          color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
+          color: AppColors.cardDark,
+          boxShadow: AppColors.cardShadow,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.glassBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,10 +123,9 @@ class _NarrationCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
             decoration: BoxDecoration(
-              color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
+              color: AppColors.cardDark,
+              boxShadow: AppColors.cardShadow,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.glassBorder),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,12 +151,14 @@ class _NarrationCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    narration.preview,
+                    splitHadith(narration.text).quoted
+                        ? splitHadith(narration.text).body
+                        : narration.preview,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontFamily: AppTypography.quranFontFamily,
-                        fontSize: 18.5,
+                        fontFamily: AppTypography.classicArabic,
+                        fontSize: 18,
                         height: 1.9,
                         color: AppColors.textPrimary),
                   ),

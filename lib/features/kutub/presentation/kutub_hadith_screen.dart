@@ -8,6 +8,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../hadith/presentation/hadith_text.dart';
 import '../data/hadith_fields.dart';
 import '../data/kutub_repository.dart';
 import '../data/hadith_grading.dart';
@@ -62,10 +63,7 @@ class KutubHadithScreen extends ConsumerWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              data.info.nameAr,
-              style: TextStyle(
-                  fontFamily: AppTypography.arabicUiFontFamily, fontSize: 16),
-            ),
+              data.info.nameAr),
             actions: [
               IconButton(
                 tooltip: 'مشاركة',
@@ -116,15 +114,7 @@ class KutubHadithScreen extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 16),
-                Text(
-                  narration.text,
-                  textAlign: TextAlign.justify,
-                  style: TextStyle(
-                      fontFamily: AppTypography.quranFontFamily,
-                      fontSize: 22,
-                      height: 2.0,
-                      color: AppColors.textPrimary),
-                ),
+                HadithBody(text: narration.text),
                 const SizedBox(height: 20),
                 _GradingSection(
                     book: book,

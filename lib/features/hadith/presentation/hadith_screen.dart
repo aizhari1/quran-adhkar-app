@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../kutub/data/kutub_repository.dart';
 import '../data/hadith_repository.dart';
+import 'hadith_text.dart';
 
 /// The hadith library: the collection's own numbering, its own text, and a
 /// search over that text. Nothing on this screen is written by the app.
@@ -158,10 +159,9 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
         decoration: BoxDecoration(
-          color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
+          color: AppColors.cardDark,
+          boxShadow: AppColors.cardShadow,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.glassBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -218,10 +218,9 @@ class _HadithCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
             decoration: BoxDecoration(
-              color: AppColors.glassFill,
-                    boxShadow: AppColors.cardShadow,
+              color: AppColors.cardDark,
+              boxShadow: AppColors.cardShadow,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.glassBorder),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,7 +245,9 @@ class _HadithCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    entry.opening,
+                    splitHadith(entry.text).quoted
+                      ? splitHadith(entry.text).body
+                      : entry.opening,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

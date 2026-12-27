@@ -8,6 +8,7 @@ import '../../../core/format/arabic_numbers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../data/hadith_repository.dart';
+import 'hadith_text.dart';
 
 /// One hadith, read in full.
 ///
@@ -61,19 +62,11 @@ class HadithDetailScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 26),
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 26),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        entry.text,
-                        textAlign: TextAlign.justify,
-                        style: TextStyle(
-                            fontFamily: AppTypography.classicArabic,
-                            fontSize: 21,
-                            height: 2.05,
-                            color: AppColors.textPrimary),
-                      ),
+                      HadithBody(text: entry.text),
                       const SizedBox(height: 26),
                       Container(height: 1, color: AppColors.glassBorder),
                       const SizedBox(height: 14),

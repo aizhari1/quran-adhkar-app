@@ -61,12 +61,16 @@ class AppTheme {
       fontFamily: AppTypography.latinFontFamily,
       textTheme: _textTheme(Brightness.light),
       appBarTheme: _appBar(),
+      filledButtonTheme: _filledButtons(),
+      dialogTheme: _dialogs(),
+      bottomSheetTheme: _sheets(),
       cardTheme: CardTheme(
-        color: Colors.white,
-        elevation: 0,
+        color: AppColors.cardDark,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: const Color(0x26000000),
+        elevation: 1.5,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: AppColors.borderLight, width: 1),
+          borderRadius: BorderRadius.circular(20),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
@@ -76,7 +80,7 @@ class AppTheme {
           foregroundColor: AppColors.cream,
           minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(16),
           ),
           elevation: 0,
         ),
@@ -87,23 +91,23 @@ class AppTheme {
           minimumSize: const Size.fromHeight(48),
           side: BorderSide(color: AppColors.mutedGreen),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(16),
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.parchment,
+        fillColor: AppColors.cardDark,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(color: AppColors.borderLight),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(color: AppColors.borderLight),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(color: AppColors.mutedGold, width: 1.5),
         ),
         contentPadding:
@@ -146,6 +150,9 @@ class AppTheme {
       fontFamily: AppTypography.latinFontFamily,
       textTheme: _textTheme(Brightness.dark),
       appBarTheme: _appBar(),
+      filledButtonTheme: _filledButtons(),
+      dialogTheme: _dialogs(),
+      bottomSheetTheme: _sheets(),
       cardTheme: CardTheme(
         color: AppColors.cardDark,
         elevation: 0,
@@ -161,7 +168,7 @@ class AppTheme {
           foregroundColor: AppColors.deepEmerald,
           minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(16),
           ),
           elevation: 0,
         ),
@@ -175,6 +182,26 @@ class AppTheme {
       ),
     );
   }
+
+  static FilledButtonThemeData _filledButtons() => FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      );
+
+  static DialogTheme _dialogs() => DialogTheme(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+      );
+
+  static BottomSheetThemeData _sheets() => const BottomSheetThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        ),
+      );
 
   static TextTheme _textTheme(Brightness brightness) {
     final isDark = brightness == Brightness.dark;

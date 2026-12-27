@@ -100,9 +100,7 @@ class RecitationView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(surahName ?? 'قوله',
-            style: TextStyle(
-                fontFamily: AppTypography.arabicUiFontFamily, fontSize: 16)),
+        title: Text(surahName ?? 'قوله'),
       ),
       body: SafeArea(
         child: Column(

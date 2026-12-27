@@ -1,5 +1,5 @@
-/// «سمّع لنفسك»: the printed page stays blank, the reader recites from memory,
-/// uncovers the ayah to check himself and marks the ones he got wrong.
+/// «سمّع لنفسك»: the ayah he is on is printed on the page, the ayat after it
+/// stay covered until he uncovers them, and he marks the ones he got wrong.
 ///
 /// No model and no microphone: nothing here can tell him a right recitation was
 /// wrong. The automatic listener stays one press away, marked experimental.
@@ -149,7 +149,13 @@ class _SelfReciteScreenState extends ConsumerState<SelfReciteScreen> {
             revealed: {for (var i = 0; i < _shown; i++) i},
             cover: true,
             started: _started,
-            onStart: () => setState(() => _started = true),
+            // Pressing start shows the ayah he is about to recite. A covered
+            // page with nothing on it is not a screen to recite from, and that
+            // is what the first build of this screen did.
+            onStart: () => setState(() {
+              _started = true;
+              if (_shown == 0) _shown = 1;
+            }),
           ),
         ),
         if (_started) ...[

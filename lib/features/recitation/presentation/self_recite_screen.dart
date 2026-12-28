@@ -59,9 +59,12 @@ final _surahRowsProvider =
   );
 });
 
-/// A build with the recognisers left out: the self-recite page is still here,
-/// the automatic listener is not, because its engine is not in this package.
-const bool kSlimBuild = bool.fromEnvironment('SLIM');
+/// The automatic listener is out of the build for now.
+///
+/// It stays in the source, behind this flag, so it can come back: a build with
+/// `--dart-define=AUTO_LISTENER=true` shows the entry point again. The page
+/// itself — the ayah, the reveal, the marks — does not depend on it.
+const bool kAutomaticListener = bool.fromEnvironment('AUTO_LISTENER');
 
 class SelfReciteScreen extends ConsumerStatefulWidget {
   const SelfReciteScreen({
@@ -176,7 +179,7 @@ class _SelfReciteScreenState extends ConsumerState<SelfReciteScreen> {
       appBar: AppBar(
         title: Text(widget.surahName ?? surahByNumber(widget.surah).nameArabic),
         actions: [
-          if (!kSlimBuild)
+          if (kAutomaticListener)
             IconButton(
               tooltip: 'المستمع الآلي (تجريبي)',
               icon: const Icon(Icons.mic_none),

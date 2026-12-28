@@ -420,7 +420,10 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
 
   /// The surah the page opens on, for the bar's label.
   String _pageSurahName() {
-    final pages = ref.read(mushafProvider).valueOrNull;
+    // Watched, not read: the mushaf is read from disk on the first frame, and a
+    // read here left the bar without the surah name until something else
+    // happened to rebuild it.
+    final pages = ref.watch(mushafProvider).valueOrNull;
     if (pages == null || _page < 1 || _page > pages.length) return '';
     try {
       final rows = pages[_page - 1] as List<dynamic>;

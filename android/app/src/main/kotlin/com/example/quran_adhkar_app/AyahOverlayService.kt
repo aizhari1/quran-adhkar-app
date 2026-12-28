@@ -1,6 +1,7 @@
 package com.example.quran_adhkar_app
 
 import android.app.AlarmManager
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -50,7 +51,19 @@ class AyahOverlayService : Service() {
     private val unlockReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_USER_PRESENT -> showAyah()
+                Intent.ACTION_USER_PRESENT -> {
+                    stamp("flutter.overlay_unlock")
+                    showAyah()
+                }
+                // No «user present» is sent when there is no lock to dismiss:
+                // a phone without one, or woken inside the lock's grace time.
+                Intent.ACTION_SCREEN_ON -> {
+                    val keyguard = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
+                    if (!keyguard.isKeyguardLocked) {
+                        stamp("flutter.overlay_unlock")
+                        showAyah()
+                    }
+                }
                 // A card left over from before the screen went off would block
                 // the next unlock's card, so it goes with the screen.
                 Intent.ACTION_SCREEN_OFF -> hideAyah()
@@ -63,9 +76,11 @@ class AyahOverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         startForeground(NOTIFICATION_ID, buildNotification())
+        stamp("flutter.overlay_alive")
         scheduleAdhanAlarms()
         val filter = IntentFilter(Intent.ACTION_USER_PRESENT).apply {
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(unlockReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
@@ -125,6 +140,14 @@ class AyahOverlayService : Service() {
         getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
     }
 
+    /// What happened last, for the settings page to show: an overlay that fails
+    /// does so without a sound, and nothing else says why.
+    private fun stamp(key: String) =
+        prefs.edit().putLong(key, System.currentTimeMillis()).apply()
+
+    private fun note(problem: String) =
+        prefs.edit().putString("flutter.overlay_error", problem).apply()
+
     /// Where the reader is in the mushaf: an index into all 6236 ayat.
     private var position: Int
         get() = prefs.getInt(KEY_POSITION, 0)
@@ -135,7 +158,11 @@ class AyahOverlayService : Service() {
     private var playing = false
 
     private fun showAyah(remember: Boolean = true) {
-        if (!Settings.canDrawOverlays(this) || overlay != null || loading) return
+        if (!Settings.canDrawOverlays(this)) {
+            note("تصريح «الرسم فوق التطبيقات» مقفول")
+            return
+        }
+        if (overlay != null || loading) return
         // Never cover a call that is ringing or in progress.
         val audio = getSystemService(AUDIO_SERVICE) as AudioManager
         if (audio.mode != AudioManager.MODE_NORMAL) return
@@ -145,6 +172,7 @@ class AyahOverlayService : Service() {
                 QuranData.load(applicationContext)
             } catch (e: Exception) {
                 android.util.Log.e("AthkarOverlay", "quran load failed", e)
+                note("تعذّر قراءة المصحف: ${e.javaClass.simpleName}")
                 null
             }
             main.post {
@@ -420,11 +448,14 @@ class AyahOverlayService : Service() {
         try {
             (getSystemService(WINDOW_SERVICE) as WindowManager).addView(root, params)
             overlay = root
+            stamp("flutter.overlay_shown")
+            prefs.edit().remove("flutter.overlay_error").apply()
             // Nothing traps him: it goes on its own too.
             main.removeCallbacksAndMessages(null)
             main.postDelayed({ hideAyah() }, 45_000)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             overlay = null
+            note("الموبايل رفض عرض الكارت: ${e.javaClass.simpleName}")
         }
     }
 

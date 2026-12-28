@@ -1405,6 +1405,7 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
   bool _on = false;
   bool _canDraw = false;
   bool _batteryOk = true;
+  String _report = '';
 
   @override
   void initState() {
@@ -1428,14 +1429,33 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
 
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
+    // The service writes from the native side, so the cached copy is stale.
+    await p.reload();
     final canDraw = await AyahOverlay.canDraw();
     final battery = await AyahOverlay.ignoringBattery();
     if (!mounted) return;
     setState(() {
+      _report = _describe(p);
       _on = p.getBool('ayah_overlay_on') ?? false;
       _canDraw = canDraw;
       _batteryOk = battery;
     });
+  }
+
+  String _describe(SharedPreferences p) {
+    String when(String key) {
+      final ms = p.getInt(key);
+      if (ms == null) return 'لسه محصلش';
+      final t = DateTime.fromMillisecondsSinceEpoch(ms);
+      final clock = '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
+      return arabicDigits('${t.day}/${t.month} $clock');
+    }
+
+    final problem = p.getString('overlay_error');
+    return 'الخدمة اشتغلت: ${when('overlay_alive')}\n'
+        'آخر فتح قفل وصلها: ${when('overlay_unlock')}\n'
+        'آخر ظهور للكارت: ${when('overlay_shown')}'
+        '${problem == null ? '' : '\nالمشكلة: $problem'}';
   }
 
   /// The card cannot be drawn without this grant, and the service fails
@@ -1546,7 +1566,8 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
             child: Row(children: [
               Expanded(
                 child: Text(
-                    'كارت الآية مش هيظهر غير لما تدّي تصريح «الرسم فوق التطبيقات».',
+                    'كارت الآية مش هيظهر غير لما تدّي تصريح «الرسم فوق التطبيقات». '
+                    'لو الزرار رمادي: معلومات التطبيق ← ⋮ ← السماح بالإعدادات المقيّدة.',
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
                         fontFamily: AppTypography.arabicUiFontFamily,
@@ -1570,8 +1591,25 @@ class _AyahOverlayTileState extends State<_AyahOverlayTile>
           title: const Text('جرّب دلوقتي'),
           subtitle: const Text('يعرض الكارت على طول من غير ما تقفل الشاشة'),
           trailing: const Icon(Icons.play_circle_outline),
-          onTap: _test,
+          onTap: () async {
+            await _test();
+            await Future<void>.delayed(const Duration(seconds: 2));
+            if (mounted) await _load();
+          },
         ),
+        if (_on)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(_report,
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 12,
+                      height: 1.8,
+                      color: AppColors.textSecondary)),
+            ),
+          ),
         const Divider(height: 24),
         ListTile(
           dense: true,

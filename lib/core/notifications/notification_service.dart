@@ -44,6 +44,19 @@ class NotificationService {
     await p.setString(_soundKey, id);
   }
 
+  /// On time when the phone allows it. An inexact alarm may be held back for
+  /// a long while by a sleeping phone, which reads as a reminder that is dead.
+  Future<AndroidScheduleMode> _onTime() async {
+    try {
+      final android = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      if (await android?.canScheduleExactNotifications() ?? false) {
+        return AndroidScheduleMode.exactAllowWhileIdle;
+      }
+    } catch (_) {}
+    return AndroidScheduleMode.inexactAllowWhileIdle;
+  }
+
   Future<void>? _initializing;
 
   /// Set by the app root so a tapped reminder opens the set it was about.
@@ -125,7 +138,7 @@ class NotificationService {
         iOS: const DarwinNotificationDetails(),
       ),
       payload: resolveLaunchRoute('/adhkar/item/$itemId'),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: await _onTime(),
       matchDateTimeComponents: DateTimeComponents.time,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
@@ -151,33 +164,17 @@ class NotificationService {
     final morningOwn = p.getBool('adhkar_morning_override') ?? false;
     final eveningOwn = p.getBool('adhkar_evening_override') ?? false;
 
-    // One alarm per set, at the next time it is due.
-    //
-    // This used to arm one alarm for every day of a fourteen-day horizon —
-    // twenty-eight alarms for two reminders — because the time moves with the
-    // prayer times. One alarm for the next occurrence, re-armed every time the
-    // app opens (and after the reminder is used), is both cheaper and more
-    // accurate: the time is worked out from the prayer times of that day, not
-    // of the day the horizon was computed.
-    final times = await syncAdhkarTimes(days: 3);
-    final now = DateTime.now();
-    DateTime? nextOf(List<DateTime> candidates) {
-      for (final t in candidates) {
-        if (t.isAfter(now)) return t;
+    // A week ahead. With only the next one armed, a reminder fired once and
+    // then stayed silent until the app happened to be opened again.
+    final times = await syncAdhkarTimes(days: 7);
+    for (var d = 0; d < times.length; d++) {
+      if (morningEnabled && !morningOwn) {
+        await _scheduleAt(2000 + d, 'أذكار الصباح', times[d].$1,
+            route: '/adhkar?set=morning');
       }
-      return null;
-    }
-
-    if (morningEnabled && !morningOwn) {
-      final at = nextOf([for (final t in times) t.$1]);
-      if (at != null) {
-        await _scheduleAt(2000, 'أذكار الصباح', at, route: '/adhkar?set=morning');
-      }
-    }
-    if (eveningEnabled && !eveningOwn) {
-      final at = nextOf([for (final t in times) t.$2]);
-      if (at != null) {
-        await _scheduleAt(2100, 'أذكار المساء', at, route: '/adhkar?set=evening');
+      if (eveningEnabled && !eveningOwn) {
+        await _scheduleAt(2100 + d, 'أذكار المساء', times[d].$2,
+            route: '/adhkar?set=evening');
       }
     }
     if (morningEnabled && morningOwn) {
@@ -236,9 +233,7 @@ class NotificationService {
     }
     final now = DateTime.now();
     var id = 3000;
-    // Two days of slots, re-armed on every open: ten alarms instead of
-    // thirty-five, and still enough to cover a day he does not open the app.
-    for (var d = 0; d < 2; d++) {
+    for (var d = 0; d < 7; d++) {
       for (var hour = 9; hour <= 21; hour += 3) {
         final time = DateTime(now.year, now.month, now.day + d, hour);
         final i = (id - 3000 + now.day) % _voice.length;
@@ -247,7 +242,7 @@ class NotificationService {
         try {
           await _plugin.zonedSchedule(slot, 'ذكر الله', _voice[i],
               tz.TZDateTime.from(time, tz.local), _voiceDetails(i),
-              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+              androidScheduleMode: await _onTime(),
               uiLocalNotificationDateInterpretation:
                   UILocalNotificationDateInterpretation.absoluteTime);
         } catch (e) {
@@ -321,16 +316,29 @@ class NotificationService {
     final p = await SharedPreferences.getInstance();
     if (!(p.getBool('settings_notif') ?? true)) return;
 
-    await scheduleDailyAdhkar(
-      morningEnabled: p.getBool('settings_morning') ?? true,
-      eveningEnabled: p.getBool('settings_evening') ?? true,
-    );
+    Future<void> arm(Future<void> Function() job) async {
+      try {
+        await job();
+      } catch (e) {
+        debugPrint('resync failed: $e');
+      }
+    }
+
+    await arm(() => scheduleDailyAdhkar(
+          morningEnabled: p.getBool('settings_morning') ?? true,
+          eveningEnabled: p.getBool('settings_evening') ?? true,
+        ));
 
     if (p.getBool('wird_reminder_on') ?? false) {
-      await scheduleWirdDaily(
-        p.getInt('wird_reminder_hour') ?? 20,
-        p.getInt('wird_reminder_minute') ?? 0,
-      );
+      await arm(() => scheduleWirdDaily(
+            p.getInt('wird_reminder_hour') ?? 20,
+            p.getInt('wird_reminder_minute') ?? 0,
+          ));
+    }
+
+    if (p.getBool('khatma_reminder_on') ?? false) {
+      final at = p.getInt('khatma_reminder_time') ?? 20 * 60;
+      await arm(() => scheduleKhatmaDaily(hour: at ~/ 60, minute: at % 60));
     }
   }
 
@@ -584,7 +592,7 @@ class NotificationService {
           iOS: const DarwinNotificationDetails(),
         ),
         payload: resolveLaunchRoute(route),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: await _onTime(),
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
       );
@@ -632,7 +640,7 @@ class NotificationService {
         iOS: const DarwinNotificationDetails(),
       ),
       payload: resolveLaunchRoute('/quran/khatma'),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: await _onTime(),
       matchDateTimeComponents: DateTimeComponents.time,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
@@ -678,7 +686,7 @@ class NotificationService {
           iOS: const DarwinNotificationDetails(),
         ),
         payload: resolveLaunchRoute(route),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: await _onTime(),
         matchDateTimeComponents: DateTimeComponents.time,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
@@ -708,7 +716,7 @@ class NotificationService {
               importance: Importance.high, priority: Priority.high),
           iOS: DarwinNotificationDetails(),
         ),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: await _onTime(),
         matchDateTimeComponents: DateTimeComponents.time,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,

@@ -92,13 +92,15 @@ void main() async {
   // Stale alarms outlive the switch that made them: a salawat schedule set on
   // an earlier build keeps firing every quarter of an hour after the toggle
   // reads off, because only flipping the toggle clears it. Reconcile at start.
+  // The other reminders go first: the ninety-six salawat alarms take seconds
+  // to arm, and a launch cut short used to leave everything after them unset.
   unawaited(Future(() async {
+    final service = NotificationService();
     try {
-      final service = NotificationService();
-      await service.scheduleSalawat();
-      // The same reason, for every other reminder: a new install has no alarms
-      // and only a touched switch ever armed one.
       await service.resyncAll();
+    } catch (_) {}
+    try {
+      await service.scheduleSalawat();
     } catch (_) {}
   }));
 

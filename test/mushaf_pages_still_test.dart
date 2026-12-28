@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
+import 'package:quran_adhkar_app/core/widgets/back_text_button.dart';
 import 'package:quran_adhkar_app/features/quran/mushaf/presentation/mushaf_pages_screen.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -182,16 +183,20 @@ void main() {
     }
     final before = tester.getTopLeft(find.byType(PageView)).dy;
 
-    // A vertical fling up: the gesture that does not compete with the ayah tap
-    // or the page turn. A fling, not a drag, because the bar answers to the
-    // gesture's velocity and a synthetic drag carries none.
+    // The bar used to collapse to nothing on an upward fling, leaving a reading
+    // page with no title and no way back. It stays now: the fling must not move
+    // the page up under a bar that is gone.
+    expect(find.textContaining('صفحة'), findsWidgets,
+        reason: 'the bar carries the page number');
+    expect(find.byType(BackTextButton), findsOneWidget,
+        reason: 'the bar carries the way back');
     await tester.fling(find.byType(PageView), const Offset(0, -280), 1400);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
     final after = tester.getTopLeft(find.byType(PageView)).dy;
-    expect(after, lessThan(before),
-        reason: 'the page should have taken the bar\'s height');
+    expect(after, before,
+        reason: 'the bar keeps its place, so the page does not move up');
 
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/mushaf_page_5_reading.png'));

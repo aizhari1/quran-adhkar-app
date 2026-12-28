@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jhijri/jHijri.dart';
 
@@ -82,7 +83,9 @@ class AdhanScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mihrab = style == AdhanScreenStyle.mihrab;
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: return Scaffold(
       backgroundColor: _Ground.top,
       body: Stack(
         fit: StackFit.expand,
@@ -170,7 +173,8 @@ class AdhanScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ),
+    );;
   }
 }
 

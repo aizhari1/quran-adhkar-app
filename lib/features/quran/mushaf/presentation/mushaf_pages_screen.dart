@@ -238,7 +238,7 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
     ref.read(lastPageProvider.notifier).save(target);
   }
 
-  Widget _barWidget(bool marked) => AppBar(
+  Widget _barWidget(bool marked, String surahName) => AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         iconTheme: IconThemeData(color: AppColors.textPrimary),
@@ -253,7 +253,10 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
         leadingWidth: 96,
         title: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text('المصحف · صفحة ${arabicDigits(_page)}',
+          child: Text(
+              surahName.isEmpty
+                  ? 'المصحف · صفحة ${arabicDigits(_page)}'
+                  : '$surahName · صفحة ${arabicDigits(_page)}',
               style: TextStyle(
                   fontFamily: AppTypography.classicArabic,
                   fontSize: 24,
@@ -313,21 +316,21 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
     final plans = ref.watch(khatmaProvider).plans;
     final plan = plans.where((p) => p.id == widget.khatmaId).firstOrNull;
     final barHeight = kToolbarHeight + MediaQuery.of(context).padding.top;
+    final surahName = _pageSurahName();
 
-    return Scaffold(
+    // The reading surface is cream, so the status bar icons must be dark: the
+    // app-wide style is light for the green heads, and on this page that left
+    // a white clock and battery on cream.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppColors.isDark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: Scaffold(
       backgroundColor: AppColors.cream,
-      // The reading bar keeps its place in the layout but gives its height to
-      // the page: 1 is the bar in place, 0 is the page alone.
+      // The bar stays: it carries the surah, the page and the way back.
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(barHeight * _bar.value),
-        child: ClipRect(
-          child: OverflowBox(
-            alignment: Alignment.topCenter,
-            minHeight: barHeight,
-            maxHeight: barHeight,
-            child: _barWidget(marked),
-          ),
-        ),
+        preferredSize: Size.fromHeight(barHeight),
+        child: _barWidget(marked, surahName),
       ),
       bottomNavigationBar: plan == null ? null : _khatmaBar(plan),
       body: Directionality(
@@ -344,9 +347,9 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
                 // answers to a vertical drag and nothing else.
                 behavior: HitTestBehavior.translucent,
                 onVerticalDragEnd: (details) {
-                  final v = details.primaryVelocity ?? 0;
-                  if (v < -160 && !_immersive) _setBar(visible: false);
-                  if (v > 160 && _immersive) _setBar(visible: true);
+                  // The bar used to collapse to nothing on an upward drag, and
+                  // the reading screen was then a page with no title and no way
+                  // back. It keeps its place now: the drag does nothing.
                 },
                 child: ColoredBox(
                 color: Colors.white,
@@ -380,6 +383,7 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
             if (_loadingAudio || _playingAudio) _audioBar(),
           ],
         ),
+      ),
       ),
     );
   }

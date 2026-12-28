@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Sample view of the native Android prayer alarm screen. It never plays audio.
 class AdhanScreenPreview extends StatelessWidget {
   const AdhanScreenPreview({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
         backgroundColor: const Color(0xff101f20),
         body: Container(
           decoration: const BoxDecoration(
@@ -102,7 +105,8 @@ class AdhanScreenPreview extends StatelessWidget {
             ]),
           ),
         ),
-      );
+      ),
+    );
 }
 
 class _ArchPainter extends CustomPainter {

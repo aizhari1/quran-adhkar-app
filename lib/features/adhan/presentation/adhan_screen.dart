@@ -85,7 +85,7 @@ class AdhanScreen extends StatelessWidget {
     final mihrab = style == AdhanScreenStyle.mihrab;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: return Scaffold(
+      child: Scaffold(
       backgroundColor: _Ground.top,
       body: Stack(
         fit: StackFit.expand,
@@ -174,7 +174,7 @@ class AdhanScreen extends StatelessWidget {
         ],
       ),
     ),
-    );;
+    );
   }
 }
 

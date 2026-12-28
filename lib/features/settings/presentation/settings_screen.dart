@@ -331,6 +331,12 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_left),
             onTap: () => context.push('/streak'),
           ),
+          ListTile(
+            title: const Text('الودجت على الشاشة'),
+            subtitle: const Text('المسبحة والآية والمواقيت، بضغطة'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => context.push('/widgets'),
+          ),
           SwitchListTile(
             title: const Text('تقدم تلقائي في الودجت'),
             subtitle: const Text('بعد الضغط على «قرأت الآية»'),

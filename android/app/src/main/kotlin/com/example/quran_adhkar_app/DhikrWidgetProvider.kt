@@ -39,12 +39,12 @@ class DhikrWidgetProvider : AppWidgetProvider() {
                 // No target stored yet: the card shows «من 100», so that is the
                 // target the counter counts against. Returning here made the
                 // button a no-op on a fresh install.
-                var target = prefs.getInt(KEY_TARGET, 0)
+                var target = prefs.number(KEY_TARGET, 0)
                 if (target <= 0) {
                     target = 100
                     prefs.edit().putInt(KEY_TARGET, target).apply()
                 }
-                val count = prefs.getInt(KEY_COUNT, 0)
+                val count = prefs.number(KEY_COUNT, 0)
                 if (count >= target) {
                     refreshAll(context)
                     return
@@ -143,67 +143,54 @@ class DhikrWidgetProvider : AppWidgetProvider() {
 
         private fun build(context: Context, id: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.dhikr_widget)
-            views.setFloat(R.id.dhikrBg, "setAlpha", 0.86f)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             // A redraw must never zero the day's count. The rollover runs on a
             // tap, which is the moment the count is about to change anyway.
 
-            val count = prefs.getInt(KEY_COUNT, 0)
-            val target = prefs.getInt(KEY_TARGET, 0)
-            val text = prefs.getString(KEY_TEXT, null)
-            val percent = if (target <= 0) 0 else min(100, count * 100 / target)
+            val count = prefs.number(KEY_COUNT, 0)
+            val target = prefs.number(KEY_TARGET, 0).let { if (it > 0) it else 100 }
+            val text = prefs.getString(KEY_TEXT, null) ?: "أَسْتَغْفِرُ اللَّهَ"
 
-            views.setImageViewBitmap(R.id.dhikrText,
-                WidgetText.bitmap(context, text ?: "أَسْتَغْفِرُ اللَّهَ", 46f, 0xFFFBF8EE))
-            views.setTextViewText(R.id.dhikrCount, count.toString())
-            // The slash is its own view: inside one string the bidi run puts it
-            // on the wrong side of the number.
-            views.setTextViewText(R.id.dhikrOf, if (target > 0) "من ${target}" else "")
-            views.setViewVisibility(R.id.dhikrSlash, if (target > 0) View.VISIBLE else View.GONE)
-            views.setTextViewText(
-                R.id.dhikrPercent,
-                if (target > 0) "$percent% من هدفك اليومي" else "حدّد هدفك من التطبيق"
-            )
-
-            // The launcher decides how much room the card gets; the same layout
-            // has to answer for a wide card and for the small square.
+            // The launcher decides how much room the card gets: a small square
+            // keeps the beads and drops the words beside them.
             val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
-            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 190)
+            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
             val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
-            val compact = minWidth < 250 || minHeight < 150
+            val compact = minWidth < 220
 
-            val density = context.resources.displayMetrics.density
-            views.setImageViewResource(
-                R.id.dhikrBg,
-                if (compact) R.drawable.w_bg_dhikr_small else R.drawable.w_bg_dhikr_card
-            )
-            views.setViewVisibility(R.id.dhikrHeader, if (compact) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.dhikrBar, if (compact) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.dhikrPercent, if (compact) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.dhikrCountRow, View.VISIBLE)
-            views.setViewVisibility(R.id.dhikrReset, if (compact) View.GONE else View.VISIBLE)
-
-            val widthPx = ((minWidth - 28) * density).toInt()
-            val heightPx = (7 * density).toInt()
-            views.setImageViewBitmap(R.id.dhikrBar, bar(count, target, widthPx, heightPx))
+            draw(context, views, text, count, target, minWidth, minHeight)
+            views.setViewVisibility(R.id.dhikrColumn, if (compact) View.GONE else View.VISIBLE)
 
             val tap = pending(context, ACTION_COUNT)
             views.setOnClickPendingIntent(R.id.dhikrButton, tap)
-            views.setOnClickPendingIntent(R.id.dhikrCountRow, tap)
+            views.setOnClickPendingIntent(R.id.dhikrColumn, tap)
             views.setOnClickPendingIntent(R.id.dhikrReset, pending(context, ACTION_RESET))
             return views
+        }
+
+        private fun draw(
+            context: Context, views: RemoteViews, text: String, count: Int, target: Int,
+            minWidth: Int, minHeight: Int,
+        ) {
+            val density = context.resources.displayMetrics.density
+            val side = minOf(minHeight, 150).coerceAtLeast(96)
+            views.setImageViewBitmap(R.id.dhikrButton,
+                Beads.draw(context, count, target, (side * density).toInt()))
+            views.setImageViewBitmap(R.id.dhikrText,
+                WidgetText.bitmap(context, text, 24 * density, 0xFFFBF8EE))
+            val percent = min(100, count * 100 / target)
+            views.setTextViewText(R.id.dhikrPercent,
+                "${arabic(percent)}٪ من هدف ${arabic(target)}")
+            val widthPx = (maxOf(minWidth - side - 48, 60) * density).toInt()
+            views.setImageViewBitmap(R.id.dhikrBar,
+                bar(count, target, widthPx, (6 * density).toInt()))
         }
 
         /// The card with nothing stored: the default dhikr and its target,
         /// written from constants so a fresh install shows a real card.
         fun defaults(context: Context): RemoteViews =
             RemoteViews(context.packageName, R.layout.dhikr_widget).apply {
-                setImageViewBitmap(R.id.dhikrText,
-                    WidgetText.bitmap(context, "أستغفر الله", 46f, 0xFFFBF8EE))
-                setFloat(R.id.dhikrBg, "setAlpha", 0.86f)
-                setTextViewText(R.id.dhikrCount, "0")
-                setTextViewText(R.id.dhikrOf, "من 100")
-                setTextViewText(R.id.dhikrPercent, "0%")
+                draw(context, this, "أَسْتَغْفِرُ اللَّهَ", 0, 100, 250, 110)
                 setOnClickPendingIntent(
                     R.id.dhikrRoot,
                     PendingIntent.getActivity(

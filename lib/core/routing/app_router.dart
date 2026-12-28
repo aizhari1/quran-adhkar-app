@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show MethodChannel, SystemNavigator;
+import '../../features/widgets/widgets_screen.dart';
 import '../../features/quran/presentation/ayah_screen.dart';
 import '../../features/adhan/presentation/adhan_screen.dart';
 import '../../features/adhkar/data/adhan_dua.dart';
@@ -136,6 +137,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/imsakiyya',
         builder: (context, state) => const ImsakiyyaScreen(),
+      ),
+      GoRoute(
+        path: '/widgets',
+        builder: (context, state) => const WidgetsScreen(),
       ),
       GoRoute(
         path: '/grants',

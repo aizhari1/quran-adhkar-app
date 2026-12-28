@@ -23,6 +23,28 @@ class MainActivity : FlutterActivity() {
         private const val VPN_REQUEST = 0x0C0F
         private const val CAPTURE_REQUEST = 0x0C10
     }
+    /** Asks the launcher to place one of our widgets; false when it cannot. */
+    private fun pinWidget(name: String?): Boolean {
+        val provider = when (name) {
+            "DhikrRingWidgetProvider" -> DhikrRingWidgetProvider::class.java
+            "DhikrWidgetProvider" -> DhikrWidgetProvider::class.java
+            "AyahWidgetProvider" -> AyahWidgetProvider::class.java
+            "PrayerTimesWidgetProvider" -> PrayerTimesWidgetProvider::class.java
+            "ArcWidgetProvider" -> ArcWidgetProvider::class.java
+            "DayWidgetProvider" -> DayWidgetProvider::class.java
+            "WirdWidgetProvider" -> WirdWidgetProvider::class.java
+            else -> return false
+        }
+        val manager = android.appwidget.AppWidgetManager.getInstance(this)
+        if (!manager.isRequestPinAppWidgetSupported) return false
+        return try {
+            manager.requestPinAppWidget(
+                android.content.ComponentName(this, provider), null, null)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     // The widget reads the same storage the app writes, so it is refreshed
     // whenever the user leaves the app: the card is never a day behind.
     override fun onStop() {
@@ -234,8 +256,10 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "refresh" -> {
                         DhikrWidgetProvider.refreshAll(this)
+                        DhikrRingWidgetProvider.refreshAll(this)
                         result.success(null)
                     }
+                    "pin" -> result.success(pinWidget(call.argument<String>("name")))
                     else -> result.notImplemented()
                 }
             }

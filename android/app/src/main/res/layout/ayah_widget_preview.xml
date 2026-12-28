@@ -13,7 +13,7 @@
     android:paddingTop="10dp"
     android:paddingBottom="8dp"
     android:layoutDirection="rtl"
-    android:background="@drawable/ayah_widget_bg">
+    android:background="@drawable/w_bg_green">
 
     <!-- The ayah and its reference are one block. Two spacers bias it below
          centre so a tall card is filled rather than split in the middle. -->
@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:textColor="#23261E"
+                android:textColor="#FBF8EE"
                 android:lineSpacingExtra="4dp"
                 android:maxLines="8"
                 android:ellipsize="end"
@@ -56,7 +56,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:textColor="#A8842C"
+                android:textColor="#E7C77E"
                 android:textSize="11sp"
                 android:letterSpacing="0.02"
                 android:text="طه ١١٤" />
@@ -74,7 +74,7 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="6dp"
         android:layout_marginBottom="8dp"
-        android:background="#40A8842C" />
+        android:background="#55E7C77E" />
 
     <!-- One row of icon chips, evenly spread across the card. -->
     <LinearLayout

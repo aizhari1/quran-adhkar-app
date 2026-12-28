@@ -99,6 +99,8 @@ class DhikrStore {
 
   Future<DhikrState> load(List<DhikrEntry> entries) async {
     final p = await SharedPreferences.getInstance();
+    // The widget counts from the native side, behind the cache's back.
+    await p.reload();
     final day = p.getString(kDay);
     final entryId = p.getString(kEntry) ?? entries.first.id;
     final known = entries.any((e) => e.id == entryId);

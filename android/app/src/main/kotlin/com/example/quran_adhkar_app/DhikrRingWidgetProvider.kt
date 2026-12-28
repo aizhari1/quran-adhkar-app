@@ -6,12 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RectF
 import android.widget.RemoteViews
-import kotlin.math.min
 
 /**
  * The counter on its own: the dhikr, the day's ring beside the count, and the
@@ -26,10 +21,17 @@ class DhikrRingWidgetProvider : AppWidgetProvider() {
         when (intent.action) {
             DhikrWidgetProvider.ACTION_COUNT -> {
                 DhikrWidgetProvider.rolloverIfNewDay(prefs)
-                val target = prefs.getInt(DhikrWidgetProvider.KEY_TARGET, 0)
-                val count = prefs.getInt(DhikrWidgetProvider.KEY_COUNT, 0)
-                if (target <= 0 || count >= target) return
-                prefs.edit().putInt(DhikrWidgetProvider.KEY_COUNT, count + 1).apply()
+                val target = prefs.number(DhikrWidgetProvider.KEY_TARGET, 0)
+                val count = prefs.number(DhikrWidgetProvider.KEY_COUNT, 0)
+                // The app has not stored a goal yet: count against the 100 the
+                // card shows, as the other counter widget does.
+                val goal = if (target > 0) target else 100
+                // A finished round starts the next one.
+                val next = if (count >= goal) 0 else count + 1
+                prefs.edit()
+                    .putLong(DhikrWidgetProvider.KEY_TARGET, goal.toLong())
+                    .putLong(DhikrWidgetProvider.KEY_COUNT, next.toLong())
+                    .apply()
                 refreshAll(context)
                 DhikrWidgetProvider.refreshAll(context)
             }
@@ -53,61 +55,16 @@ class DhikrRingWidgetProvider : AppWidgetProvider() {
             ) { render(context) }
         }
 
-        /** The day's goal as a ring: gold on a faint track, one break in it. */
-        private fun ring(count: Int, target: Int, sizePx: Int, strokePx: Float): Bitmap {
-            val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            val inset = strokePx / 2f + 1f
-            val rect = RectF(inset, inset, sizePx - inset, sizePx - inset)
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = strokePx
-                strokeCap = Paint.Cap.ROUND
-            }
-            val progress = if (target <= 0) 0f else min(1f, count.toFloat() / target)
-            val sweep = if (progress > 0f) maxOf(360f * progress, 10f) else 0f
-            val gap = 26f
-            if (progress > 0f) {
-                paint.color = 0xFFE7C77E.toInt()
-                canvas.drawArc(rect, -90f, sweep, false, paint)
-            }
-            val trackStart = -90f + sweep + if (progress > 0f) gap else 0f
-            val trackSweep = 360f - sweep - (if (progress > 0f) gap else 0f)
-            if (trackSweep > 1f) {
-                paint.color = 0x55C5A46D.toInt()
-                canvas.drawArc(rect, trackStart, trackSweep, false, paint)
-            }
-            return bitmap
-        }
-
         private fun render(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.dhikr_ring_widget)
-            views.setFloat(R.id.ring_bg, "setAlpha", 0.86f)
             val prefs = context.getSharedPreferences(DhikrWidgetProvider.PREFS, Context.MODE_PRIVATE)
             DhikrWidgetProvider.rolloverIfNewDay(prefs)
-
-            val count = prefs.getInt(DhikrWidgetProvider.KEY_COUNT, 0)
-            val target = prefs.getInt(DhikrWidgetProvider.KEY_TARGET, 0)
+            val count = prefs.number(DhikrWidgetProvider.KEY_COUNT, 0)
+            val target = prefs.number(DhikrWidgetProvider.KEY_TARGET, 0)
             val text = prefs.getString(DhikrWidgetProvider.KEY_TEXT, null)
-            val percent = if (target <= 0) 0 else min(100, count * 100 / target)
-
-            views.setTextViewText(R.id.ringText, text ?: "أَسْتَغْفِرُ اللَّهَ")
-            views.setTextViewText(R.id.ringCount, count.toString())
-            views.setTextViewText(
-                R.id.ringOf,
-                if (target > 0) "من ${HijriDate.arabic(target)}" else ""
-            )
-            views.setTextViewText(
-                R.id.ringPercent,
-                if (target > 0) "$percent%" else "—"
-            )
-            val density = context.resources.displayMetrics.density
-            views.setImageViewBitmap(
-                R.id.ringRing,
-                ring(count, target, (72 * density).toInt(), 6.5f * density)
-            )
+            draw(context, views, text ?: "أَسْتَغْفِرُ اللَّهَ", count, if (target > 0) target else 100)
             views.setOnClickPendingIntent(
-                R.id.ringButton,
+                R.id.ringRoot,
                 PendingIntent.getBroadcast(
                     context,
                     DhikrWidgetProvider.ACTION_COUNT.hashCode(),
@@ -116,26 +73,23 @@ class DhikrRingWidgetProvider : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
             )
-            views.setOnClickPendingIntent(
-                R.id.ringCountRow,
-                PendingIntent.getBroadcast(
-                    context,
-                    DhikrWidgetProvider.ACTION_COUNT.hashCode() + 1,
-                    Intent(context, DhikrRingWidgetProvider::class.java)
-                        .setAction(DhikrWidgetProvider.ACTION_COUNT),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-            )
             return views
         }
 
-        /// The ring with nothing stored: the default dhikr, zero of a hundred.
+        private fun draw(
+            context: Context, views: RemoteViews, text: String, count: Int, target: Int,
+        ) {
+            val density = context.resources.displayMetrics.density
+            views.setImageViewBitmap(R.id.ringText,
+                WidgetText.bitmap(context, text, 19 * density, 0xFFFBF8EE))
+            views.setImageViewBitmap(R.id.ringRing,
+                Beads.draw(context, count, target, (150 * density).toInt()))
+        }
+
+        /// The sebha with nothing stored: the default dhikr, zero of a hundred.
         fun defaults(context: Context): RemoteViews =
             RemoteViews(context.packageName, R.layout.dhikr_ring_widget).apply {
-                setTextViewText(R.id.ringText, "أستغفر الله")
-                setTextViewText(R.id.ringCount, "0")
-                setTextViewText(R.id.ringOf, "من 100")
-                setTextViewText(R.id.ringPercent, "0%")
+                draw(context, this, "أَسْتَغْفِرُ اللَّهَ", 0, 100)
             }
     }
 }

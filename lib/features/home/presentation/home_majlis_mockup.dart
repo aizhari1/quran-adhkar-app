@@ -46,25 +46,35 @@ class HomeMajlisMockup extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.only(bottom: 26),
               children: [
-                // The Complex's band, at full width, as the hero.
+                // The Complex's band, at full width, as the hero, with the
+                // name sitting in its cartouche the way a surah name sits in
+                // the printed page's.
                 SizedBox(
-                  height: 64,
-                  child: Image.asset('assets/images/orn_band.png',
-                      fit: BoxFit.cover, alignment: Alignment.center),
+                  height: 104,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned.fill(
+                        child: Image.asset('assets/images/orn_band.png',
+                            fit: BoxFit.cover,
+                            alignment: Alignment.center,
+                            filterQuality: FilterQuality.high),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text('مُذكِّر',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontFamily: AppTypography.classicArabic,
+                                fontSize: 40,
+                                height: 1.0,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF8A6A22))),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 12),
-                Text('مُذكِّر',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: AppTypography.classicArabic,
-                        fontSize: 46,
-                        height: 1.0,
-                        fontWeight: FontWeight.w700,
-                        color: _goldLight,
-                        shadows: const [
-                          Shadow(color: Color(0x66D9B569), blurRadius: 22)
-                        ])),
-                const SizedBox(height: 8),
+                const SizedBox(height: 14),
                 Text('الأحد ٢٧ ديسمبر · ١٨ رجب ١٤٤٨',
                     textAlign: TextAlign.center,
                     style: TextStyle(

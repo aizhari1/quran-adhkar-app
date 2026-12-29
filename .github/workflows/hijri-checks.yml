@@ -123,6 +123,9 @@ jobs:
       - name: Screens that had no still
         run: flutter test --update-goldens test/screens_still_test.dart
 
+      - name: Home mockups
+        run: flutter test --update-goldens test/home_mockups_still_test.dart
+
       - name: Settings stills
         run: flutter test --update-goldens test/settings_still_test.dart
 

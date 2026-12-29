@@ -25,10 +25,7 @@ Future<void> _loadFont(String family, List<String> paths) async {
 
 Future<void> _loadFonts() async {
   await _loadFont('ScheherazadeNew', ['assets/fonts/ScheherazadeNew-Regular.ttf']);
-  await _loadFont('Amiri', [
-    'assets/fonts/Amiri-Regular.ttf',
-    'assets/fonts/Amiri-Bold.ttf',
-  ]);
+  await _loadFont('Amiri', ['assets/fonts/Amiri-Regular.ttf']);
   await _loadFont('IBMPlexSansArabic', [
     'assets/fonts/IBMPlexSansArabic-Regular.ttf',
     'assets/fonts/IBMPlexSansArabic-Medium.ttf',

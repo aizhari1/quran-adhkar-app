@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quran_adhkar_app/core/theme/app_colors.dart';
 import 'package:quran_adhkar_app/core/theme/app_theme.dart';
+import 'package:quran_adhkar_app/features/home/presentation/home_majlis_mockup.dart';
 import 'package:quran_adhkar_app/features/home/presentation/home_mockups.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
@@ -72,6 +73,12 @@ void main() {
   testWidgets('the light treatment', (tester) async {
     await _shoot(tester, 'home_mockup_light_390.png', const HomeLightMockup(),
         dark: false);
+  });
+
+  testWidgets('the majlis treatment', (tester) async {
+    await _shoot(
+        tester, 'home_mockup_majlis_390.png', const HomeMajlisMockup(),
+        dark: true);
   });
 
   testWidgets('the dark treatment', (tester) async {

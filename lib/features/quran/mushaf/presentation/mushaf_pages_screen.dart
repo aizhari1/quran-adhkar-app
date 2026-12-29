@@ -420,24 +420,19 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
     );
   }
 
-  /// The surah the page opens on, for the bar's label.
+  /// The surah the reader is in, for the bar's label.
+  ///
+  /// The reader is in a surah, not only on the page where it starts: page 2 is
+  /// al-Baqarah even though al-Baqarah began on page 1. The start pages are
+  /// the dataset's own, checked against it, so this needs no disk read and the
+  /// bar has the name on the first frame.
   String _pageSurahName() {
-    // Watched, not read: the mushaf is read from disk on the first frame, and a
-    // read here left the bar without the surah name until something else
-    // happened to rebuild it.
-    final pages = ref.watch(mushafProvider).valueOrNull;
-    if (pages == null || _page < 1 || _page > pages.length) return '';
-    try {
-      final rows = pages[_page - 1] as List<dynamic>;
-      if (rows.isEmpty) return '';
-      final surah = (rows.first as List<dynamic>)[0] as int;
-      for (final meta in allSurahs) {
-        if (meta.number == surah) return meta.nameArabic;
-      }
-      return '';
-    } catch (_) {
-      return '';
+    var name = '';
+    for (final meta in allSurahs) {
+      if (meta.pageStart > _page) break;
+      name = meta.nameArabic;
     }
+    return name;
   }
 
   void _pickPage() {

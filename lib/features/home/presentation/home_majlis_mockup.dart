@@ -1,24 +1,16 @@
-/// The home screen in the spirit he pointed at: warm dark surfaces, a drawn
-/// hero, gold carrying the structure, a display face that fills the width, and
-/// cards that sit above the ground instead of on it.
+/// The home screen in the spirit he pointed at, built from artwork we own.
 ///
-/// Everything drawn here is ours: the arch is a mihrab outline worked from the
-/// same geometry the app already uses, the lamp is a hanging lamp, the lattice
-/// is the net in `home_mockups.dart`. Nothing is traced from his reference, and
-/// there are no stars anywhere.
-///
-/// Not wired to the router: this is the screen as it would ship, rendered at a
-/// phone's width so the choice is between builds, not pictures.
+/// The hero is not drawn: the band at the top is the 1441H plate's own
+/// surah band — the Complex's printed ornament, gold bar and lobed cartouche —
+/// cropped from our own page images and used at full width. Nothing here is
+/// traced from another app, and there are no stars.
 library;
-
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_typography.dart';
-import 'home_mockups.dart' show GirihNet, GoldRule;
+import 'home_mockups.dart' show GirihNet;
 
 const Color _groundTop = Color(0xFF12201A);
 const Color _groundBottom = Color(0xFF080C09);
@@ -49,89 +41,74 @@ class HomeMajlisMockup extends StatelessWidget {
               ),
             ),
           ),
-          Positioned.fill(
-              child: GirihNet(colour: _gold, opacity: 0.045)),
+          Positioned.fill(child: GirihNet(colour: _gold, opacity: 0.045)),
           SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 26),
+              padding: const EdgeInsets.only(bottom: 26),
               children: [
-                // The head: a small gold line, then the name in a display face
-                // at nearly the full width, with the date under it.
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: _gold, width: 1.2),
-                        color: const Color(0xFF1B2A21),
-                      ),
-                      child: const Center(
-                          child: AppIconView(AppIcon.gear,
-                              size: 19, strokeWidth: 1.9, color: _gold)),
-                    ),
-                    const Spacer(),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text('مُذكِّر',
-                            style: TextStyle(
-                                fontFamily: AppTypography.classicArabic,
-                                fontSize: 42,
-                                height: 1.0,
-                                fontWeight: FontWeight.w700,
-                                color: _goldLight,
-                                shadows: const [
-                                  Shadow(
-                                      color: Color(0x66D9B569), blurRadius: 18)
-                                ])),
-                        const SizedBox(height: 4),
-                        Text('الأحد ٢٧ ديسمبر · ١٨ رجب ١٤٤٨',
+                // The Complex's band, at full width, as the hero.
+                SizedBox(
+                  height: 84,
+                  child: Image.asset('assets/images/orn_band.png',
+                      fit: BoxFit.cover, alignment: Alignment.center),
+                ),
+                const SizedBox(height: 18),
+                Text('مُذكِّر',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: AppTypography.classicArabic,
+                        fontSize: 58,
+                        height: 1.0,
+                        fontWeight: FontWeight.w700,
+                        color: _goldLight,
+                        shadows: const [
+                          Shadow(color: Color(0x66D9B569), blurRadius: 22)
+                        ])),
+                const SizedBox(height: 10),
+                Text('الأحد ٢٧ ديسمبر · ١٨ رجب ١٤٤٨',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: AppTypography.arabicUiFontFamily,
+                        fontSize: 11.5,
+                        color: _muted)),
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    children: [
+                      const _HeroCard(),
+                      const SizedBox(height: 16),
+                      const _PrayerBoard(),
+                      const SizedBox(height: 18),
+                      const _ReadingCard(),
+                      const SizedBox(height: 18),
+                      Row(children: [
+                        Text('مختارات لك',
                             style: TextStyle(
                                 fontFamily: AppTypography.arabicUiFontFamily,
-                                fontSize: 11,
-                                color: _muted)),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                // The hero: our own arch, a hanging lamp inside it, and the
-                // next prayer under the arch's point.
-                const _HeroCard(),
-                const SizedBox(height: 16),
-
-                // The five prayers: two columns, gold rules between them, the
-                // next one lit.
-                _PrayerBoard(),
-                const SizedBox(height: 18),
-
-                // A card with depth: the reading place.
-                _ReadingCard(),
-                const SizedBox(height: 18),
-
-                Row(children: [
-                  Text('مختارات لك',
-                      style: TextStyle(
-                          fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: _goldLight)),
-                  const SizedBox(width: 10),
-                  const Expanded(child: Divider(color: Color(0xFF2B3A2E))),
-                ]),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 132,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: const [
-                      _PickCard(AppIcon.adhkar, 'أذكار الصباح', '٢٤ ذكرًا'),
-                      _PickCard(AppIcon.tasbeeh, 'سبحة', '٣٣ · ١٠٠'),
-                      _PickCard(AppIcon.quran, 'ورد اليوم', 'صفحة ٥٨٦'),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: _goldLight)),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                            child: Divider(color: Color(0xFF2B3A2E))),
+                      ]),
+                      const SizedBox(height: 12),
+                      const Row(
+                        children: [
+                          Expanded(
+                              child: _PickCard(
+                                  AppIcon.adhkar, 'أذكار الصباح', '٢٤ ذكرًا')),
+                          SizedBox(width: 10),
+                          Expanded(
+                              child: _PickCard(
+                                  AppIcon.tasbeeh, 'سبحة', '٣٣ · ١٠٠')),
+                          SizedBox(width: 10),
+                          Expanded(
+                              child: _PickCard(
+                                  AppIcon.quran, 'ورد اليوم', 'صفحة ٥٨٦')),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -144,8 +121,8 @@ class HomeMajlisMockup extends StatelessWidget {
   }
 }
 
-/// The arch: a mihrab outline in gold over a night gradient, a hanging lamp
-/// drawn from three circles and a chain, and the next prayer sitting inside.
+/// The next prayer: the plate's own gold hairline, a lit surface, the time in
+/// the display face.
 class _HeroCard extends StatelessWidget {
   const _HeroCard();
 
@@ -154,7 +131,7 @@ class _HeroCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _gold.withOpacity(0.75), width: 1.4),
+        border: Border.all(color: _gold.withOpacity(0.7), width: 1.3),
         boxShadow: [
           BoxShadow(
               color: Colors.black.withOpacity(0.55),
@@ -164,141 +141,72 @@ class _HeroCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(19),
-        child: Stack(
-          children: [
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF1B3529), Color(0xFF12241B)],
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF1E3A2C), Color(0xFF12241B)],
+            ),
+          ),
+          child: Column(
+            children: [
+              Text('الصلاة القادمة',
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 11.5,
+                      letterSpacing: 1.2,
+                      color: _gold)),
+              const SizedBox(height: 6),
+              Text('المغرب',
+                  style: TextStyle(
+                      fontFamily: AppTypography.classicArabic,
+                      fontSize: 32,
+                      height: 1.0,
+                      fontWeight: FontWeight.w700,
+                      color: _cream)),
+              const SizedBox(height: 2),
+              Text('٦:٠٢ م',
+                  style: TextStyle(
+                      fontFamily: AppTypography.classicArabic,
+                      fontSize: 50,
+                      height: 1.05,
+                      fontWeight: FontWeight.w700,
+                      color: _goldLight,
+                      shadows: const [
+                        Shadow(color: Color(0x55F0D79B), blurRadius: 18)
+                      ])),
+              const SizedBox(height: 4),
+              Text('باقي ٣٧ دقيقة',
+                  style: TextStyle(
+                      fontFamily: AppTypography.arabicUiFontFamily,
+                      fontSize: 11.5,
+                      color: _muted)),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: 160,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: 0.62,
+                    minHeight: 6,
+                    backgroundColor: const Color(0xFF2B3A2E),
+                    valueColor: const AlwaysStoppedAnimation(_gold),
                   ),
                 ),
               ),
-            ),
-            Positioned.fill(
-                child: CustomPaint(painter: _ArchPainter())),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-              child: Column(
-                children: [
-                  Text('الصلاة القادمة',
-                      style: TextStyle(
-                          fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11.5,
-                          letterSpacing: 1.2,
-                          color: _gold)),
-                  const SizedBox(height: 6),
-                  Text('المغرب',
-                      style: TextStyle(
-                          fontFamily: AppTypography.classicArabic,
-                          fontSize: 30,
-                          height: 1.0,
-                          fontWeight: FontWeight.w700,
-                          color: _cream)),
-                  const SizedBox(height: 2),
-                  Text('٦:٠٢ م',
-                      style: TextStyle(
-                          fontFamily: AppTypography.classicArabic,
-                          fontSize: 46,
-                          height: 1.05,
-                          fontWeight: FontWeight.w700,
-                          color: _goldLight,
-                          shadows: const [
-                            Shadow(color: Color(0x55F0D79B), blurRadius: 16)
-                          ])),
-                  const SizedBox(height: 4),
-                  Text('باقي ٣٧ دقيقة',
-                      style: TextStyle(
-                          fontFamily: AppTypography.arabicUiFontFamily,
-                          fontSize: 11.5,
-                          color: _muted)),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: 150,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
-                      child: LinearProgressIndicator(
-                        value: 0.62,
-                        minHeight: 6,
-                        backgroundColor: const Color(0xFF2B3A2E),
-                        valueColor: const AlwaysStoppedAnimation(_gold),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _ArchPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final gold = Paint()
-      ..color = _gold.withOpacity(0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1;
-
-    // The mihrab: two shoulders and a point, drawn twice — the outer arch and
-    // a second one inside it, which is how the shape is built in stone.
-    for (final inset in [0.0, 14.0]) {
-      final w = size.width - 48 - inset * 2;
-      final left = (size.width - w) / 2;
-      final bottom = size.height - 26 - inset;
-      final shoulder = size.height * 0.42 + inset;
-      final path = Path()
-        ..moveTo(left, bottom)
-        ..lineTo(left, shoulder)
-        ..quadraticBezierTo(left + w * 0.18, size.height * 0.10 + inset,
-            size.width / 2, size.height * 0.06 + inset)
-        ..quadraticBezierTo(
-            left + w * 0.82, size.height * 0.10 + inset, left + w, shoulder)
-        ..lineTo(left + w, bottom);
-      canvas.drawPath(path, gold);
-    }
-
-    // The lamp: a chain, a body, a light.
-    final cx = size.width / 2;
-    final lampTop = size.height * 0.13;
-    canvas.drawLine(
-        Offset(cx, 0),
-        Offset(cx, lampTop),
-        Paint()
-          ..color = _gold.withOpacity(0.35)
-          ..strokeWidth = 1);
-    final body = Path()
-      ..moveTo(cx - 13, lampTop + 10)
-      ..lineTo(cx + 13, lampTop + 10)
-      ..lineTo(cx + 8, lampTop + 30)
-      ..lineTo(cx - 8, lampTop + 30)
-      ..close();
-    canvas.drawPath(body, Paint()..color = const Color(0x33F0D79B));
-    canvas.drawPath(body, gold);
-    canvas.drawCircle(Offset(cx, lampTop + 20), 22,
-        Paint()..color = const Color(0x18F0D79B));
-
-    // A net of small circles across the lower field, the same vocabulary as
-    // the ground, at a strength that stays behind the text.
-    final dot = Paint()..color = _gold.withOpacity(0.10);
-    for (var y = size.height * 0.62; y < size.height - 10; y += 22) {
-      for (var x = 18.0; x < size.width; x += 22) {
-        canvas.drawCircle(Offset(x, y), 1.4, dot);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ArchPainter old) => false;
-}
-
-/// The prayers as one board: two columns, the next one in a lit row.
 class _PrayerBoard extends StatelessWidget {
+  const _PrayerBoard();
+
   static const _rows = [
     ('الفجر', '٥:١٩ ص', AppIcon.sunrise),
     ('الشروق', '٦:٥٠ ص', AppIcon.sun),
@@ -365,9 +273,7 @@ class _PrayerBoard extends StatelessWidget {
       children: [
         Row(children: [
           AppIconView(row.$3,
-              size: 17,
-              strokeWidth: 1.9,
-              color: lit ? _gold : _muted),
+              size: 17, strokeWidth: 1.9, color: lit ? _gold : _muted),
           const SizedBox(width: 7),
           Text(row.$1,
               style: TextStyle(
@@ -386,9 +292,9 @@ class _PrayerBoard extends StatelessWidget {
   }
 }
 
-/// The reading card: a framed block with the surah in a display face, and the
-/// button in gold — the one place on the screen where gold is a surface.
 class _ReadingCard extends StatelessWidget {
+  const _ReadingCard();
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -487,9 +393,7 @@ class _PickCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 150,
-        margin: const EdgeInsets.only(left: 10),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: _card,
           borderRadius: BorderRadius.circular(14),
@@ -505,34 +409,34 @@ class _PickCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: _gold.withOpacity(0.6)),
               ),
               child: Center(
                   child: AppIconView(icon,
-                      size: 18, strokeWidth: 1.9, color: _gold)),
+                      size: 17, strokeWidth: 1.9, color: _gold)),
             ),
-            const Spacer(),
+            const SizedBox(height: 14),
             Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     fontFamily: AppTypography.classicArabic,
-                    fontSize: 17,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: _cream)),
             const SizedBox(height: 2),
             Text(subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     fontFamily: AppTypography.arabicUiFontFamily,
-                    fontSize: 10.5,
+                    fontSize: 10,
                     color: _muted)),
           ],
         ),
       );
 }
-
-/// Unused elsewhere, kept so the maths for the arch is in one place if the
-/// card is ever drawn at another size.
-double archPointHeight(double height) => height * 0.06 + math.min(14, height / 8);

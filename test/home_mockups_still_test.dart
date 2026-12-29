@@ -62,6 +62,14 @@ Future<void> _shoot(WidgetTester tester, String file, Widget screen,
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 60));
   }
+  // Images decode off the frame loop; without this the golden is taken before
+  // an Image.asset has anything to draw and the still comes out without it.
+  await tester.runAsync(() async {
+    for (final element in find.byType(Image).evaluate()) {
+      await precacheImage((element.widget as Image).image, element);
+    }
+  });
+  await tester.pump(const Duration(milliseconds: 60));
   expect(tester.takeException(), isNull);
   await expectLater(
       find.byType(MaterialApp), matchesGoldenFile('goldens/$file'));

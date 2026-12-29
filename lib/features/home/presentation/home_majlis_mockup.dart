@@ -48,30 +48,30 @@ class HomeMajlisMockup extends StatelessWidget {
               children: [
                 // The Complex's band, at full width, as the hero.
                 SizedBox(
-                  height: 84,
+                  height: 64,
                   child: Image.asset('assets/images/orn_band.png',
                       fit: BoxFit.cover, alignment: Alignment.center),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
                 Text('مُذكِّر',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontFamily: AppTypography.classicArabic,
-                        fontSize: 58,
+                        fontSize: 46,
                         height: 1.0,
                         fontWeight: FontWeight.w700,
                         color: _goldLight,
                         shadows: const [
                           Shadow(color: Color(0x66D9B569), blurRadius: 22)
                         ])),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text('الأحد ٢٧ ديسمبر · ١٨ رجب ١٤٤٨',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontFamily: AppTypography.arabicUiFontFamily,
                         fontSize: 11.5,
                         color: _muted)),
-                const SizedBox(height: 20),
+                const SizedBox(height: 14),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Column(
@@ -142,7 +142,7 @@ class _HeroCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(19),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
@@ -162,7 +162,7 @@ class _HeroCard extends StatelessWidget {
               Text('المغرب',
                   style: TextStyle(
                       fontFamily: AppTypography.classicArabic,
-                      fontSize: 32,
+                      fontSize: 28,
                       height: 1.0,
                       fontWeight: FontWeight.w700,
                       color: _cream)),
@@ -170,7 +170,7 @@ class _HeroCard extends StatelessWidget {
               Text('٦:٠٢ م',
                   style: TextStyle(
                       fontFamily: AppTypography.classicArabic,
-                      fontSize: 50,
+                      fontSize: 42,
                       height: 1.05,
                       fontWeight: FontWeight.w700,
                       color: _goldLight,
@@ -183,9 +183,9 @@ class _HeroCard extends StatelessWidget {
                       fontFamily: AppTypography.arabicUiFontFamily,
                       fontSize: 11.5,
                       color: _muted)),
-              const SizedBox(height: 12),
+              const SizedBox(height: 9),
               SizedBox(
-                width: 160,
+                width: 150,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(3),
                   child: LinearProgressIndicator(
@@ -235,7 +235,7 @@ class _PrayerBoard extends StatelessWidget {
         children: [
           for (var i = 0; i < _rows.length; i += 2)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
+              padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(
                 children: [
                   Expanded(child: _cell(_rows[i])),
@@ -247,7 +247,7 @@ class _PrayerBoard extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 11),
+            padding: const EdgeInsets.symmetric(vertical: 9),
             decoration: BoxDecoration(
               color: const Color(0xFF23402D),
               borderRadius: BorderRadius.circular(12),
@@ -298,7 +298,7 @@ class _ReadingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: _card,
         borderRadius: BorderRadius.circular(16),
@@ -335,7 +335,7 @@ class _ReadingCard extends StatelessWidget {
                     Text('سورة التكوير',
                         style: TextStyle(
                             fontFamily: AppTypography.classicArabic,
-                            fontSize: 26,
+                            fontSize: 22,
                             height: 1.1,
                             fontWeight: FontWeight.w700,
                             color: _cream)),
@@ -349,8 +349,8 @@ class _ReadingCard extends StatelessWidget {
                 ),
               ),
               Container(
-                width: 54,
-                height: 54,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
                   color: const Color(0xFF1B2A21),
                   shape: BoxShape.circle,
@@ -358,14 +358,14 @@ class _ReadingCard extends StatelessWidget {
                 ),
                 child: const Center(
                     child: AppIconView(AppIcon.mushafOpen,
-                        size: 25, strokeWidth: 1.9, color: _goldLight)),
+                        size: 21, strokeWidth: 1.9, color: _goldLight)),
               ),
             ],
           ),
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                   colors: [Color(0xFFE7C77E), Color(0xFFC9A45C)]),
@@ -393,7 +393,7 @@ class _PickCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: _card,
           borderRadius: BorderRadius.circular(14),
@@ -409,8 +409,8 @@ class _PickCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 34,
-              height: 34,
+              width: 30,
+              height: 30,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: _gold.withOpacity(0.6)),
@@ -419,13 +419,13 @@ class _PickCard extends StatelessWidget {
                   child: AppIconView(icon,
                       size: 17, strokeWidth: 1.9, color: _gold)),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             Text(title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     fontFamily: AppTypography.classicArabic,
-                    fontSize: 16,
+                    fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: _cream)),
             const SizedBox(height: 2),

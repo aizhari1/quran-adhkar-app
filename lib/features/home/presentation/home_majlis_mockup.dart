@@ -44,13 +44,13 @@ class HomeMajlisMockup extends StatelessWidget {
           Positioned.fill(child: GirihNet(colour: _gold, opacity: 0.045)),
           SafeArea(
             child: ListView(
-              padding: const EdgeInsets.only(bottom: 26),
+              padding: const EdgeInsets.only(top: 6, bottom: 20),
               children: [
                 // The Complex's band, at full width, as the hero, with the
                 // name sitting in its cartouche the way a surah name sits in
                 // the printed page's.
                 SizedBox(
-                  height: 104,
+                  height: 76,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -61,12 +61,12 @@ class HomeMajlisMockup extends StatelessWidget {
                             filterQuality: FilterQuality.high),
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.only(bottom: 2),
                         child: Text('مُذكِّر',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                                 fontFamily: AppTypography.classicArabic,
-                                fontSize: 40,
+                                fontSize: 30,
                                 height: 1.0,
                                 fontWeight: FontWeight.w700,
                                 color: const Color(0xFF8A6A22))),

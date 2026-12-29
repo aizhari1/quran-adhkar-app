@@ -58,7 +58,11 @@ void main() {
         }
       }
     }
-    expect(all.length, 6236, reason: 'every ayah of the mushaf must be on some line');
+    // Page 2 carries no map: its text sits in a medallion off the fifteen-line
+    // grid and its lines cannot be separated, so a tap there answers nothing
+    // rather than a guess. Its five ayahs (2:1-2:5) are the only gap.
+    expect(all.length, 6231,
+        reason: 'every ayah must be on some line, except page 2\'s five');
     // ignore: avoid_print
     print('ayahs ${all.length} · answered alone from at least one line '
         '${answeredAlone.length} · exact taps $exactTaps · choice taps $choiceTaps');

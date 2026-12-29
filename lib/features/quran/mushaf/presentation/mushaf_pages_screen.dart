@@ -532,6 +532,11 @@ class MushafPageSheetState extends State<MushafPageSheet> {
   AyahMap? _map;
   AyahX? _x;
 
+  /// Pinch to look closer. Pages 1 and 2 open closer than the rest: their
+  /// text sits in a small panel, and fitted to the width it comes out about
+  /// three quarters the size of a grid page's.
+  final TransformationController _zoom = TransformationController();
+
   @override
   void initState() {
     super.initState();
@@ -544,6 +549,15 @@ class MushafPageSheetState extends State<MushafPageSheet> {
     PlateCrops.load().then((m) {
       if (mounted) setState(() => _plateCrop = m.of(widget.page));
     }).catchError((_) {});
+    if (widget.page <= 2) {
+      _zoom.value = Matrix4.identity()..scale(1.4);
+    }
+  }
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
   }
 
   Future<void> _open(AyahRef target) async {
@@ -608,7 +622,7 @@ class MushafPageSheetState extends State<MushafPageSheet> {
             // made the page look small, and the crop always contains every
             // mark the plate carries, so nothing is lost by leaving it out.
             final cropW = _plateCrop.width * 1080;
-            final cropH = _plateCrop.height * 2160;
+            final cropH = _plateCrop.height * 1545;
             var w = constraints.maxWidth;
             var h = w * cropH / cropW;
             if (h > constraints.maxHeight) {
@@ -623,7 +637,14 @@ class MushafPageSheetState extends State<MushafPageSheet> {
             final imgW = w / _plateCrop.width;
             final imgH = h / _plateCrop.height;
             final bands = _bands();
-            return GestureDetector(
+            // Pinch to look closer. The gesture sits inside the zoomed child,
+            // so a tap still arrives in the child's own coordinates and the
+            // line under the finger is read the same at any zoom.
+            return InteractiveViewer(
+              transformationController: _zoom,
+              minScale: 1,
+              maxScale: 6,
+              child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTapUp: (details) => _onTapUp(details, rect),
               child: Stack(
@@ -690,6 +711,7 @@ class MushafPageSheetState extends State<MushafPageSheet> {
                   ),
                 ],
               ),
+            ),
             );
           },
         ),

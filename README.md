@@ -85,4 +85,5 @@ See `DEVELOPMENT_STATUS.md` for current implementation progress.
 
 ## Credits
 
+- Mushaf page images: the Complex's own digital copy of the Madinah mushaf, **مجمع الملك فهد لطباعة المصحف الشريف، طبعة ١٤٤١هـ** (qurancomplex.gov.sa/mushaf-printing, 1441-mushaf-hafs-ai.zip, SHA-256 c2fa8d93…224fb). The Complex allows free use of this digital copy in software, websites and digital publishing, inside the Kingdom and outside it; the only restriction is printing mushafs inside the Kingdom outside the Complex, and importing them for commercial sale. The plates are rendered from that vector artwork with the ornament ink as gold on cream.
 - Mushaf page layout data: **KFGQPC V4 layout (1441H print) — QUL, CC BY 4.0** (https://qul.tarteel.ai/resources/mushaf-layout/kfgqpc-v4-layout-1441h-print). The mushaf itself belongs to the King Fahd Glorious Quran Printing Complex.

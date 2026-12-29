@@ -352,7 +352,9 @@ class _MushafPagesScreenState extends ConsumerState<MushafPagesScreen>
                   // back. It keeps its place now: the drag does nothing.
                 },
                 child: ColoredBox(
-                color: Colors.white,
+                // The plate is a sheet of paper, so the room around it is the
+                // paper too: white bands made the page look cut out of the app.
+                color: const Color(0xFFF7F2E4),
                 child: PageView.builder(
           controller: _controller,
           // An Arabic page turns to the right: the reader drags the sheet from
@@ -549,9 +551,6 @@ class MushafPageSheetState extends State<MushafPageSheet> {
     PlateCrops.load().then((m) {
       if (mounted) setState(() => _plateCrop = m.of(widget.page));
     }).catchError((_) {});
-    if (widget.page <= 2) {
-      _zoom.value = Matrix4.identity()..scale(1.4);
-    }
   }
 
   @override

@@ -209,6 +209,7 @@ jobs:
             test/goldens/motion_*.png
             test/goldens/quran_library_390.png
             test/goldens/mushaf_player_bar_390.png
+            test/goldens/mushaf_page_*.png
             test/goldens/kids_*.png
             test/goldens/ref_*.png
             test/goldens/prayer_screen_390.png

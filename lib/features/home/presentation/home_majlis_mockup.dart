@@ -46,24 +46,36 @@ class HomeMajlisMockup extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.only(top: 6, bottom: 20),
               children: [
-                // The Complex's band, at full width, as the hero.
+                // The Complex's band, at full width. The cartouche in it is
+                // the shape the printed page puts the surah name in, so the
+                // name goes inside it, sized to the shape.
                 SizedBox(
-                  height: 76,
-                  child: Image.asset('assets/images/orn_band.png',
-                      fit: BoxFit.cover,
-                      alignment: Alignment.center,
-                      filterQuality: FilterQuality.high),
+                  height: 88,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Image.asset('assets/images/orn_band.png',
+                            fit: BoxFit.cover,
+                            alignment: Alignment.center,
+                            filterQuality: FilterQuality.high),
+                      ),
+                      Positioned.fill(
+                        child: Align(
+                          alignment: const Alignment(0, 0.303),
+                          child: Text('مُذكِّر',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  fontFamily: AppTypography.classicArabic,
+                                  fontSize: 21,
+                                  height: 1.0,
+                                  fontWeight: FontWeight.w700,
+                                  color: _groundTop)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
-                Text('مُذكِّر',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: AppTypography.classicArabic,
-                        fontSize: 64,
-                        height: 1.35,
-                        fontWeight: FontWeight.w700,
-                        color: _goldLight)),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Text('الأحد ٢٧ ديسمبر · ١٨ رجب ١٤٤٨',
                     textAlign: TextAlign.center,
                     style: TextStyle(

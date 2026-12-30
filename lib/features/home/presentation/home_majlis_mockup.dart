@@ -44,14 +44,15 @@ class HomeMajlisMockup extends StatelessWidget {
           Positioned.fill(child: GirihNet(colour: _gold, opacity: 0.045)),
           SafeArea(
             child: ListView(
-              padding: const EdgeInsets.only(top: 6, bottom: 20),
+              padding: const EdgeInsets.only(bottom: 26),
               children: [
-                // The Complex's band, at full width. The cartouche in it is
-                // the shape the printed page puts the surah name in, so the
-                // name goes inside it, sized to the shape.
+                // The Complex's band, at full width, as the hero, with the
+                // name sitting in its cartouche the way a surah name sits in
+                // the printed page's.
                 SizedBox(
-                  height: 88,
+                  height: 104,
                   child: Stack(
+                    alignment: Alignment.center,
                     children: [
                       Positioned.fill(
                         child: Image.asset('assets/images/orn_band.png',
@@ -59,23 +60,21 @@ class HomeMajlisMockup extends StatelessWidget {
                             alignment: Alignment.center,
                             filterQuality: FilterQuality.high),
                       ),
-                      Positioned.fill(
-                        child: Align(
-                          alignment: const Alignment(0, 0.39),
-                          child: Text('مُذكِّر',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontFamily: AppTypography.classicArabic,
-                                  fontSize: 21,
-                                  height: 1.0,
-                                  fontWeight: FontWeight.w700,
-                                  color: _groundTop)),
-                        ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text('مُذكِّر',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontFamily: AppTypography.classicArabic,
+                                fontSize: 40,
+                                height: 1.0,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF8A6A22))),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Text('الأحد ٢٧ ديسمبر · ١٨ رجب ١٤٤٨',
                     textAlign: TextAlign.center,
                     style: TextStyle(

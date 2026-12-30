@@ -59,13 +59,10 @@ class HomeMajlisMockup extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontFamily: AppTypography.classicArabic,
-                        fontSize: 48,
-                        height: 1.0,
+                        fontSize: 92,
+                        height: 1.05,
                         fontWeight: FontWeight.w700,
-                        color: _goldLight,
-                        shadows: const [
-                          Shadow(color: Color(0x66D9B569), blurRadius: 22)
-                        ])),
+                        color: _goldLight)),
                 const SizedBox(height: 8),
                 Text('الأحد ٢٧ ديسمبر · ١٨ رجب ١٤٤٨',
                     textAlign: TextAlign.center,

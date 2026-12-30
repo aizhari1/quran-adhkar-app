@@ -61,7 +61,7 @@ class HomeMajlisMockup extends StatelessWidget {
                       ),
                       Positioned.fill(
                         child: Align(
-                          alignment: const Alignment(0, 0.303),
+                          alignment: const Alignment(0, 0.39),
                           child: Text('مُذكِّر',
                               textAlign: TextAlign.center,
                               style: TextStyle(

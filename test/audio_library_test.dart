@@ -93,6 +93,19 @@ void main() {
         'https://cdn.mp3quran.net/audio/sudais/r1/002.mp3');
   });
 
+  test('a name matches across the two spellings of it', () {
+    // The source writes the family name joined; the list in the app was
+    // written with a space. Both are the same man and the category has to see
+    // that, or one space in a third party's data empties a tab.
+    expect(isEgyptianRadioName('عبد الباسط عبد الصمد'), isTrue);
+    expect(isMajorReaderName('عبد الرحمن السديس'), isTrue);
+    expect(isMajorReaderName('محمد صديق المنشاوي'), isTrue);
+    // A reader whose name merely ends like one of the radio generation is
+    // still not one of them.
+    expect(isEgyptianRadioName('ياسر سلامة'), isFalse);
+    expect(isMajorReaderName('ياسر سلامة'), isFalse);
+  });
+
   test('a size reads as a phone would say it', () {
     expect(formatBytes(360 * 1024), contains('كيلو'));
     expect(formatBytes(240 * 1024 * 1024), contains('ميجا'));

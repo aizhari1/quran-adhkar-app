@@ -63,9 +63,9 @@ class AudioReciter {
   final String name;
   final List<AudioEdition> editions;
 
-  bool get isEgyptianRadio => egyptianRadioNames.contains(name);
+  bool get isEgyptianRadio => isEgyptianRadioName(name);
 
-  bool get isMajor => majorReaderNames.contains(name);
+  bool get isMajor => isMajorReaderName(name);
 
   /// The first edition that is a murattal, else the first there is.
   AudioEdition get primary => editions.firstWhere(
@@ -114,8 +114,37 @@ const Set<String> majorReaderNames = {
   'خالد الجليل',
 };
 
-bool isEgyptianRadio(String name) => egyptianRadioNames.contains(name.trim());
-bool isMajorReader(String name) => majorReaderNames.contains(name.trim());
+/// A name reduced to what identifies it: no spaces, no tatweel, no harakat, and
+/// one spelling of alef, ya and ta-marbuta.
+///
+/// The source writes «عبدالرحمن السديس»; a reader — and the list this file was
+/// written from — writes «عبد الرحمن السديس». They are the same man, and a
+/// category that turns on one space inside a third party's data is a category
+/// that can empty itself overnight.
+String nameKey(String name) {
+  final buffer = StringBuffer();
+  for (final rune in name.trim().runes) {
+    if (rune == 0x20 || rune == 0x0640) continue; // space, tatweel
+    if (rune >= 0x064B && rune <= 0x0652) continue; // harakat
+    final ch = String.fromCharCode(rune);
+    if (ch == 'أ' || ch == 'إ' || ch == 'آ' || ch == 'ٱ') {
+      buffer.write('ا');
+    } else if (ch == 'ى') {
+      buffer.write('ي');
+    } else if (ch == 'ة') {
+      buffer.write('ه');
+    } else {
+      buffer.write(ch);
+    }
+  }
+  return buffer.toString();
+}
+
+final Set<String> _radioKeys = {for (final n in egyptianRadioNames) nameKey(n)};
+final Set<String> _majorKeys = {for (final n in majorReaderNames) nameKey(n)};
+
+bool isEgyptianRadioName(String name) => _radioKeys.contains(nameKey(name));
+bool isMajorReaderName(String name) => _majorKeys.contains(nameKey(name));
 
 const String kRecitersUrl = 'https://mp3quran.net/api/v3/reciters?language=ar';
 

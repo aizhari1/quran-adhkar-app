@@ -1,6 +1,8 @@
 // The audio library's catalogue parsing and the numbers it shows, on a saved
 // answer from mp3quran so the test never touches the network.
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:quran_adhkar_app/features/audio/data/audio_library.dart';
@@ -33,6 +35,28 @@ const _shelfSample = '''
    {"id":1,"name":"حفص عن عاصم - مرتل","server":"https://cdn.mp3quran.net/audio/yaser/r1/","surah_total":114,"surah_list":"1,2"}]}
 ]}
 ''';
+
+
+/// The faces the app ships, loaded into the test.
+///
+/// flutter_test draws every glyph of an unloaded family in a square fallback
+/// face. Arabic set that way is roughly a third wider than the real thing, so a
+/// chip row that fits a 390-wide phone measures as if it overflows. Anything
+/// about layout has to be measured with the real faces loaded.
+Future<void> loadAppFonts() async {
+  final plex = FontLoader('IBMPlexSansArabic');
+  for (final f in const [
+    'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+    'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+  ]) {
+    plex.addFont(rootBundle.load(f));
+  }
+  await plex.load();
+  final amiri = FontLoader('Amiri')
+    ..addFont(rootBundle.load('assets/fonts/Amiri-Regular.ttf'));
+  await amiri.load();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -106,6 +130,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    await loadAppFonts();
 
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -119,6 +144,19 @@ void main() {
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 80));
     }
+
+    // How wide the chip row actually is with the app's own font: if this is
+    // over the screen the row is a defect whatever the taps do.
+    final row = find
+        .descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Row))
+        .first;
+    final rowWidth = tester.getSize(row).width;
+    debugPrint('chip row width: ${rowWidth.toStringAsFixed(1)} of 390');
+    expect(rowWidth, lessThanOrEqualTo(390.0),
+        reason: 'the chip row is ${rowWidth.toStringAsFixed(1)} wide on a '
+            '390-wide screen');
 
     // The radio generation: the two who read for it, and not the major who
     // did not, and not the reader whose name merely ends like one of them.

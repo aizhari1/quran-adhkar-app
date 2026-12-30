@@ -109,3 +109,32 @@ close it.
 Streamed at play time from the Islamic Network CDN (Al Quran Cloud). Nothing is
 downloaded into the app, so nothing is redistributed. The app must keep it
 stream-only, which it does.
+
+## 6. The fifteen Egyptian Radio reciters — **decision waiting on him**
+
+The audio library «الصوتيات» streams from mp3quran. The readers of the
+Egyptian Radio generation it can offer are the eleven whose names the source
+returns today (محمد رفعت، عبدالباسط عبدالصمد، محمود خليل الحصري، محمد صديق
+المنشاوي، مصطفى إسماعيل، محمود علي البنا، محمد الطبلاوي، أحمد نعينع، محمود
+عبدالحكم، أحمد الطرابلسي، العشري عمران). A further fifteen were asked for and
+are not carried by any source the app can stream from:
+
+محمد عمران، علي حزين، عبد الرحمن الدروي، محمد فريد السنديوني، منصور الشامي
+الدمنهوري، أحمد سليمان السعدني، هاشم محمد هيبة، محمد حسن النادي، عبد العزيز
+علي فرج، راغب مصطفى غلوش، طه الفشني، محمد الصيفي، علي محمود، عبد الفتاح
+الشعشاعي، أبو العينين شعيشع.
+
+Checked on 30 Dec 2026, not from memory: mp3quran's reciter endpoint returns
+248 names and its radio endpoint 178, and none of the fifteen appears in
+either under any normalised spelling; quran.com's recitation list returns 12
+and none of them either. archive.org carries recordings of some of these men
+but the items state no licence and the uploaders are not the rights holders,
+which is not a licence. The Egyptian Radio and the National Media Authority
+publish nothing reachable that states redistribution terms. These are
+1930s–1970s recordings and Egyptian copyright terms are long; nothing read
+establishes that any of them is free by age.
+
+**Decision, for him:** the app carries them only from his own files, or from a
+written permission he obtains. Until then they are absent rather than shown as
+names that would not play. The tab says what it is: eleven readers of the
+Egyptian Radio generation, every one of them playable.

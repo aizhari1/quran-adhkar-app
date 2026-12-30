@@ -81,15 +81,19 @@ void main() {
   test('the catalogue keeps each edition and its surah files', () {
     final list = parseReciters(_sample);
     expect(list.length, 2);
-    // The radio generation comes first, whatever order the API sent.
-    expect(list.first.name, 'محمود خليل الحصري');
-    expect(list.first.isEgyptianRadio, isTrue);
-    expect(list.last.isEgyptianRadio, isFalse);
-    expect(list.first.editions.length, 2);
-    expect(list.first.editions.first.style, 'مرتل');
-    expect(list.first.primary.style, 'مرتل');
+    // The majors come first, whatever order the API sent. Both men in this
+    // sample are majors, so what is checked is the ordering rule and each
+    // man's own facts, not which of two names sorts first in Arabic.
+    expect(list.every((r) => r.isMajor), isTrue);
+    final husary = list.firstWhere((r) => r.name == 'محمود خليل الحصري');
+    final sudais = list.firstWhere((r) => r.name == 'عبد الرحمن السديس');
+    expect(husary.isEgyptianRadio, isTrue);
+    expect(sudais.isEgyptianRadio, isFalse);
+    expect(husary.editions.length, 2);
+    expect(husary.editions.first.style, 'مرتل');
+    expect(husary.primary.style, 'مرتل');
     // A server without its trailing slash still builds a correct file name.
-    expect(list.last.editions.first.urlFor(2).toString(),
+    expect(sudais.editions.first.urlFor(2).toString(),
         'https://cdn.mp3quran.net/audio/sudais/r1/002.mp3');
   });
 

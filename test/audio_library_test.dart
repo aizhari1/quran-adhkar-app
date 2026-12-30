@@ -128,6 +128,11 @@ void main() {
     expect(find.text('ياسر سلامة'), findsNothing);
     expect(find.text('٢ قارئ'), findsOneWidget);
 
+    // The chips sit in a row that scrolls sideways, and in the harness the
+    // fallback font draws the Arabic wider than the phone's does, so the second
+    // chip can start off the edge. Bring it into view first.
+    await tester.ensureVisible(find.text('كبار القراء'));
+    await tester.pump();
     await tester.tap(find.text('كبار القراء'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 80));
@@ -136,6 +141,8 @@ void main() {
     expect(find.text('ياسر سلامة'), findsNothing);
     expect(find.text('٣ قارئ'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('الجميع'));
+    await tester.pump();
     await tester.tap(find.text('الجميع'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 80));

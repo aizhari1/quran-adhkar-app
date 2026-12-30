@@ -59,8 +59,8 @@ class HomeMajlisMockup extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontFamily: AppTypography.classicArabic,
-                        fontSize: 92,
-                        height: 1.05,
+                        fontSize: 64,
+                        height: 1.35,
                         fontWeight: FontWeight.w700,
                         color: _goldLight)),
                 const SizedBox(height: 8),

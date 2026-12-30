@@ -16,6 +16,24 @@ const _sample = '''
 ]}
 ''';
 
+
+// Four readers chosen so each chip has a different answer: two of the radio
+// generation (both also majors), one major who never read for the radio, and
+// one whose name only looks like the radio generation because it ends in
+// «سلامة».
+const _shelfSample = '''
+{"reciters":[
+ {"id":118,"name":"محمود خليل الحصري","moshaf":[
+   {"id":6,"name":"حفص عن عاصم - مرتل","server":"https://cdn.mp3quran.net/audio/mahmoud-husary/r6/","surah_total":114,"surah_list":"1,2"}]},
+ {"id":30,"name":"عبدالباسط عبدالصمد","moshaf":[
+   {"id":1,"name":"حفص عن عاصم - مرتل","server":"https://cdn.mp3quran.net/audio/abdulbasit/r1/","surah_total":114,"surah_list":"1,2"}]},
+ {"id":3,"name":"عبد الرحمن السديس","moshaf":[
+   {"id":1,"name":"حفص عن عاصم - مرتل","server":"https://cdn.mp3quran.net/audio/sudais/r1/","surah_total":114,"surah_list":"1,2"}]},
+ {"id":99,"name":"ياسر سلامة","moshaf":[
+   {"id":1,"name":"حفص عن عاصم - مرتل","server":"https://cdn.mp3quran.net/audio/yaser/r1/","surah_total":114,"surah_list":"1,2"}]}
+]}
+''';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -80,5 +98,58 @@ void main() {
     expect(find.text('محمود خليل الحصري'), findsOneWidget);
     // The default shelf is the radio generation, so the other reader is hidden.
     expect(find.text('عبد الرحمن السديس'), findsNothing);
+  });
+
+  testWidgets('each of the three chips changes the list and the count',
+      (tester) async {
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        audioCatalogueProvider
+            .overrideWith((ref) async => parseReciters(_shelfSample)),
+      ],
+      child: const MaterialApp(
+        home: Scaffold(body: AudioLibraryScreen()),
+      ),
+    ));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+
+    // The radio generation: the two who read for it, and not the major who
+    // did not, and not the reader whose name merely ends like one of them.
+    expect(find.text('محمود خليل الحصري'), findsOneWidget);
+    expect(find.text('عبدالباسط عبدالصمد'), findsOneWidget);
+    expect(find.text('عبد الرحمن السديس'), findsNothing);
+    expect(find.text('ياسر سلامة'), findsNothing);
+    expect(find.text('٢ قارئ'), findsOneWidget);
+
+    await tester.tap(find.text('كبار القراء'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    expect(find.text('عبد الرحمن السديس'), findsOneWidget);
+    expect(find.text('ياسر سلامة'), findsNothing);
+    expect(find.text('٣ قارئ'), findsOneWidget);
+
+    await tester.tap(find.text('الجميع'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    expect(find.text('ياسر سلامة'), findsOneWidget);
+    expect(find.text('٤ قارئ'), findsOneWidget);
+
+    // The search narrows inside the chosen chip, not around it.
+    await tester.enterText(find.byType(TextField), 'السديس');
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    expect(find.text('عبد الرحمن السديس'), findsOneWidget);
+    expect(find.text('محمود خليل الحصري'), findsNothing);
+    expect(find.text('١ قارئ'), findsOneWidget);
   });
 }
